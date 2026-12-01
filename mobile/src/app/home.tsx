@@ -68,6 +68,7 @@ export default function Home() {
       const r = await submitOrQueue({ lat: fix.lat, lon: fix.lon, kind });
       setResult(r);
       const st = await refreshStatus();
+      setBoardKey((k) => k + 1); // the new points show on the leaderboard right away (bug report #28)
       // First scoring check-in ever: a one-time pop-up on points, rank and Extra Fries.
       maybeShowFirstCheckIn(r, st ? { credits: st.friesCredits, per: st.friesPer } : null).then((d) => d && setFirstCheckIn(d));
     } catch (e) {
