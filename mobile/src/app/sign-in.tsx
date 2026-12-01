@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { demoMode, features, REVIEW_EMAIL } from '@/lib/config';
 import { Body, brand, BurgerMark, Button, Card, Gap, H2, Screen, Small } from '@/ui/kit';
 import { colors, font, fonts, radius, space } from '@/ui/theme';
+import { WelcomeMap } from '@/ui/WelcomeMap';
 
 export default function SignIn() {
   const auth = useAuth();
@@ -51,6 +52,7 @@ export default function SignIn() {
         <Text style={s.name} adjustsFontSizeToFit numberOfLines={1}>{brand('McFarthest')}</Text>
       </View>
       <H2>How far can you get from the nearest McDonald's?</H2>
+      <WelcomeMap />
       <Body muted>
         Once a day, at 1:20 PM, see how far you are from the nearest McDonald's. One mile is one point. Get out there and climb the leaderboard.
       </Body>
