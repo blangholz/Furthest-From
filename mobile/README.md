@@ -2,20 +2,28 @@
 
 Expo (SDK 58) app with expo-router. Backend is Supabase (see `../supabase`).
 
-## Try it now (demo mode)
+## Run it on your phone (day to day)
 
-No accounts needed. With no Supabase settings the app runs fully on the phone
-with three sample players.
+The McFarthest development build is already installed on your iPhone (not Expo Go).
+In a terminal on the Mac:
 
 ```bash
 cd mobile
-npm install
 npx expo start
 ```
 
-Scan the QR code with the Camera app and open it in Expo Go. Sign in with
-"Try the demo". On the Me tab, "Open a practice ping now" starts a ping so you
-can log a distance.
+Then open the **McFarthest** app on the phone (same Wi-Fi as the Mac) and tap
+the server it lists. If it isn't listed, scan the QR code in the terminal with
+the iPhone Camera. Leave the terminal running and press `r` there to reload.
+With `.env.local` present it talks to the real Supabase project.
+
+Testers shake the phone (or use DEV on Me) to send a bug report to Claude.
+Shaking in a dev build also opens Expo's dev menu; close it and carry on.
+
+## Demo mode
+
+With no `EXPO_PUBLIC_SUPABASE_URL` the app runs entirely on the phone with
+sample players.
 
 ## Connect to Supabase
 
@@ -24,8 +32,8 @@ See `../docs/SETUP.md` for the whole checklist (Supabase, Apple, Google, Expo/EA
 
 ## Layout
 
-- `src/app`: screens (expo-router). `(tabs)` is the main tab bar: Distance,
-  Leaderboard, Extremes, Me. (A Friends tab exists but is hidden while
+- `src/app`: screens (expo-router). One main screen, `home.tsx`, plus `me.tsx`
+  behind the person icon and `ticks.tsx`. (Friends exists but is hidden while
   `features.friends` in `src/lib/config.ts` is off.) `onboarding/[step]` is the first-run flow.
 - `src/lib`: geometry and game rules (`geo.ts`, `rules.ts`, with tests), the API
   (`api/` has a Supabase version and a demo version with the same interface),
