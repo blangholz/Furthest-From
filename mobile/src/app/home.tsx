@@ -78,7 +78,7 @@ export default function Home() {
   }, []);
 
   const useFries = () =>
-    Alert.alert('Use Extra Fries?', 'This checks you in right now and spends one Extra Fries.', [
+    Alert.alert('Check in now?', `This spends one of your Extra Fries (you have ${fries}).`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Use it', onPress: () => log('extra_fries') },
     ]);
@@ -160,7 +160,7 @@ export default function Home() {
           <Button title="Done" onPress={() => setResult(null)} />
         </Card>
       ) : fries > 0 && !open ? (
-        <Button title={`Use Extra Fries (${fries})`} kind="secondary" busy={busy === 'fries'} onPress={useFries} />
+        <Button title="Check in now" kind="secondary" busy={busy === 'fries'} onPress={useFries} />
       ) : null}
 
       <Leaderboard refreshKey={boardKey} />
