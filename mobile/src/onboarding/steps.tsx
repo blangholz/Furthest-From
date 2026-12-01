@@ -20,6 +20,7 @@ import type { LatLon } from '@/lib/geo';
 import { currentFix } from '@/lib/location';
 import { notificationPermission, registerForPush } from '@/lib/notifications';
 import { RULES } from '@/lib/rules';
+import { BuzzingFries } from '@/ui/BuzzingFries';
 import { DistanceDiagram } from '@/ui/DistanceDiagram';
 import { Body, Button, Card, Small, Title } from '@/ui/kit';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
@@ -270,6 +271,7 @@ function Notifications({ next }: StepProps) {
   return (
     <StepScreen primary={{ title: 'Turn on notifications', onPress: start }} skip={{ title: 'Not now', onPress: next }}>
       <Title>We need to buzz you</Title>
+      <BuzzingFries />
       <Body>The game runs on one check-in a day. At 1:20 PM, wherever you are, your phone buzzes and you have an hour to check in.</Body>
       <Body>To play, McFarthest has to be able to send you that alert. Miss it and you score nothing that day.{features.friends ? " You'll also hear when a friend checks in a big one." : ''}</Body>
       {primer.element}
