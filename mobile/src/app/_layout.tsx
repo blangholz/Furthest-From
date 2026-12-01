@@ -12,6 +12,7 @@ import { clearStatus, refreshStatus, useStatus } from '@/lib/status';
 import { registerForPush } from '@/lib/notifications';
 import { colors, fonts } from '@/ui/theme';
 import { BugReporter } from '@/ui/BugReporter';
+import { LocationGate } from '@/ui/LocationGate';
 import { demoMode } from '@/lib/config';
 import { startUpdateChecks } from '@/lib/build-info';
 
@@ -105,6 +106,8 @@ function Root() {
         <Stack.Screen name="i/[code]" />
         <Stack.Screen name="auth-callback" />
       </Stack>
+      {/* In the app without location: nothing but the way to turn it back on. */}
+      <LocationGate enabled={authed && onboarded} />
       {/* Rehearsal (DEV reset onboarding) hides the session, and status with it, but only testers can start one. */}
       {(status?.isTester || rehearsing) && !demoMode ? <BugReporter /> : null}
     </>

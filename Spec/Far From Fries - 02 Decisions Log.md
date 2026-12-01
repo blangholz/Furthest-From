@@ -73,6 +73,7 @@ aliases:
 | 46 | Home zone radius | 2 miles (was 5) |
 | 47 | First check-in | Opens on the spot the first time a new player lands on Home; counts as that day's check-in; pop-up then says it's 1:20 PM or Extra Fries from now on |
 | 48 | First check-in at home | Scores full points and counts toward the streak even inside the home zone; no friend notification |
+| 49 | Location off | Denied in onboarding or off later: a full "Location is off" screen pointing to Settings is all you see until it's back on |
 
 ---
 
@@ -452,6 +453,16 @@ Rationale: Ben's call: a new player should feel a win right away.
 Status: `decided`
 Phase decided: Build
 Note: an exception to the home zone rule in #6.
+
+---
+
+**Decision #49**
+Topic: Location permission denied or turned off
+Question: What happens when a player says no to location in onboarding, or gets into the app with it off?
+Decision: (2026-11-30) Location is required. If the onboarding prompt is denied (or Location Services is off), the step turns straight into a "Location is off" screen: numbered steps and an Open Settings button, and it moves on by itself once location is back on. Once onboarded, the same screen covers every screen of the app whenever location isn't granted, until it's fixed. If iOS can still ask ("Allow Once" ran out), the button asks again instead.
+Rationale: Ben's call: there's no game without location, so the only useful thing to show is how to turn it on.
+Status: `decided`
+Phase decided: Build
 
 ---
 

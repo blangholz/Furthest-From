@@ -1,5 +1,5 @@
 import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import type { LatLon } from './geo';
 
@@ -9,6 +9,40 @@ export async function ensureForegroundPermission(): Promise<boolean> {
   if (cur.granted) return true;
   if (!cur.canAskAgain) return false;
   return (await Location.requestForegroundPermissionsAsync()).granted;
+}
+
+/**
+ * Where location stands for McFarthest:
+ * - 'ask': not decided yet (or "Allow Once" ran out), so iOS can still show its alert.
+ * - 'blocked': denied, and iOS won't ask again. Only Settings can fix it.
+ * - 'services-off': Location Services is off for the whole phone.
+ */
+export type LocationAccess = 'checking' | 'ask' | 'blocked' | 'services-off' | 'granted';
+
+export async function readLocationAccess(): Promise<Exclude<LocationAccess, 'checking'>> {
+  const cur = await Location.getForegroundPermissionsAsync();
+  if (cur.granted) {
+    const on = await Location.hasServicesEnabledAsync().catch(() => true);
+    return on ? 'granted' : 'services-off';
+  }
+  return cur.canAskAgain ? 'ask' : 'blocked';
+}
+
+/** Current location access, re-read every time the app comes back (from Settings, say). */
+export function useLocationAccess(enabled = true) {
+  const [access, setAccess] = useState<LocationAccess>('checking');
+  const recheck = useCallback(async () => {
+    const now = await readLocationAccess().catch(() => 'granted' as const); // never lock anyone out on an error
+    setAccess(now);
+    return now;
+  }, []);
+  useEffect(() => {
+    if (!enabled) return;
+    recheck();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') recheck(); });
+    return () => sub.remove();
+  }, [enabled, recheck]);
+  return { access, recheck };
 }
 
 /** One accurate fix, for logging a ping, using Extra Fries or claiming a spot. */

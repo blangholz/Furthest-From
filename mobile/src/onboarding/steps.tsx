@@ -9,7 +9,7 @@ import * as Location from 'expo-location';
 import * as Notifications_ from 'expo-notifications';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Linking, Pressable, ScrollView, Share, StyleSheet, Text,
+  ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Pressable, ScrollView, Share, StyleSheet, Text,
   TextInput, View,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -17,7 +17,7 @@ import MapView, { Circle, Marker, type MapPressEvent } from 'react-native-maps';
 import { api, errorText } from '@/lib/api';
 import { config, features } from '@/lib/config';
 import type { LatLon } from '@/lib/geo';
-import { currentFix } from '@/lib/location';
+import { currentFix, readLocationAccess, type LocationAccess } from '@/lib/location';
 import { notificationPermission, registerForPush } from '@/lib/notifications';
 import { RULES } from '@/lib/rules';
 import { BuzzingFries } from '@/ui/BuzzingFries';
@@ -25,6 +25,7 @@ import { DistanceDiagram } from '@/ui/DistanceDiagram';
 import { Body, Button, Card, Small, Title } from '@/ui/kit';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
 import { StepScreen, useFocusOnEnter, type Primary } from '@/ui/Steps';
+import { LocationOffBody, locationOffPrimary } from '@/ui/LocationGate';
 import { PermissionPrimer, primerSupported, type PrimerKind } from './PermissionPrimer';
 
 export type StepProps = { next: () => void };
@@ -78,10 +79,11 @@ async function requestLocation(): Promise<boolean> {
 }
 
 function LocationStep({ next }: StepProps) {
-  // 'blocked': denied and iOS won't ask again, so only Settings can fix it.
-  const [state, setStateRaw] = useState<'checking' | 'ask' | 'blocked' | 'granted'>('checking');
+  // 'blocked' (denied, iOS won't ask again) and 'services-off' can only be fixed in Settings,
+  // so the step turns into the "Location is off" screen and points them there right away.
+  const [state, setStateRaw] = useState<LocationAccess>('checking');
   const stateRef = useRef(state);
-  const setState = (v: typeof state) => { stateRef.current = v; setStateRaw(v); };
+  const setState = (v: LocationAccess) => { stateRef.current = v; setStateRaw(v); };
   const moved = useRef(false);
   const go = () => {
     if (moved.current) return;
@@ -90,12 +92,11 @@ function LocationStep({ next }: StepProps) {
   };
 
   const check = async () => {
-    const cur = await Location.getForegroundPermissionsAsync();
     const was = stateRef.current;
-    const now = cur.granted ? 'granted' : cur.canAskAgain ? 'ask' : 'blocked';
+    const now = await readLocationAccess().catch(() => 'ask' as const);
     setState(now);
     // Back from Settings with location turned on: carry on by itself.
-    if (was === 'blocked' && now === 'granted') go();
+    if ((was === 'blocked' || was === 'services-off') && now === 'granted') go();
   };
 
   // Only while this step is on screen: earlier steps stay mounted under later ones.
@@ -107,12 +108,21 @@ function LocationStep({ next }: StepProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
 
-  const primer = usePrimer('location', requestLocation, (granted) => {
-    if (granted) { setState('granted'); go(); } else check();
+  const primer = usePrimer('location', requestLocation, async (granted) => {
+    const now = await readLocationAccess().catch(() => (granted ? 'granted' as const : 'blocked' as const));
+    setState(now);
+    if (now === 'granted') go();
   });
 
-  const primary: Primary = state === 'blocked' ? { title: 'Open Settings', onPress: () => Linking.openSettings() }
-    : state === 'granted' ? { title: 'Share location', onPress: go }
+  if (state === 'blocked' || state === 'services-off') {
+    return (
+      <StepScreen primary={locationOffPrimary(state, check)}>
+        <LocationOffBody access={state} />
+      </StepScreen>
+    );
+  }
+
+  const primary: Primary = state === 'granted' ? { title: 'Share location', onPress: go }
     : { title: 'Share location', disabled: state === 'checking', onPress: primer.start };
 
   return (
@@ -122,11 +132,6 @@ function LocationStep({ next }: StepProps) {
       <Body>Your score is the distance from where you are to the nearest McDonald's, so McFarthest needs your location to work. It isn't optional: without it there's no game.</Body>
       <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
       <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
-      {state === 'blocked' ? (
-        <Card>
-          <Body>Location is off for McFarthest. In Settings, tap Location and choose "While Using the App", then come back.</Body>
-        </Card>
-      ) : null}
       {primer.element}
     </StepScreen>
   );

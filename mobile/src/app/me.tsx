@@ -17,6 +17,7 @@ import { refreshStatus, useStatus } from '@/lib/status';
 import { InviteCard } from '@/ui/InviteCard';
 import { BackTitle, Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
 import { FirstCheckInSheet, type FirstCheckIn } from '@/ui/FirstCheckInSheet';
+import { previewLocationGate } from '@/ui/LocationGate';
 import { colors, font } from '@/ui/theme';
 
 export default function Me() {
@@ -206,6 +207,10 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
       <Card label="Extra Fries">
         <Small>Adds one Extra Fries to your account (lasts 2 weeks) and takes you Home to see the button.</Small>
         <Button title="Give me Extra Fries" kind="secondary" busy={busy === 'fries'} onPress={giveFries} />
+      </Card>
+      <Card label="Location off">
+        <Small>What players see when location is off for McFarthest. It covers every screen until they fix it in Settings.</Small>
+        <Button title="Show location-off screen" kind="secondary" onPress={() => previewLocationGate(true)} />
       </Card>
       <Card label="Onboarding">
         <Small>Run sign-in and onboarding from the beginning. Nothing is emailed: use the code 00000.</Small>
