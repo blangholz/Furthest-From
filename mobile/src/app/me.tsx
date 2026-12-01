@@ -14,7 +14,7 @@ import { RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
 import { InviteCard } from '@/ui/InviteCard';
 import { BackTitle, Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
-import { FirstCheckInSheet, resetFirstCheckIn, type FirstCheckIn } from '@/ui/FirstCheckInSheet';
+import { FirstCheckInSheet, type FirstCheckIn } from '@/ui/FirstCheckInSheet';
 import { colors, font } from '@/ui/theme';
 
 export default function Me() {
@@ -191,10 +191,6 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
           credits: status?.friesCredits ?? 1,
           per: status?.friesPer ?? RULES.friesPerCredits,
         })} />
-        <Button title="Re-arm first check-in pop-up" kind="secondary" onPress={async () => {
-          await resetFirstCheckIn();
-          Alert.alert('Pop-up re-armed', 'The Congratulations pop-up shows after your next check-in that scores.');
-        }} />
       </Card>
       <Card label="Extra Fries">
         <Small>Adds one Extra Fries to your account (lasts 2 weeks) and takes you Home to see the button.</Small>
