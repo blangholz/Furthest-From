@@ -11,7 +11,7 @@ import { WelcomeMap } from '@/ui/WelcomeMap';
 // works; the last one's button opens the sign-in options (sign-in-email, #38).
 // Every slide fits one screen with the button in the same spot (#40).
 const SLIDES = [
-  "In the lower 48, the furthest you can be from a McDonald's is 119.8 miles.",
+  "In the lower 48, the furthest you can get from a McDonald's is 119.8 miles.",
   "Compete with your friends to see who spends the most time far away from McDonald's.",
   "Once a day at 1:20 PM, report your location and earn points per mile you are from the nearest McDonald's.",
 ];
