@@ -13,12 +13,12 @@ import { demoMode } from '@/lib/config';
 import { bearingDeg, escapeBearing, formatMiles, haversineMi } from '@/lib/geo';
 import { nextCheckInOpensAt } from '@/lib/rules';
 import { currentFix, useHeading, useLiveLocation } from '@/lib/location';
-import { shareInvite } from '@/lib/invites';
 import { submitOrQueue } from '@/lib/offline-queue';
 import { useStatus, refreshStatus } from '@/lib/status';
 import { storeIndex } from '@/lib/stores';
 import { countdown, resultHeadline } from '@/ui/format';
 import { brand, BurgerMark, Button, Card, IconButton, Label, Row, Rows, Screen, Small, Title } from '@/ui/kit';
+import { InviteCard } from '@/ui/InviteCard';
 import { Leaderboard } from '@/ui/Leaderboard';
 import { MiniMap } from '@/ui/MiniMap';
 import { EdgeCompass, RADIUS_MI, type EdgeStore } from '@/ui/EdgeCompass';
@@ -152,11 +152,7 @@ export default function Home() {
       ) : null}
 
       <Leaderboard refreshKey={boardKey} />
-      {/* Invite card (Figma: Combined vicinity and current distance 3). */}
-      <Card>
-        <Text style={s.inviteTitle}>{brand('McFarthest is more fun with friends')}</Text>
-        <Button title="Invite a friend" kind="secondary" onPress={shareInvite} />
-      </Card>
+      <InviteCard />
     </Screen>
     {SHOW_EDGE_COMPASS ? <EdgeCompass stores={edgeStores} escape={escape} heading={heading} /> : null}
     </View>
@@ -171,7 +167,6 @@ const s = StyleSheet.create({
   // nudge the wordmark down so the caps center on the burger and the person icon.
   wordmark: { ...font.title, fontSize: 30, lineHeight: 34, marginTop: 6, color: colors.ink },
   distance: { gap: space.sm },
-  inviteTitle: { ...font.h2, color: colors.ink },
   big: { ...font.huge, lineHeight: 104, marginBottom: -6, color: colors.ink },
   nextTitle: { ...font.h2, color: colors.ink },
   // Countdown in clock digits (think the TV show 24): fixed-width so it doesn't jitter.

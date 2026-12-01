@@ -9,10 +9,10 @@ import { demoMode, features } from '@/lib/config';
 import { formatMiles } from '@/lib/geo';
 import { scheduleLocalPing } from '@/lib/notifications';
 import { requestReport, useShakeToReport } from '@/lib/bug-report';
-import { shareInvite } from '@/lib/invites';
 import { pendingCount } from '@/lib/offline-queue';
 import { RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
+import { InviteCard } from '@/ui/InviteCard';
 import { BackTitle, Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
 import { colors, font } from '@/ui/theme';
 
@@ -51,6 +51,8 @@ export default function Me() {
     <Screen>
       <BackTitle label="Back to Home" onBack={() => router.back()}>{status.displayName || 'Me'}</BackTitle>
       {status.username ? <Body muted>@{status.username}</Body> : null}
+
+      <InviteCard />
 
       <Card>
         <Rows>
@@ -92,7 +94,6 @@ export default function Me() {
         </Rows>
       </Card>
 
-      <Button title="Invite your friends" kind="secondary" onPress={shareInvite} />
 
       <Card label="Home pin">
         <Body>{status.hasHome ? `Your home pin is locked until ${status.homeLockedUntil ? new Date(status.homeLockedUntil).toLocaleDateString() : 'next season'}. You can move it when the next season starts.` : 'No home pin set.'}</Body>
