@@ -76,6 +76,7 @@ aliases:
 | 49 | Location off | Denied in onboarding or off later: a full "Location is off" screen pointing to Settings is all you see until it's back on |
 | 50 | First check-in window | Its own 1-minute window, apart from 1:20 PM; counts fully (points, streak, Extra Fries); missing it costs nothing; the 1:20 PM check-in still comes either way (supersedes the "that day's check-in" part of #47) |
 | 51 | Launch sign-in | Phone number + SMS code (Twilio Verify) only, from app version 0.2.0; 0.1.0 keeps email; fresh leaderboard at 0.2.0 (supersedes #23) |
+| 52 | Sign-in phone numbers | US (+1) numbers only; no country-code entry (refines #51) |
 
 ---
 
@@ -483,6 +484,16 @@ Topic: Launch sign-in
 Question: Should players sign in with a phone number instead of email?
 Decision: (2026-11-30) Yes, before public launch: phone number plus a texted code becomes the sign-in. Email sign-in stays for now while testers are on TestFlight. Update (2026-12-01, as built): phone-only from app version 0.2.0 (`PHONE_SIGN_IN_FROM`; dev builds always show it); the 0.1.0 build in App Review keeps email. Codes go through Twilio Verify, so no 10DLC registration. Email accounts don't carry over; the leaderboard starts fresh at 0.2.0 via `game_settings.board_since`. App Review signs in with test number (555) 555-0100. See docs/SETUP.md "Text-message sign-in". Supersedes #23 and the "sign-in unchanged" part of #28 (the verified phone now comes from sign-in, so contact matching gets it for free).
 Rationale: Ben's call.
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #52**
+Topic: Sign-in phone numbers
+Question: Can players sign in with a phone number from outside the US? (bug report #88)
+Decision: (2026-12-01) No. The phone step takes US (+1) numbers only: ten digit boxes, a pasted or autofilled +1 is dropped, and the "Outside the US, start with +" line is gone. Refines #51. Play abroad still works as in #2 for players who signed up with a US number.
+Rationale: Ben's call: "We're US only."
 Status: `decided`
 Phase decided: Build
 
