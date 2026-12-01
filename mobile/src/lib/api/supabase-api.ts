@@ -50,6 +50,7 @@ export function supabaseApi(db: NonNullable<typeof supabase>): Api {
         globalMinFriends: s.global_min_friends,
         openPing: s.open_ping ? { id: s.open_ping.id, opensAt: s.open_ping.opens_at, closesAt: s.open_ping.closes_at } : null,
         todayLogged: s.today_logged,
+        firstCheckInDue: !!s.first_check_in_due,
         extraFries: (s.extra_fries ?? []).map((f: any) => ({ id: f.id, earnedAt: f.earned_at, expiresAt: f.expires_at })),
         season: { name: s.season?.name, endsAt: s.season?.ends_at },
         seasonPoints: num(s.season_points),
@@ -151,6 +152,10 @@ export function supabaseApi(db: NonNullable<typeof supabase>): Api {
         id: r.id, kind: r.kind, zone: r.zone, distanceMi: num(r.distance_mi), points: num(r.points),
         regionName: r.region_name, loggedAt: r.logged_at,
       } satisfies MyLog));
+    },
+    async openFirstCheckIn() {
+      const r = await rpc<Record<string, any>>('open_first_check_in');
+      return { opensAt: r.opens_at, closesAt: r.closes_at };
     },
     async openTestPing(delaySeconds) {
       const r = await rpc<Record<string, any>>('open_test_ping', { p_delay_seconds: delaySeconds });

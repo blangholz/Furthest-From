@@ -20,6 +20,8 @@ export type Status = {
   globalMinFriends: number;
   openPing: { id: number; opensAt: string; closesAt: string } | null;
   todayLogged: boolean;
+  /** Onboarded but no check-in yet: Home opens one on the spot, whatever the time (Decision #47). */
+  firstCheckInDue: boolean;
   extraFries: { id: number; earnedAt: string; expiresAt: string }[];
   season: { name: string; endsAt: string };
   seasonPoints: number;
@@ -138,6 +140,8 @@ export interface Api {
   leaderboard(scope: 'friends' | 'global', period: 'season' | 'all'): Promise<LeaderRow[]>;
   spots(): Promise<Spot[]>;
   myLogs(zone: 'passport' | 'home'): Promise<MyLog[]>;
+  /** Opens the one-time first check-in right now. Only while firstCheckInDue; safe to repeat. */
+  openFirstCheckIn(): Promise<{ opensAt: string; closesAt: string }>;
   /** Testers only: opens a ping that starts in `delaySeconds` (development builds). */
   openTestPing(delaySeconds: number): Promise<{ opensAt: string; closesAt: string }>;
   /** Testers only: clears onboarding and the home pin so the flow can run from the start. */

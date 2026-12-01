@@ -1,6 +1,6 @@
 // Home's big miles number, counted up from 0 every time the app opens (bug report #57).
 // The intro takes ~0.9s for a few miles up to ~1.5s for 150+, easing out so it slows into the
-// real number (a little anticipation). It counts greyed out, then lands by fading to full ink:
+// real number (a little anticipation). It counts greyed out and fades to full ink over the last third of the count (#66):
 // no scale or bounce (bug report #64). Later changes (live location) tween quickly with no grey. Reduce Motion: no animation.
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, type TextStyle } from 'react-native';
@@ -38,10 +38,7 @@ export function CountUpMiles({ mi, style }: { mi: number | null | undefined; sty
     raf.current = requestAnimationFrame(frame);
   };
 
-  const land = () => {
-    intro.current = false;
-    Animated.timing(opacity, { toValue: 1, duration: 250, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  };
+  const land = () => { intro.current = false; };
 
   const startIntro = (to: number) => {
     needIntro.current = false;
@@ -49,7 +46,10 @@ export function CountUpMiles({ mi, style }: { mi: number | null | undefined; sty
     intro.current = true;
     opacity.setValue(DIM);
     show(0);
-    tween(0, introMs(to), easeOutQuart, land);
+    const ms = introMs(to);
+    tween(0, ms, easeOutQuart, land);
+    // The fade to full ink runs during the last third of the count, so both finish together (bug report #66).
+    Animated.timing(opacity, { toValue: 1, delay: (ms * 2) / 3, duration: ms / 3, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start();
   };
 
   useEffect(() => {

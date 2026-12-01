@@ -127,6 +127,7 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
       globalMinFriends: RULES.globalMinFriends,
       openPing: open ? { id: 0, opensAt: open.opensAt, closesAt: open.closesAt } : null,
       todayLogged: s.pings.some((p) => p.date === localDate(now) && p.status === 'logged'),
+      firstCheckInDue: s.onboarded && !s.pings.some((p) => p.status === 'logged'),
       extraFries: s.fries.filter((f) => !f.usedAt && new Date(f.expiresAt) > now),
       season: { name: season, endsAt: '' },
       seasonPoints: sum(mine.filter((l) => seasonName(new Date(l.loggedAt)) === season)),
@@ -299,6 +300,18 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
     return s.logs
       .filter((l) => l.userId === ME && l.zone === zone)
       .map((l) => ({ id: l.id, kind: l.kind, zone: l.zone, distanceMi: l.distanceMi, points: pointsFor(l.zone, l.distanceMi), regionName: l.regionName, loggedAt: l.loggedAt }));
+  },
+  async openFirstCheckIn() {
+    const s = await load();
+    tickPings(s);
+    const now = new Date();
+    const today = localDate(now);
+    const closes = new Date(now.getTime() + RULES.pingWindowMin * 60_000);
+    // Today's check-in, opened now (or reopened if 1:20 PM already passed), so 1:20 PM doesn't open another today.
+    s.pings = s.pings.filter((p) => p.date !== today && p.status !== 'open');
+    s.pings.unshift({ date: today, opensAt: now.toISOString(), closesAt: closes.toISOString(), status: 'open' });
+    await save();
+    return { opensAt: now.toISOString(), closesAt: closes.toISOString() };
   },
   async openTestPing(delaySeconds) {
     const s = await load();
