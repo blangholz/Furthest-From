@@ -12,7 +12,13 @@ const introMs = (mi: number) => Math.min(1500, Math.max(900, 700 + 300 * Math.lo
 const easeOutQuart = (x: number) => 1 - (1 - x) ** 4;
 const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
 
-export function CountUpMiles({ mi, style }: { mi: number | null | undefined; style: TextStyle | TextStyle[] }) {
+/** `onLastQuarter`: fires when the count is 3/4 done (right away with no animation), so Home
+ *  can bring the check-in card in as the number lands (bug report #79). */
+export function CountUpMiles({ mi, style, onLastQuarter }: {
+  mi: number | null | undefined; style: TextStyle | TextStyle[]; onLastQuarter?: () => void;
+}) {
+  const lastQuarter = useRef(onLastQuarter);
+  lastQuarter.current = onLastQuarter;
   const [shown, setShown] = useState<number | null>(null);
   const target = useRef<number | null>(null);
   const shownRef = useRef<number | null>(null);
@@ -42,12 +48,13 @@ export function CountUpMiles({ mi, style }: { mi: number | null | undefined; sty
 
   const startIntro = (to: number) => {
     needIntro.current = false;
-    if (reduce.current) { show(to); return; }
+    if (reduce.current) { show(to); lastQuarter.current?.(); return; }
     intro.current = true;
     opacity.setValue(DIM);
     show(0);
     const ms = introMs(to);
     tween(0, ms, easeOutQuart, land);
+    setTimeout(() => lastQuarter.current?.(), ms * 0.75);
     // The fade to full ink runs during the last third of the count, so both finish together (bug report #66).
     Animated.timing(opacity, { toValue: 1, delay: (ms * 2) / 3, duration: ms / 3, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start();
   };

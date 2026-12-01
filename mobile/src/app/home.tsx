@@ -7,7 +7,7 @@
 // never sends anything. Only "Check in" sends one point, once.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { Alert, Animated, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Animated, LayoutAnimation, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { api, errorText, type LogResult } from '@/lib/api';
 import { demoMode } from '@/lib/config';
 import { bearingDeg, escapeBearing, formatMiles, haversineMi } from '@/lib/geo';
@@ -99,17 +99,27 @@ export default function Home() {
     openingFirst.current = true;
     api.openFirstCheckIn().then(() => refreshStatus()).catch(() => {}).finally(() => { openingFirst.current = false; });
   }, [firstDue, open, status]); // status: a pull-to-refresh retries if the first try failed
-  // Light up the first check-in once the miles have counted up and the map is in (~1.5 s).
+  // The check-in card comes in as the miles land (bug report #79): on the last quarter of the
+  // count-up, the Streak / Extra Fries strip slides down to make room, then the card fades in.
+  // Falls back after 4 s if there's no location yet to count.
   const firstGlow = useRef(new Animated.Value(0)).current;
   const [introDone, setIntroDone] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setIntroDone(true), 1600);
-    return () => clearTimeout(t);
+  const introDoneRef = useRef(false);
+  const revealCheckIn = useCallback(() => {
+    if (introDoneRef.current) return;
+    introDoneRef.current = true;
+    LayoutAnimation.configureNext(LayoutAnimation.create(320, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity));
+    setIntroDone(true);
   }, []);
-  const showFirst = firstDue && !!open && introDone;
   useEffect(() => {
-    if (showFirst) Animated.timing(firstGlow, { toValue: 1, duration: 450, useNativeDriver: true }).start();
-  }, [showFirst, firstGlow]);
+    const t = setTimeout(revealCheckIn, 4000);
+    return () => clearTimeout(t);
+  }, [revealCheckIn]);
+  const showCard = !result && !!open && introDone;
+  const showFirst = firstDue && showCard;
+  useEffect(() => {
+    if (showCard) Animated.timing(firstGlow, { toValue: 1, duration: 450, delay: 200, useNativeDriver: true }).start();
+  }, [showCard, firstGlow]);
 
   // The window just opened by the clock but status hasn't caught up: re-check every 15 s.
   const lastPoll = useRef(0);
@@ -140,7 +150,7 @@ export default function Home() {
           390pt-wide phone and scales with width. */}
       <View style={s.distance}>
         {/* Counts up from 0 whenever the app opens, then lands (bug report #57). */}
-        <CountUpMiles mi={nearest?.mi} style={s.big} />
+        <CountUpMiles mi={nearest?.mi} style={s.big} onLastQuarter={revealCheckIn} />
         {error ? <Small>{error}</Small> : null}
         <Label>Miles from the nearest McDonald's</Label>
       </View>
@@ -157,13 +167,15 @@ export default function Home() {
             </Card>
           </Animated.View>
         ) : null
-      ) : !result && open ? (
-        <Card>
-          <Text style={s.nextTitle}>Check-in open · closes in</Text>
-          <Text style={s.nextClock}>{countdown(open.closesAt)}</Text>
-          <Small>Your exact spot is used for the score and then thrown away.</Small>
-          <Button title="Check in" busy={busy === 'ping'} onPress={() => log('ping')} />
-        </Card>
+      ) : showCard && open ? (
+        <Animated.View style={{ opacity: firstGlow, transform: [{ translateY: firstGlow.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+          <Card>
+            <Text style={s.nextTitle}>Check-in open · closes in</Text>
+            <Text style={s.nextClock}>{countdown(open.closesAt)}</Text>
+            <Small>Your exact spot is used for the score and then thrown away.</Small>
+            <Button title="Check in" busy={busy === 'ping'} onPress={() => log('ping')} />
+          </Card>
+        </Animated.View>
       ) : null}
       {/* Between check-ins: a disabled button that counts down to the next one (bug report #3). */}
       {!result && !open && !firstDue ? (
