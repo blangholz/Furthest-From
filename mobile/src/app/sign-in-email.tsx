@@ -25,6 +25,9 @@ export default function SignInEmail() {
   useFocusOnEnter(emailRef, !sent);
   const { width } = useWindowDimensions();
   const slide = useRef(new Animated.Value(0)).current; // 0 = email, 1 = code
+  // The panels' distance from the top of the screen, for the keyboard spacing (bug report #83).
+  const panels = useRef<ComponentRef<typeof View>>(null);
+  const [top, setTop] = useState(0);
   const goTo = (toCode: boolean) => {
     setSent(toCode);
     // Focus the next field as the slide starts so the keyboard stays up throughout.
@@ -57,6 +60,7 @@ export default function SignInEmail() {
 
   const codeStep = (
     <StepScreen
+      keyboardOffset={top}
       primary={{ title: 'Sign in', disabled: code.length < (auth.rehearsing ? 5 : 6), busy: busy === 'code', onPress: run('code', () => auth.verifyEmailCode(email, code)) }}
       skip={{ title: 'Use a different email', onPress: () => { setCode(''); goTo(false); } }}>
       <Title>Enter the code</Title>
@@ -81,14 +85,14 @@ export default function SignInEmail() {
   let step;
   if (demoMode) {
     step = (
-      <StepScreen primary={{ title: 'Try the demo', busy: busy === 'demo', onPress: run('demo', auth.signInDemo) }}>
+      <StepScreen keyboardOffset={top} primary={{ title: 'Try the demo', busy: busy === 'demo', onPress: run('demo', auth.signInDemo) }}>
         <Title>Demo mode</Title>
         <Body>The app isn't connected to a server yet, so everything runs on this phone with sample players.</Body>
       </StepScreen>
     );
   } else if (isReview) {
     step = (
-      <StepScreen primary={{ title: 'Sign in', disabled: !password, busy: busy === 'password', onPress: run('password', () => auth.signInWithPassword(email, password)) }}>
+      <StepScreen keyboardOffset={top} primary={{ title: 'Sign in', disabled: !password, busy: busy === 'password', onPress: run('password', () => auth.signInWithPassword(email, password)) }}>
         <Title>What's your email?</Title>
         <TextInput ref={emailRef} style={input} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoFocus />
         <TextInput style={input} placeholder="Password" secureTextEntry autoCapitalize="none" value={password} onChangeText={setPassword} />
@@ -96,7 +100,7 @@ export default function SignInEmail() {
     );
   } else {
     step = (
-      <StepScreen primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}>
+      <StepScreen keyboardOffset={top} primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}>
         <Title>What's your email?</Title>
         <TextInput
           ref={emailRef}
@@ -135,7 +139,8 @@ export default function SignInEmail() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
       <StepProgress at={sent ? 1 : 0} total={SIGN_IN_STEPS + ONBOARDING_STEPS.length} />
-      <View style={{ flex: 1, overflow: 'hidden' }}>
+      <View ref={panels} style={{ flex: 1, overflow: 'hidden' }}
+        onLayout={() => panels.current?.measureInWindow((_x, y) => setTop(y))}>
         <Animated.View style={{ flex: 1, width: 2 * width, flexDirection: 'row',
           transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [0, -width] }) }] }}>
           <View style={{ width }}>{step}</View>

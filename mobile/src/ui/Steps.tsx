@@ -23,11 +23,13 @@ export function StepProgress({ at, total }: { at: number; total: number }) {
 
 export type Primary = { title: string; onPress: () => void; busy?: boolean; disabled?: boolean };
 
-export function StepScreen({ children, primary, skip, scroll = true }: {
-  children: ReactNode; primary: Primary; skip?: { title: string; onPress: () => void }; scroll?: boolean;
+/** `keyboardOffset`: how far below the top of the screen this sits when its parent isn't the
+ *  page (sign-in's sliding panels), so the button clears the keyboard (bug report #83). */
+export function StepScreen({ children, primary, skip, scroll = true, keyboardOffset = 0 }: {
+  children: ReactNode; primary: Primary; skip?: { title: string; onPress: () => void }; scroll?: boolean; keyboardOffset?: number;
 }) {
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive" scrollEnabled={scroll}>
         {children}
