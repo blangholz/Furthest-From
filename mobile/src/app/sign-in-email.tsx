@@ -1,10 +1,10 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, Animated, Easing, Platform, TextInput, useWindowDimensions, View } from 'react-native';
+import { Alert, Animated, Easing, Linking, Platform, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
 import { formatPhone, phoneEntry, toE164 } from '@/lib/phone';
-import { demoMode, features, REVIEW_EMAIL } from '@/lib/config';
+import { config, demoMode, features, REVIEW_EMAIL } from '@/lib/config';
 import { ONBOARDING_STEPS } from '@/onboarding/steps';
 import { DigitBoxes } from '@/ui/DigitBoxes';
 import { Body, Button, Small, Title } from '@/ui/kit';
@@ -123,11 +123,10 @@ export default function SignInEmail() {
       <StepScreen keyboardOffset={top}
         primary={{ title: 'Text me a code', disabled: !e164, busy: busy === 'email', onPress: sendText }}>
         <Title>What's your phone number?</Title>
-        {/* A box per digit for US numbers (bug report #84); a + switches to a plain field. */}
+        {/* A box per digit (bug report #84). US numbers only (bug report #88). */}
         <DigitBoxes
           inputRef={emailRef}
           groups={[3, 3, 4]}
-          free={phone.startsWith('+')}
           autoComplete="tel"
           keyboardType="phone-pad"
           textContentType="telephoneNumber"
@@ -139,7 +138,13 @@ export default function SignInEmail() {
         />
         {/* Wording kept in step with web/sms.html (what the App Store and carriers read). */}
         <Small>We'll text you a 6-digit sign-in code. One text each time you ask. Msg & data rates may apply.</Small>
-        <Small>Coming back? Use the same number you used before. Outside the US, start with + and your country code.</Small>
+        <Small>
+          Reply STOP to stop texts, HELP for help.{' '}
+          <Text style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL(`${config.webUrl}/sms`).catch(() => {})}>
+            Text message terms
+          </Text>
+        </Small>
+        <Small>Coming back? Use the same number you used before.</Small>
         {rehearsal}
       </StepScreen>
     );
