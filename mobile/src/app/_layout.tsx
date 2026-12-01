@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { flushQueue } from '@/lib/offline-queue';
@@ -45,10 +45,17 @@ function Root() {
   // show why and offer a retry instead of a blank screen.
   const failed = ready && signedIn && !status && !!error;
   const loading = !ready || (signedIn && !status && !error);
+  // Once the screens are up (signing in from the sign-in screen), keep them up while the status
+  // loads instead of blanking to yellow: the sign-in screen stays, its button still spinning, and
+  // the guards treat you as signed out until the status arrives. Then onboarding slides in over
+  // it and the keyboard passes straight from the code field to the name field (bug report #70).
+  const stackShown = useRef(false);
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync().catch(() => {});
   }, [loading]);
-  if (loading) return null;
+  if (loading && !stackShown.current) return null;
+  stackShown.current = true;
+  const authed = signedIn && !!status;
   if (failed) {
     return (
       <>
@@ -79,14 +86,14 @@ function Root() {
         headerTitleStyle: { fontFamily: fonts.condensed.fontFamily, fontWeight: '700', fontSize: 20 },
         headerBackTitleStyle: { fontFamily: fonts.condensed.fontFamily, fontSize: 17 },
       }}>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!authed}>
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="sign-in-email" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && !onboarded}>
+        <Stack.Protected guard={authed && !onboarded}>
           <Stack.Screen name="onboarding/[step]" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && onboarded}>
+        <Stack.Protected guard={authed && onboarded}>
           <Stack.Screen name="home" />
           <Stack.Screen name="me" />
           <Stack.Screen name="ticks" />

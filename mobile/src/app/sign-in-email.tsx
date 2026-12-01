@@ -26,9 +26,11 @@ export default function SignInEmail() {
     setBusy(key);
     try {
       await fn();
+      // Signed in: keep spinning until the next screen slides in over this one (bug report #70).
+      // Safety net if a provider returns without actually signing in.
+      if (key === 'email') setBusy(null); else setTimeout(() => setBusy(null), 8000);
     } catch (e: any) {
       if (e?.code !== 'ERR_REQUEST_CANCELED') Alert.alert('Sign-in problem', String(e?.message ?? e));
-    } finally {
       setBusy(null);
     }
   };

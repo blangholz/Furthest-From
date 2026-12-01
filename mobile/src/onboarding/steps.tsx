@@ -153,8 +153,19 @@ function HomePin({ next }: StepProps) {
     if (zoom) map.current?.animateToRegion({ latitude: p.lat, longitude: p.lon, latitudeDelta: 0.2, longitudeDelta: 0.2 }, 400);
   };
 
+  // Show the map right away (bug report #71): the last known position is instant, Reno after a
+  // second if there's none, then the accurate fix glides the pin over unless they've already
+  // placed it themselves.
+  const placed = useRef(false);
   useEffect(() => {
-    currentFix().then((f) => moveTo({ lat: f.lat, lon: f.lon })).catch(() => moveTo(FALLBACK));
+    let live = true;
+    const first = (p: LatLon) => { if (live) setPin((cur) => cur ?? p); };
+    Location.getLastKnownPositionAsync().then((f) => { if (f) first({ lat: f.coords.latitude, lon: f.coords.longitude }); }).catch(() => {});
+    const t = setTimeout(() => first(FALLBACK), 1000);
+    currentFix()
+      .then((f) => { if (live && !placed.current) moveTo({ lat: f.lat, lon: f.lon }, true); })
+      .catch(() => first(FALLBACK));
+    return () => { live = false; clearTimeout(t); };
   }, []);
 
   // Name the pinned spot so they can confirm it's really home.
@@ -175,7 +186,7 @@ function HomePin({ next }: StepProps) {
     try {
       const [hit] = await Location.geocodeAsync(q);
       if (!hit) Alert.alert("Couldn't find that", 'Try adding the city or ZIP code.');
-      else moveTo({ lat: hit.latitude, lon: hit.longitude }, true);
+      else { placed.current = true; moveTo({ lat: hit.latitude, lon: hit.longitude }, true); }
     } catch {
       Alert.alert("Couldn't find that", 'Try adding the city or ZIP code.');
     } finally {
@@ -183,7 +194,7 @@ function HomePin({ next }: StepProps) {
     }
   };
 
-  const useHere = () => currentFix().then((f) => moveTo({ lat: f.lat, lon: f.lon }, true)).catch(() => {
+  const useHere = () => currentFix().then((f) => (placed.current = true, moveTo({ lat: f.lat, lon: f.lon }, true))).catch(() => {
     Alert.alert('No location yet', "We couldn't get a fix. Search for your address instead.");
   });
 
@@ -214,9 +225,9 @@ function HomePin({ next }: StepProps) {
       <View style={s.map}>
         {pin ? (
           <MapView ref={map} style={{ flex: 1 }} initialRegion={{ latitude: pin.lat, longitude: pin.lon, latitudeDelta: 0.25, longitudeDelta: 0.25 }}
-            onPress={(e: MapPressEvent) => moveTo({ lat: e.nativeEvent.coordinate.latitude, lon: e.nativeEvent.coordinate.longitude })}>
+            onPress={(e: MapPressEvent) => (placed.current = true, moveTo({ lat: e.nativeEvent.coordinate.latitude, lon: e.nativeEvent.coordinate.longitude }))}>
             <Marker coordinate={{ latitude: pin.lat, longitude: pin.lon }} draggable
-              onDragEnd={(e) => moveTo({ lat: e.nativeEvent.coordinate.latitude, lon: e.nativeEvent.coordinate.longitude })} />
+              onDragEnd={(e) => { placed.current = true; moveTo({ lat: e.nativeEvent.coordinate.latitude, lon: e.nativeEvent.coordinate.longitude }); }} />
             <Circle center={{ latitude: pin.lat, longitude: pin.lon }} radius={RULES.homeRadiusMi * 1609.344}
               strokeColor={colors.bg} fillColor="rgba(238,210,2,0.2)" />
           </MapView>
