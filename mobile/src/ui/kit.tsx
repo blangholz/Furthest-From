@@ -93,7 +93,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled }: {
         { opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
       ]}>
       {busy ? <ActivityIndicator color={fg} /> : (
-        <Text style={[solid || kind === 'secondary' ? s.buttonText : s.quietText, { color: fg }]}>{brand(title)}</Text>
+        <Text style={[solid || kind === 'secondary' ? s.buttonText : s.quietText, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{brand(title)}</Text>
       )}
     </Pressable>
   );
