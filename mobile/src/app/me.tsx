@@ -14,7 +14,7 @@ import { RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
 import { InviteCard } from '@/ui/InviteCard';
 import { BackTitle, Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
-import { resetFirstCheckIn } from '@/ui/FirstCheckInSheet';
+import { FirstCheckInSheet, resetFirstCheckIn, type FirstCheckIn } from '@/ui/FirstCheckInSheet';
 import { colors, font } from '@/ui/theme';
 
 export default function Me() {
@@ -125,6 +125,9 @@ export default function Me() {
 function DevTools({ onReset }: { onReset: () => Promise<void> }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [shakeOn, setShakeOn] = useShakeToReport();
+  const { status } = useStatus();
+  // Sample data so the first check-in pop-up can be looked at any time.
+  const [preview, setPreview] = useState<FirstCheckIn | null>(null);
   const testPing = async () => {
     setBusy('ping');
     try {
@@ -167,6 +170,7 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
     ]);
   return (
     <>
+      <FirstCheckInSheet data={preview} onClose={() => setPreview(null)} />
       <View style={s.devRule}>
         <View style={s.devLine} />
         <Text style={s.devText}>DEV</Text>
@@ -181,6 +185,12 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
       <Card label="Test check-in">
         <Small>Opens a check-in in 5 seconds. It scores like a real one but never touches your streak.</Small>
         <Button title="Ping me in 5 seconds" kind="secondary" busy={busy === 'ping'} onPress={testPing} />
+        <Button title="Show first check-in pop-up" kind="secondary" onPress={() => setPreview({
+          result: { logId: 0, kind: 'ping', zone: 'scoring', distanceMi: 42.7, points: 42.7, regionName: 'Oregon', season: '', streak: 1, extraFriesEarned: 0 },
+          rank: 3,
+          credits: status?.friesCredits ?? 1,
+          per: status?.friesPer ?? RULES.friesPerCredits,
+        })} />
         <Button title="Re-arm first check-in pop-up" kind="secondary" onPress={async () => {
           await resetFirstCheckIn();
           Alert.alert('Pop-up re-armed', 'The Congratulations pop-up shows after your next check-in that scores.');
