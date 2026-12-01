@@ -1,3 +1,4 @@
+// PARKED (bug report #49): replaced on sign-in by PinDropDemo. Kept so "bring back the check-in demo" works.
 // A fake check-in for the sign-in pitch's 1:20 PM slide: the notification drops in, Home's
 // check-in card shows up and its button gets "tapped", then the signed result card counts the
 // miles and points up. Loops. Drawn with Home's pieces (Card, Rows, the solid ink button).
