@@ -1,59 +1,108 @@
-// A pretend vicinity map for the sign-in screen (bug report #30; first made for the old Welcome step, #7): the Home minimap's look
-// (ruled grid, crosshair for you, dashed line to the nearest store) with fries standing in
-// for McDonald's. Static, no location needed: it just shows what the game measures.
+// The sign-in screen's map (bug reports #7, #30, #34): the real record spot, the lower 48's
+// furthest point from a McDonald's (119.8 mi, central Nevada near Tonopah), drawn in the
+// Home minimap's look (ruled grid, crosshair, dashed lines) on a true flat projection.
+// Fries are real McDonald's towns; ink dots are landmarks with no McDonald's.
+// The three nearest stores (Pahrump, Bishop, Ely) are all ~120 mi out: the point sits
+// at the center of the empty circle they define. Static, no location needed.
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { dashes, gridLines } from '@/lib/minimap';
+import type { LatLon } from '@/lib/geo';
+import { dashes, gridLines, nearProjection } from '@/lib/minimap';
 import { Crosshair } from './MiniMap';
 import { colors, fonts, stroke } from './theme';
 
-const HEIGHT = 170;
-const GRID = 34;
-// Stores as fractions of the box; the first is the nearest.
-const FRIES = [
-  { x: 0.74, y: 0.3 },
-  { x: 0.9, y: 0.72 },
-  { x: 0.16, y: 0.2 },
-  { x: 0.24, y: 0.82 },
-  { x: 0.95, y: 0.12 },
+// points/public/top100_r50.csv, rank 1.
+const RECORD: LatLon = { lat: 37.92599, lon: -116.31842 };
+const RECORD_MI = '119.8 mi';
+// Centered a little southwest of the record so Bishop, Ely, Pahrump and Las Vegas all fit.
+const CENTER: LatLon = { lat: 37.72, lon: -116.63 };
+const SPAN_MI = 240; // miles across; the box is square
+const GRID_MI = 50;
+
+type Side = 'r' | 'l' | 't';
+type Place = LatLon & { name: string; side: Side };
+// From data/atp. The first three are the record's nearest stores.
+const STORES: Place[] = [
+  { name: 'Pahrump', lat: 36.2091, lon: -115.986, side: 'l' },
+  { name: 'Bishop', lat: 37.3652, lon: -118.395, side: 'r' },
+  { name: 'Ely', lat: 39.2433, lon: -114.8695, side: 'l' },
+  { name: 'Las Vegas', lat: 36.2, lon: -115.2, side: 't' },
+  { name: 'Hawthorne', lat: 38.5329, lon: -118.6241, side: 'r' },
+  { name: 'Lone Pine', lat: 36.6023, lon: -118.062, side: 'r' },
 ];
-const ME = { x: 0.46, y: 0.6 };
-const EMOJI = 20;
+const LANDMARKS: Place[] = [
+  { name: 'Tonopah', lat: 38.0672, lon: -117.2301, side: 'l' },
+  { name: 'Area 51', lat: 37.235, lon: -115.811, side: 'r' },
+  { name: 'Beatty', lat: 36.9086, lon: -116.7592, side: 'r' },
+  { name: 'Death Valley', lat: 36.457, lon: -116.866, side: 'r' },
+];
+const EMOJI = 18;
+const LABEL_W = 80;
+
+function label(p: { x: number; y: number }, side: Side, gap: number) {
+  if (side === 'r') return { left: p.x + gap, top: p.y - 6, width: LABEL_W, textAlign: 'left' as const };
+  if (side === 'l') return { left: p.x - gap - LABEL_W, top: p.y - 6, width: LABEL_W, textAlign: 'right' as const };
+  return { left: p.x - LABEL_W / 2, top: p.y - gap - 12, width: LABEL_W, textAlign: 'center' as const };
+}
 
 export function WelcomeMap() {
   const [w, setW] = useState(0);
-  const h = HEIGHT - 2 * stroke;
-  const me = { x: ME.x * w, y: ME.y * h };
-  const near = { x: FRIES[0].x * w, y: FRIES[0].y * h };
-  const mid = { x: (me.x + near.x) / 2, y: (me.y + near.y) / 2 };
+  const proj = w > 0 ? nearProjection(CENTER, SPAN_MI, w, 1) : null;
   return (
-    <View style={s.box} accessible accessibilityLabel="Map: you, the McDonald's around you, and a line to the nearest one"
+    <View style={[s.box, { height: (proj?.h ?? 300) + 2 * stroke }]} accessible
+      accessibilityLabel="Map of central Nevada: the spot near Tonopah that is 119.8 miles from the nearest McDonald's, in Pahrump, Bishop and Ely"
       onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width) - 2 * stroke)}>
-      {w > 0 ? (
-        <>
-          {gridLines(me.x, GRID, w).map((x) => <View key={`x${x}`} style={[s.vline, { left: x }]} />)}
-          {gridLines(me.y, GRID, h).map((y) => <View key={`y${y}`} style={[s.hline, { top: y }]} />)}
-          {dashes(me, near).map((d, i) => (
-            <View key={`d${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.5, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
-          ))}
-          <Text style={[s.dist, { left: mid.x + 8, top: mid.y - 6 }]}>4.4 mi</Text>
-          {FRIES.map((f, i) => (
-            <Text key={i} style={[s.fries, { left: f.x * w - EMOJI / 2, top: f.y * h - EMOJI / 2 }]}>🍟</Text>
-          ))}
-          <Crosshair p={me} />
-          <Text style={s.n}>N</Text>
-        </>
-      ) : null}
+      {proj ? <Drawing proj={proj} /> : null}
     </View>
   );
 }
 
+function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>> }) {
+  const { w, h, project } = proj;
+  const me = project(RECORD);
+  const step = (GRID_MI * w) / SPAN_MI;
+  const stores = STORES.map((p) => ({ ...p, at: project(p) }));
+  const ely = stores[2].at;
+  const mid = { x: (me.x + ely.x) / 2, y: (me.y + ely.y) / 2 };
+  return (
+    <>
+      {gridLines(me.x, step, w).map((x) => <View key={`x${x}`} style={[s.vline, { left: x }]} />)}
+      {gridLines(me.y, step, h).map((y) => <View key={`y${y}`} style={[s.hline, { top: y }]} />)}
+      {stores.slice(0, 3).flatMap((st, j) => dashes(me, st.at).map((d, i) => (
+        <View key={`d${j}-${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.5, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
+      )))}
+      {LANDMARKS.map((p) => {
+        const at = project(p);
+        return (
+          <View key={p.name}>
+            <View style={[s.dot, { left: at.x - 2.5, top: at.y - 2.5 }]} />
+            <Text style={[s.place, label(at, p.side, 6)]}>{p.name}</Text>
+          </View>
+        );
+      })}
+      {stores.map((p) => (
+        <View key={p.name}>
+          <Text style={[s.fries, { left: p.at.x - EMOJI / 2 - 2, top: p.at.y - EMOJI / 2 - 2 }]}>🍟</Text>
+          <Text style={[s.place, label(p.at, p.side, EMOJI / 2 + 2)]}>{p.name}</Text>
+        </View>
+      ))}
+      <Text style={[s.dist, { left: mid.x + 6, top: mid.y - 8 }]}>{RECORD_MI}</Text>
+      <Crosshair p={me} />
+      <Text style={s.n}>N</Text>
+      <Text style={s.scale}>Grid {GRID_MI} mi</Text>
+    </>
+  );
+}
+
 const s = StyleSheet.create({
-  box: { height: HEIGHT, borderWidth: stroke, borderColor: colors.ink, overflow: 'hidden' },
+  box: { borderWidth: stroke, borderColor: colors.ink, overflow: 'hidden' },
   vline: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: colors.muted, opacity: 0.45 },
   hline: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.muted, opacity: 0.45 },
   dash: { position: 'absolute', height: 1, backgroundColor: colors.ink },
+  dot: { position: 'absolute', width: 5, height: 5, backgroundColor: colors.ink },
   fries: { position: 'absolute', width: EMOJI + 4, fontSize: EMOJI, lineHeight: EMOJI + 4, textAlign: 'center' },
+  place: { ...fonts.condensed, position: 'absolute', fontSize: 11, lineHeight: 13, letterSpacing: 0.5, color: colors.muted },
   dist: { ...fonts.alternate, position: 'absolute', fontSize: 11, letterSpacing: 1, color: colors.ink, backgroundColor: colors.bg, paddingHorizontal: 2 },
   n: { ...fonts.condensed, position: 'absolute', top: 4, left: 6, fontSize: 13, color: colors.ink },
+  scale: { ...fonts.condensed, position: 'absolute', bottom: 3, left: 6, fontSize: 10, letterSpacing: 0.5, color: colors.muted },
 });
