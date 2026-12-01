@@ -10,7 +10,7 @@
 // Secrets (supabase secrets set ...):
 //   SEND_EMAIL_HOOK_SECRET  "v1,whsec_..." from the hook's settings page
 //   RESEND_API_KEY          a Resend key that can send from both domains
-//   MCFARTHEST_FROM         e.g. "McFarthest <signin@mcfarthest.com>"
+//   MCFARTHEST_FROM         e.g. "McFarthest <signin@getmcfarthest.com>"
 import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
 import project from './packup_templates.json' with { type: 'json' };
 import { buildEmails, type EmailData, type HookUser, type ProjectTemplates } from './lib.ts';

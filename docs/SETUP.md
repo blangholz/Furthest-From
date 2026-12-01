@@ -83,9 +83,21 @@ that picks the sender per app:
 Turning the hook on moves **every** auth email in the project, PackUp's too, off
 SMTP and onto this function. Turning it off in the dashboard puts SMTP back at once.
 
-1. **Domain.** Pick a McFarthest domain you own (or buy one). In Resend > Domains,
-   add it (or a subdomain like `mail.<domain>`) and put the DNS records Resend shows
-   at your registrar. Wait for Verified.
+1. **Domain: getmcfarthest.com** (bought Dec 1 2026 at Squarespace, DNS on
+   Squarespace). In Resend > Domains > Add Domain, enter `getmcfarthest.com`. Resend
+   then shows three records; add each in Squarespace > Domains > getmcfarthest.com >
+   DNS > Custom records, copying the values from Resend:
+
+   | Type | Host (Squarespace) | Priority | Value |
+   |------|--------------------|----------|-------|
+   | MX   | `send`             | 10       | from Resend, like `feedback-smtp.us-east-1.amazonses.com` |
+   | TXT  | `send`             |          | from Resend, like `v=spf1 include:amazonses.com ~all` |
+   | TXT  | `resend._domainkey`|          | from Resend, a long `p=...` key unique to this domain |
+
+   Type only the host part (`send`, not `send.getmcfarthest.com`). If priority 10 is
+   taken by another MX record, use 20. Back in Resend press Verify DNS Records;
+   it usually takes about 15 minutes, up to 72 hours. Once Verified, also add TXT
+   host `_dmarc`, value `v=DMARC1; p=none;`.
 2. **Resend key.** Resend > API Keys > create one with sending access (full access,
    or one per domain covering both this and packupgear.com). Keep it to yourself.
 3. **Copy the project's templates** (read-only; needs a personal access token from
@@ -100,7 +112,7 @@ SMTP and onto this function. Turning it off in the dashboard puts SMTP back at o
    Re-run it whenever you edit a template in the dashboard, then redeploy.
 4. **Deploy:**
    ```bash
-   supabase secrets set RESEND_API_KEY=<key> MCFARTHEST_FROM="McFarthest <signin@<domain>>"
+   supabase secrets set RESEND_API_KEY=<key> MCFARTHEST_FROM="McFarthest <signin@getmcfarthest.com>"
    supabase functions deploy send-email --no-verify-jwt
    ```
 5. **Turn it on:** Dashboard > Authentication > Hooks > Send Email > HTTPS, URL
