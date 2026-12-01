@@ -48,7 +48,11 @@ export default function SignIn() {
       {/* Extra room above the button, like Home's (bug report #40). */}
       <View style={{ height: space.sm }} />
       <Button title={last ? 'Get McFurthest' : 'Next'} onPress={next} />
-      <Small>Not affiliated with or endorsed by McDonald's. Store locations are used only to measure distance.</Small>
+      {/* The disclaimer shows on slide 1 only; later slides keep its space, invisible, so the
+          button stays in exactly the same spot on every slide (bug report #46). */}
+      <View style={i > 0 && s.hidden} importantForAccessibility={i > 0 ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={i > 0}>
+        <Small>Not affiliated with or endorsed by McDonald's. Store locations are used only to measure distance.</Small>
+      </View>
     </Screen>
   );
 }
@@ -58,6 +62,7 @@ const s = StyleSheet.create({
   bar: { flex: 1, alignSelf: 'center', backgroundColor: colors.ink },
   map: { flex: 1, minHeight: 180 },
   picture: { flex: 1, justifyContent: 'center' },
+  hidden: { opacity: 0 },
   // Mirrors Home's brandRow/wordmark exactly (bug report #31).
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   // DIN Condensed caps sit high in the line box: nudge down so they center on the burger (as on Home).
