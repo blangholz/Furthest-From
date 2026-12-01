@@ -7,7 +7,7 @@
 // under it for an optional small "skip" link, so the primary never moves).
 import * as Location from 'expo-location';
 import * as Notifications_ from 'expo-notifications';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Linking, Pressable, ScrollView, Share, StyleSheet, Text,
   TextInput, View,
@@ -24,35 +24,11 @@ import { BuzzingFries } from '@/ui/BuzzingFries';
 import { DistanceDiagram } from '@/ui/DistanceDiagram';
 import { Body, Button, Card, Small, Title } from '@/ui/kit';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
+import { StepScreen, useFocusOnEnter, type Primary } from '@/ui/Steps';
 import { PermissionPrimer, primerSupported, type PrimerKind } from './PermissionPrimer';
 
 export type StepProps = { next: () => void };
 export type Step = { key: string; Component: (p: StepProps) => React.ReactElement };
-
-type Primary = { title: string; onPress: () => void; busy?: boolean; disabled?: boolean };
-
-function StepScreen({ children, primary, skip, scroll = true }: {
-  children: ReactNode; primary: Primary; skip?: { title: string; onPress: () => void }; scroll?: boolean;
-}) {
-  return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive" scrollEnabled={scroll}>
-        {children}
-      </ScrollView>
-      <View style={s.footer}>
-        <Button {...primary} />
-        <View style={s.skipSlot}>
-          {skip ? (
-            <Pressable onPress={skip.onPress} hitSlop={12} accessibilityRole="button">
-              <Text style={s.skip}>{skip.title}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
-    </KeyboardAvoidingView>
-  );
-}
 
 /** Runs the iOS look-alike first (see PermissionPrimer), then the real prompt. */
 function usePrimer(kind: PrimerKind, request: () => Promise<boolean>, after: (granted: boolean) => void) {
@@ -73,6 +49,8 @@ function usePrimer(kind: PrimerKind, request: () => Promise<boolean>, after: (gr
 function Name({ next }: StepProps) {
   const [displayName, setDisplayName] = useState('');
   const [busy, setBusy] = useState(false);
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  useFocusOnEnter(field);
   const save = async () => {
     if (!displayName.trim() || busy) return;
     setBusy(true);
@@ -88,7 +66,7 @@ function Name({ next }: StepProps) {
   return (
     <StepScreen primary={{ title: 'Next', busy, disabled: !displayName.trim(), onPress: save }}>
       <Title>What should we call you?</Title>
-      <TextInput style={s.input} placeholder="Your name" value={displayName} onChangeText={setDisplayName} maxLength={40}
+      <TextInput ref={field} style={s.input} placeholder="Your name" value={displayName} onChangeText={setDisplayName} maxLength={40}
         autoFocus autoComplete="name" textContentType="name" returnKeyType="next" onSubmitEditing={save} />
       <Small>Shown on the leaderboard.</Small>
     </StepScreen>
@@ -319,11 +297,6 @@ export const ONBOARDING_STEPS: Step[] = [
 ];
 
 const s = StyleSheet.create({
-  body: { padding: space.lg, paddingTop: space.sm, gap: space.md },
-  footer: { paddingHorizontal: space.lg, paddingTop: space.sm },
-  // Always reserved, so the primary button sits in the same place with or without a skip link.
-  skipSlot: { height: 44, alignItems: 'center', justifyContent: 'center' },
-  skip: { ...font.small, color: colors.muted },
   input: { borderWidth: 1, borderColor: colors.ink, borderRadius: radius.sm, padding: space.md, fontSize: 17, ...fonts.input },
   searchRow: { flexDirection: 'row', gap: space.sm },
   searchBtn: { backgroundColor: colors.ink, paddingHorizontal: space.lg, justifyContent: 'center', minWidth: 64, alignItems: 'center' },

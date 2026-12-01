@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/lib/api';
 import { refreshStatus } from '@/lib/status';
 import { ONBOARDING_STEPS } from '@/onboarding/steps';
-import { colors, space } from '@/ui/theme';
+import { SIGN_IN_STEPS, StepProgress } from '@/ui/Steps';
+import { colors } from '@/ui/theme';
 import { PENDING_INVITE_KEY } from '@/lib/invites';
 
 export default function OnboardingStep() {
@@ -31,11 +32,8 @@ export default function OnboardingStep() {
   // Each step lays out its own scrolling body and the pinned bottom button (StepScreen).
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
-      <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm }}>
-        {ONBOARDING_STEPS.map((x, j) => (
-          <View key={x.key} style={{ flex: 1, height: j <= i ? 4 : 1, alignSelf: 'center', backgroundColor: colors.ink }} />
-        ))}
-      </View>
+      {/* Counts the sign-in email and code steps too (bug report #54). */}
+      <StepProgress at={SIGN_IN_STEPS + i} total={SIGN_IN_STEPS + ONBOARDING_STEPS.length} />
       <Component next={next} />
     </SafeAreaView>
   );
