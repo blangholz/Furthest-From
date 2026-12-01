@@ -66,7 +66,7 @@ export function WelcomeMap() {
 const ELY: LatLon = STORES[2];
 // Close-up on the record and Ely, then the zoom out, during which the line to Ely draws
 // and the miles count up from 0 (bug report #43).
-const HOLD_MS = 1600;
+const HOLD_MS = 800; // halved (bug report #45)
 const ZOOM_MS = 3000;
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
