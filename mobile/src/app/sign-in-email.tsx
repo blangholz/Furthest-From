@@ -125,6 +125,8 @@ export default function SignInEmail() {
               </>
             )}
           </Card>
+          {/* Your email is your account, so returning players need the same one (bug report #52). */}
+          <Small>Coming back? Sign in with the same email you used before. It's your account.</Small>
         </>
       )}
     </Screen>
