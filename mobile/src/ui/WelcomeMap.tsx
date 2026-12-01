@@ -3,9 +3,10 @@
 // Home minimap's look (ruled grid, crosshair, dashed lines) on a true flat projection.
 // Fries are real McDonald's towns; ink dots are landmarks with no McDonald's.
 // The three nearest stores (Pahrump, Bishop, Ely) are all ~120 mi out: the point sits
-// at the center of the empty circle they define. Static, no location needed.
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+// at the center of the empty circle they define. No location needed.
+// It opens close in on the record spot and Ely, then zooms out to the whole area (bug report #41).
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import type { LatLon } from '@/lib/geo';
 import { dashes, gridLines, nearProjection } from '@/lib/minimap';
 import { Crosshair } from './MiniMap';
@@ -51,7 +52,8 @@ function label(p: { x: number; y: number }, side: Side, gap: number) {
 export function WelcomeMap() {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const { w, h } = size;
-  const proj = w > 0 && h > 0 ? nearProjection(CENTER, Math.max(SPAN_MI, (SPAN_MI * ASPECT * w) / h), w, h / w) : null;
+  const t = useZoomOut(w > 0 && h > 0);
+  const proj = w > 0 && h > 0 ? zoomProjection(t, w, h) : null;
   return (
     <View style={s.box} accessible
       accessibilityLabel="Map of central Nevada: the spot near Tonopah that is 119.8 miles from the nearest McDonald's, in Pahrump, Bishop and Ely"
@@ -61,17 +63,60 @@ export function WelcomeMap() {
   );
 }
 
+const ELY: LatLon = STORES[2];
+const HOLD_MS = 900; // close-up on the record and Ely before zooming out
+const ZOOM_MS = 1800;
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+
+/** 0 = close on the record spot and Ely, 1 = the whole area. Starts once the box is measured;
+ *  jumps straight to 1 with Reduce Motion on. */
+function useZoomOut(ready: boolean): number {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (!ready) return;
+    let raf = 0;
+    let start = 0;
+    let cancelled = false;
+    const frame = (now: number) => {
+      if (!start) start = now;
+      const x = Math.min(1, Math.max(0, (now - start - HOLD_MS) / ZOOM_MS));
+      setT(ease(x));
+      if (x < 1 && !cancelled) raf = requestAnimationFrame(frame);
+    };
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (cancelled) return;
+      if (reduce) setT(1);
+      else raf = requestAnimationFrame(frame);
+    });
+    return () => { cancelled = true; cancelAnimationFrame(raf); };
+  }, [ready]);
+  return t;
+}
+
+/** The view at zoom `t`: center slides from the record–Ely midpoint to CENTER, and the span
+ *  grows geometrically (steady zoom speed) from the close-up to the full frame. */
+function zoomProjection(t: number, w: number, h: number) {
+  const endSpan = Math.max(SPAN_MI, (SPAN_MI * ASPECT * w) / h);
+  const c = Math.cos((RECORD.lat * Math.PI) / 180);
+  const dxMi = Math.abs(ELY.lon - RECORD.lon) * 69 * c;
+  const dyMi = Math.abs(ELY.lat - RECORD.lat) * 69;
+  const startSpan = Math.min(endSpan, 1.3 * Math.max(dxMi, (dyMi * w) / h));
+  const mid = { lat: (RECORD.lat + ELY.lat) / 2, lon: (RECORD.lon + ELY.lon) / 2 };
+  const center = { lat: mid.lat + (CENTER.lat - mid.lat) * t, lon: mid.lon + (CENTER.lon - mid.lon) * t };
+  return nearProjection(center, startSpan * (endSpan / startSpan) ** t, w, h / w);
+}
+
 function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>> }) {
   const { w, h, project } = proj;
   const me = project(RECORD);
   const step = (GRID_MI * w) / proj.spanMi;
   const stores = STORES.map((p) => ({ ...p, at: project(p) }));
-  const ely = stores[2].at;
+  const ely = stores[2].at; // ELY
   const mid = { x: (me.x + ely.x) / 2, y: (me.y + ely.y) / 2 };
   return (
     <>
-      {gridLines(me.x, step, w).map((x) => <View key={`x${x}`} style={[s.vline, { left: x }]} />)}
-      {gridLines(me.y, step, h).map((y) => <View key={`y${y}`} style={[s.hline, { top: y }]} />)}
+      {gridLines(me.x, step, w).map((x, i) => <View key={`x${i}`} style={[s.vline, { left: x }]} />)}
+      {gridLines(me.y, step, h).map((y, i) => <View key={`y${i}`} style={[s.hline, { top: y }]} />)}
       {/* One line, to Ely, carrying the distance (bug report #39); Pahrump and Bishop stay as fries. */}
       {dashes(me, ely).map((d, i) => (
         <View key={`d${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.75, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
