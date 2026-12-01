@@ -1,7 +1,7 @@
 // Home's big miles number, counted up from 0 every time the app opens (bug report #57).
 // The intro takes ~0.9s for a few miles up to ~1.5s for 150+, easing out so it slows into the
-// real number (a little anticipation). It counts greyed out, then lands: full ink plus a small
-// bump. Later changes (live location) tween quickly with no grey. Reduce Motion: no animation.
+// real number (a little anticipation). It counts greyed out, then lands by fading to full ink:
+// no scale or bounce (bug report #64). Later changes (live location) tween quickly with no grey. Reduce Motion: no animation.
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, type TextStyle } from 'react-native';
 import { formatMiles } from '@/lib/geo';
@@ -21,7 +21,6 @@ export function CountUpMiles({ mi, style }: { mi: number | null | undefined; sty
   const needIntro = useRef(true); // first value after mount or after coming back to the app
   const reduce = useRef(false);
   const opacity = useRef(new Animated.Value(1)).current;
-  const scale = useRef(new Animated.Value(1)).current;
 
   const show = (v: number) => { shownRef.current = v; setShown(v); };
 
@@ -41,11 +40,7 @@ export function CountUpMiles({ mi, style }: { mi: number | null | undefined; sty
 
   const land = () => {
     intro.current = false;
-    scale.setValue(1.06);
-    Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 160, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
-    ]).start();
+    Animated.timing(opacity, { toValue: 1, duration: 250, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   };
 
   const startIntro = (to: number) => {
@@ -80,7 +75,7 @@ export function CountUpMiles({ mi, style }: { mi: number | null | undefined; sty
   }, [mi]);
 
   return (
-    <Animated.Text style={[style, { opacity, transform: [{ scale }] }]} adjustsFontSizeToFit numberOfLines={1}
+    <Animated.Text style={[style, { opacity }]} adjustsFontSizeToFit numberOfLines={1}
       accessibilityLabel={mi != null && isFinite(mi) ? `${formatMiles(mi)} miles` : undefined}>
       {formatMiles(shown)}
     </Animated.Text>
