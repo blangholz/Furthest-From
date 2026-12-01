@@ -49,6 +49,6 @@ again (no prompts) and add the build to the group; they're often approved
 automatically.
 
 ## Known gaps for the beta
-- Sign-in email comes from "PackUp" (shared Supabase project, see SETUP.md).
+- Sign-in email comes from "PackUp" until the send-email hook is on (SETUP.md section 2).
 - Apple / Google sign-in are hidden (`features.socialSignIn`), email only.
 - Name check (Decision #25) still pending: review may flag "Mc".

@@ -67,9 +67,51 @@ into the app with `?code=`), and `{{ else }}` sends PackUpGear's original email
 unchanged. To edit it, PATCH `mailer_templates_magic_link_content` and
 `mailer_subjects_magic_link` through the Management API (`/v1/projects/<ref>/config/auth`)
 and keep both branches. Changes can take up to 10 minutes to show up, because
-the auth server caches templates. The sender name and address (PackUp,
-auth@packupgear.com) are set once for the whole project, so they can't
-change per app.
+the auth server caches templates.
+
+### McFarthest's own sender (send-email hook)
+
+SMTP gives the whole project one sender (today PackUp, auth@packupgear.com). The
+`send-email` function (`supabase/functions/send-email/`) is a Send Email auth hook
+that picks the sender per app:
+
+- McFarthest sign-in emails (redirect `farfromfries://...`, kinds magiclink,
+  signup, email) go out from `MCFARTHEST_FROM` with the McFarthest template.
+- Everything else, PackUp included, is rendered from the project's own templates
+  and sent from the project's existing sender, so it reads as it does today.
+
+Turning the hook on moves **every** auth email in the project, PackUp's too, off
+SMTP and onto this function. Turning it off in the dashboard puts SMTP back at once.
+
+1. **Domain.** Pick a McFarthest domain you own (or buy one). In Resend > Domains,
+   add it (or a subdomain like `mail.<domain>`) and put the DNS records Resend shows
+   at your registrar. Wait for Verified.
+2. **Resend key.** Resend > API Keys > create one with sending access (full access,
+   or one per domain covering both this and packupgear.com). Keep it to yourself.
+3. **Copy the project's templates** (read-only; needs a personal access token from
+   supabase.com > Account > Access Tokens):
+   ```bash
+   SUPABASE_ACCESS_TOKEN=<token> SUPABASE_PROJECT_REF=<ref> \
+     node --experimental-strip-types supabase/functions/send-email/export_packup_templates.mjs
+   ```
+   It writes `supabase/functions/send-email/packup_templates.json` and previews in
+   `/tmp/send-email-preview/`. Open `magic_link.html` there next to a real PackUp
+   email. If it exits with "Do NOT turn the hook on", stop and send me the list.
+   Re-run it whenever you edit a template in the dashboard, then redeploy.
+4. **Deploy:**
+   ```bash
+   supabase secrets set RESEND_API_KEY=<key> MCFARTHEST_FROM="McFarthest <signin@<domain>>"
+   supabase functions deploy send-email --no-verify-jwt
+   ```
+5. **Turn it on:** Dashboard > Authentication > Hooks > Send Email > HTTPS, URL
+   `https://<ref>.supabase.co/functions/v1/send-email`. Generate the secret there, then
+   `supabase secrets set SEND_EMAIL_HOOK_SECRET="v1,whsec_..."` and save the hook.
+6. **Check both apps:** sign in to McFarthest (email from McFarthest) and to PackUp
+   (email from PackUp, same as before). If PackUp's looks wrong, turn the hook off.
+
+Tests: `node --experimental-strip-types --test supabase/functions/send-email/lib_test.mjs`.
+After editing `supabase/templates/mcfarthest_magic_link.html`, run
+`node supabase/functions/send-email/sync_mcfarthest_email.mjs`.
 
 ## 3. Apple (needed for TestFlight and the App Store)
 
@@ -140,10 +182,6 @@ domain. `farfromfries.app` is a placeholder used in `mobile/app.json`
 - Passport distances outside the US, Canada and Mexico need worldwide store data;
   today they measure to the nearest North American store, which is wrong abroad.
 - Privacy page draft in `web/privacy.html` needs a contact address and a read-through.
-- TODO: sign-in email sender and template. Emails still come from
-  "PackUp <auth@packupgear.com>", because the shared Supabase project allows one
-  sender. Before launch, either move McFarthest to its own Supabase project (own
-  sender on a verified McFarthest domain in Resend, own site_url, own template)
-  or pick a sender name that suits both apps. Then redo the McFarthest template
-  (`supabase/templates/mcfarthest_magic_link.html`) with final branding and
-  domain, and drop the `{{ if .RedirectTo }}` branch if it moves projects.
+- Sign-in email sender: built (send-email hook, section 2) but not on yet. Needs a
+  verified McFarthest domain in Resend, then the steps in section 2. Until then
+  emails still come from "PackUp <auth@packupgear.com>".
