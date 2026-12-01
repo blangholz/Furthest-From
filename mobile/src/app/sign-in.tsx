@@ -1,9 +1,9 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, Platform, StyleSheet, Text, TextInput, type ScrollViewInstance } from 'react-native';
+import { Alert, Keyboard, Platform, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { useAuth } from '@/lib/auth';
 import { demoMode, features, REVIEW_EMAIL } from '@/lib/config';
-import { Body, brand, Button, Card, Gap, H2, Screen, Small } from '@/ui/kit';
+import { Body, brand, BurgerMark, Button, Card, Gap, H2, Screen, Small } from '@/ui/kit';
 import { colors, font, fonts, radius, space } from '@/ui/theme';
 
 export default function SignIn() {
@@ -45,7 +45,11 @@ export default function SignIn() {
   return (
     <Screen scrollRef={scrollRef}>
       <Gap size={space.xxl} />
-      <Text style={s.name} adjustsFontSizeToFit numberOfLines={1}>{brand('McFarthest')}</Text>
+      {/* The burger silhouette in front of the name, like Home's header (bug report #29). */}
+      <View style={s.brandRow}>
+        <BurgerMark size={54} />
+        <Text style={s.name} adjustsFontSizeToFit numberOfLines={1}>{brand('McFarthest')}</Text>
+      </View>
       <H2>How far can you get from the nearest McDonald's?</H2>
       <Body muted>
         Once a day, at 1:20 PM, see how far you are from the nearest McDonald's. One mile is one point. Get out there and climb the leaderboard.
@@ -137,6 +141,8 @@ export default function SignIn() {
 }
 
 const s = StyleSheet.create({
-  name: { ...font.title, fontSize: 64, lineHeight: 64, color: colors.ink },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // DIN Condensed caps sit high in the line box: nudge down so they center on the burger (as on Home).
+  name: { ...font.title, fontSize: 64, lineHeight: 64, marginTop: 12, color: colors.ink, flexShrink: 1 },
   input: { borderWidth: 1, borderColor: colors.ink, borderRadius: radius.sm, padding: space.md, fontSize: 17, ...fonts.input },
 });
