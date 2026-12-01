@@ -130,6 +130,8 @@ function LocationStep({ next }: StepProps) {
       <Title>Location is how you play</Title>
       <DistanceDiagram />
       <Body>Your score is the distance from where you are to the nearest McDonald's, so McFarthest needs your location to work. It isn't optional: without it there's no game.</Body>
+      {/* Bug report #86. */}
+      <Body>Friends don't see your location, just how far you are from a McDonald's.</Body>
       <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
       <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
       {primer.element}
