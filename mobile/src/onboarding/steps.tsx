@@ -20,6 +20,7 @@ import type { LatLon } from '@/lib/geo';
 import { currentFix } from '@/lib/location';
 import { notificationPermission, registerForPush } from '@/lib/notifications';
 import { RULES } from '@/lib/rules';
+import { DistanceDiagram } from '@/ui/DistanceDiagram';
 import { Body, Button, Card, Small, Title } from '@/ui/kit';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
 import { PermissionPrimer, primerSupported, type PrimerKind } from './PermissionPrimer';
@@ -138,6 +139,7 @@ function LocationStep({ next }: StepProps) {
   return (
     <StepScreen primary={primary}>
       <Title>Location is how you play</Title>
+      <DistanceDiagram />
       <Body>Your score is the distance from where you are to the nearest McDonald's, so McFarthest needs your location to work. It isn't optional: without it there's no game.</Body>
       <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
       <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
