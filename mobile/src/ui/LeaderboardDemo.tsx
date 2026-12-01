@@ -26,6 +26,7 @@ const HOLD_MS = 2400;
 export function LeaderboardDemo() {
   const [gained, setGained] = useState(0); // 0..1 of your gain shown
   const [swapped, setSwapped] = useState(false);
+  const [lit, setLit] = useState(false); // your row in reverse ink while it scores and climbs (bug report #68)
   const moverY = useRef(new Animated.Value(MOVER * ROW_H)).current;
   const passedY = useRef(new Animated.Value(PASSED * ROW_H)).current;
   const fade = useRef(new Animated.Value(1)).current;
@@ -47,12 +48,13 @@ export function LeaderboardDemo() {
         let start = 0;
         const tick = (now: number) => {
           if (!live) return;
-          if (!start) start = now;
+          if (!start) { start = now; setLit(true); }
           const x = Math.min(1, (now - start) / COUNT_MS);
           setGained(1 - (1 - x) ** 3);
           if (x < 1) raf = requestAnimationFrame(tick);
           else {
             swap(true, SWAP_MS);
+            later(SWAP_MS + 150, () => setLit(false)); // lands: back to normal ink
             later(SWAP_MS + HOLD_MS, () => {
               Animated.timing(fade, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => {
                 if (!live) return;
@@ -84,10 +86,10 @@ export function LeaderboardDemo() {
           const pts = p.pts + (p.gain ?? 0) * (i === MOVER ? gained : 0);
           const y = i === MOVER ? moverY : i === PASSED ? passedY : i * ROW_H;
           return (
-            <Animated.View key={p.name} style={[s.row, { transform: [{ translateY: y }] }]}>
-              <Text style={[s.name, i === MOVER && s.you]}>{rank(i)}. {p.name}</Text>
+            <Animated.View key={p.name} style={[s.row, i === MOVER && lit && s.rowLit, { transform: [{ translateY: y }] }]}>
+              <Text style={[s.name, i === MOVER && s.you, i === MOVER && lit && s.textLit]}>{rank(i)}. {p.name}</Text>
               <View style={{ flex: 1 }} />
-              <Text style={s.pts}>{pts.toFixed(1)} pts</Text>
+              <Text style={[s.pts, i === MOVER && lit && s.ptsLit]}>{pts.toFixed(1)} pts</Text>
             </Animated.View>
           );
         })}
@@ -105,5 +107,8 @@ const s = StyleSheet.create({
   pts: { ...font.value, color: colors.ink, marginTop: 5, paddingHorizontal: 4, paddingTop: 1, fontVariant: ['tabular-nums'] },
   // Your row reads bold instead of the reverse-ink points (bug report #58, was #48). DIN ships
   // in one weight on iOS, so a hard sideways ink shadow thickens the strokes, print style.
+  rowLit: { backgroundColor: colors.ink, marginHorizontal: -space.sm, paddingHorizontal: space.sm },
+  textLit: { color: colors.bg, textShadowColor: colors.bg },
+  ptsLit: { color: colors.bg },
   you: { textShadowColor: colors.ink, textShadowOffset: { width: 0.7, height: 0 }, textShadowRadius: 0 },
 });
