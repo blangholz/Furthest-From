@@ -54,7 +54,7 @@ export default function SignIn() {
       {/* Headline under the map, right above the pitch (bug reports #32, #33). */}
       <H2>In the lower 48, the furthest you can be from a McDonald's is 119.8 miles.</H2>
       <Body muted>
-        Once a day, at 1:20 PM, see how far you are from the nearest McDonald's. One mile is one point. Get out there and climb the leaderboard.
+        Compete with your friends to see who spends the most time far away from McDonald's. Once a day at 1:20 PM, report your location and earn points per mile you are from the nearest McDonald's.
       </Body>
       <Gap size={space.lg} />
 
