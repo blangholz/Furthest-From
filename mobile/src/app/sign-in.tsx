@@ -1,38 +1,57 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { Body, brand, BurgerMark, Button, Gap, H2, Screen, Small } from '@/ui/kit';
+import { brand, BurgerMark, Button, H2, Screen, Small } from '@/ui/kit';
 import { colors, font, space } from '@/ui/theme';
 import { WelcomeMap } from '@/ui/WelcomeMap';
 
-// Step one of sign-in: the pitch, then one button to the sign-in options (bug report #38).
+// The pitch before sign-in, as three slides (bug report #42): the record map, then one
+// point per slide. Each slide is its own pushed screen (/sign-in?slide=N), so swipe-back
+// works; the last one's button opens the sign-in options (sign-in-email, #38).
+// Every slide fits one screen with the button in the same spot (#40).
+const SLIDES = [
+  "In the lower 48, the furthest you can be from a McDonald's is 119.8 miles.",
+  "Compete with your friends to see who spends the most time far away from McDonald's.",
+  "Once a day at 1:20 PM, report your location and earn points per mile you are from the nearest McDonald's.",
+];
+
 export default function SignIn() {
+  const { slide } = useLocalSearchParams<{ slide?: string }>();
+  const i = Math.min(SLIDES.length - 1, Math.max(0, Number(slide) || 0));
+  const last = i === SLIDES.length - 1;
+  const next = () => (last ? router.push('/sign-in-email') : router.push({ pathname: '/sign-in', params: { slide: String(i + 1) } }));
+
   return (
     <Screen fill edges={['top', 'bottom']}>
+      <View style={s.progress}>
+        {SLIDES.map((_, j) => <View key={j} style={[s.bar, { height: j <= i ? 4 : 1 }]} />)}
+      </View>
       {/* Same burger + wordmark, size and spot as Home's header (bug reports #29, #31). */}
       <View style={s.brandRow}>
         <BurgerMark />
         <Text style={s.name} adjustsFontSizeToFit numberOfLines={1}>{brand('McFarthest')}</Text>
       </View>
-      {/* The map takes whatever height is left, so the screen fits one page (bug report #40). */}
-      <View style={s.map}><WelcomeMap /></View>
-      {/* Headline under the map, right above the pitch (bug reports #32, #33). */}
-      <H2>In the lower 48, the furthest you can be from a McDonald's is 119.8 miles.</H2>
-      <Body muted>
-        Compete with your friends to see who spends the most time far away from McDonald's.
-      </Body>
-      <Body muted>
-        Once a day at 1:20 PM, report your location and earn points per mile you are from the nearest McDonald's.
-      </Body>
+      {i === 0 ? (
+        <>
+          {/* The map takes whatever height is left (bug report #40). */}
+          <View style={s.map}><WelcomeMap /></View>
+          <H2>{SLIDES[0]}</H2>
+        </>
+      ) : (
+        <View style={s.text}><H2>{SLIDES[i]}</H2></View>
+      )}
       {/* Extra room above the button, like Home's (bug report #40). */}
-      <Gap size={space.sm} />
-      <Button title="Get McFurthest" onPress={() => router.push('/sign-in-email')} />
+      <View style={{ height: space.sm }} />
+      <Button title={last ? 'Get McFurthest' : 'Next'} onPress={next} />
       <Small>Not affiliated with or endorsed by McDonald's. Store locations are used only to measure distance.</Small>
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
+  progress: { flexDirection: 'row', gap: 6 },
+  bar: { flex: 1, alignSelf: 'center', backgroundColor: colors.ink },
   map: { flex: 1, minHeight: 180 },
+  text: { flex: 1, justifyContent: 'center' },
   // Mirrors Home's brandRow/wordmark exactly (bug report #31).
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   // DIN Condensed caps sit high in the line box: nudge down so they center on the burger (as on Home).
