@@ -105,7 +105,8 @@ export default function SignInEmail() {
           onSubmitEditing={() => { if (validEmail) sendLink(); }}
         />
         {/* Your email is your account, so returning players need the same one (bug report #52). */}
-        <Small>We'll email you a link and a code. Coming back? Use the same email you used before. It's your account.</Small>
+        <Small>We'll email you a link and a code.</Small>
+        <Small>Coming back? Use the same email you used before. It's your account.</Small>
         {rehearsal}
         {features.socialSignIn && Platform.OS === 'ios' ? (
           <AppleAuthentication.AppleAuthenticationButton
