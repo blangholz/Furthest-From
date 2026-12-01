@@ -26,7 +26,9 @@ const HOLD_MS = 2400;
 export function LeaderboardDemo() {
   const [gained, setGained] = useState(0); // 0..1 of your gain shown
   const [swapped, setSwapped] = useState(false);
-  const [lit, setLit] = useState(false); // your row in reverse ink while it scores and climbs (bug report #68)
+  // Your row in reverse ink while it scores and climbs (bug report #68), faded in and out (#77).
+  const lit = useRef(new Animated.Value(0)).current;
+  const setLit = (on: boolean) => Animated.timing(lit, { toValue: on ? 1 : 0, duration: 300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start();
   const moverY = useRef(new Animated.Value(MOVER * ROW_H)).current;
   const passedY = useRef(new Animated.Value(PASSED * ROW_H)).current;
   const fade = useRef(new Animated.Value(1)).current;
@@ -73,6 +75,7 @@ export function LeaderboardDemo() {
       if (reduce) { setGained(1); swap(true, 0); } else cycle();
     });
     return () => { live = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moverY, passedY, fade]);
 
   const rank = (i: number) => (i === MOVER ? (swapped ? PASSED : MOVER) : i === PASSED ? (swapped ? MOVER : PASSED) : i) + 1;
@@ -86,10 +89,17 @@ export function LeaderboardDemo() {
           const pts = p.pts + (p.gain ?? 0) * (i === MOVER ? gained : 0);
           const y = i === MOVER ? moverY : i === PASSED ? passedY : i * ROW_H;
           return (
-            <Animated.View key={p.name} style={[s.row, i === MOVER && lit && s.rowLit, { transform: [{ translateY: y }] }]}>
-              <Text style={[s.name, i === MOVER && s.you, i === MOVER && lit && s.textLit]}>{rank(i)}. {p.name}</Text>
+            <Animated.View key={p.name} style={[s.row, { transform: [{ translateY: y }] }]}>
+              <Text style={[s.name, i === MOVER && s.you]}>{rank(i)}. {p.name}</Text>
               <View style={{ flex: 1 }} />
-              <Text style={[s.pts, i === MOVER && lit && s.ptsLit]}>{pts.toFixed(1)} pts</Text>
+              <Text style={s.pts}>{pts.toFixed(1)} pts</Text>
+              {i === MOVER ? (
+                <Animated.View pointerEvents="none" style={[s.litLayer, { opacity: lit }]}>
+                  <Text style={[s.name, s.you, s.textLit]}>{rank(i)}. {p.name}</Text>
+                  <View style={{ flex: 1 }} />
+                  <Text style={[s.pts, s.ptsLit]}>{pts.toFixed(1)} pts</Text>
+                </Animated.View>
+              ) : null}
             </Animated.View>
           );
         })}
@@ -107,7 +117,8 @@ const s = StyleSheet.create({
   pts: { ...font.value, color: colors.ink, marginTop: 5, paddingHorizontal: 4, paddingTop: 1, fontVariant: ['tabular-nums'] },
   // Your row reads bold instead of the reverse-ink points (bug report #58, was #48). DIN ships
   // in one weight on iOS, so a hard sideways ink shadow thickens the strokes, print style.
-  rowLit: { backgroundColor: colors.ink, marginHorizontal: -space.sm, paddingHorizontal: space.sm },
+  // The lit copy of your row, laid over it and faded with opacity.
+  litLayer: { position: 'absolute', top: 0, bottom: 0, left: -space.sm, right: -space.sm, paddingHorizontal: space.sm, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   textLit: { color: colors.bg, textShadowColor: colors.bg },
   ptsLit: { color: colors.bg },
   you: { textShadowColor: colors.ink, textShadowOffset: { width: 0.7, height: 0 }, textShadowRadius: 0 },
