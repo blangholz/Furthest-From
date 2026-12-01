@@ -71,6 +71,7 @@ aliases:
 | 44 | Back navigation | Chevron beside each screen's title; no native header or back pill anywhere |
 | 45 | Extra Fries rate | 1 per 5 qualifying check-ins (was 7); Home shows Extra Fries count and n/5 progress under the check-in button |
 | 46 | Home zone radius | 2 miles (was 5) |
+| 47 | First check-in | Opens on the spot the first time a new player lands on Home; counts as that day's check-in; pop-up then says it's 1:20 PM or Extra Fries from now on |
 
 ---
 
@@ -433,6 +434,14 @@ Rationale: Ben's call while testing onboarding (bug report #23).
 Status: `decided`
 Phase decided: Build
 Note: supersedes the 5 miles in #6.
+
+**Decision #47**
+Topic: First check-in
+Question: A new player finishes onboarding and has to wait until 1:20 PM to play. Let them check in right away?
+Decision: (2026-11-30) Yes. The first time a player lands on Home after onboarding (any time of day), the distance counts up, the map shows, then a "Check in now" card lights up. It is that day's real daily check-in (streak, Extra Fries credit, points), so 1:20 PM doesn't open again that day. It stays available until they use it once. After it, the Congratulations pop-up adds: from now on check-ins are only at 1:20 PM or with Extra Fries. Testers who reset onboarding get it again.
+Rationale: Ben's call while testing onboarding.
+Status: `decided`
+Phase decided: Build
 
 ---
 

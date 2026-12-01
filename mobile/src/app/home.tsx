@@ -7,14 +7,14 @@
 // never sends anything. Only "Check in" sends one point, once.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { Alert, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { errorText, type LogResult } from '@/lib/api';
+import { Alert, Animated, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { api, errorText, type LogResult } from '@/lib/api';
 import { demoMode } from '@/lib/config';
 import { bearingDeg, escapeBearing, formatMiles, haversineMi } from '@/lib/geo';
 import { nextCheckInOpensAt } from '@/lib/rules';
 import { currentFix, useHeading, useLiveLocation } from '@/lib/location';
 import { submitOrQueue } from '@/lib/offline-queue';
-import { useStatus, refreshStatus } from '@/lib/status';
+import { useStatus, refreshStatus, statusSnapshot } from '@/lib/status';
 import { storeIndex } from '@/lib/stores';
 import { countdown, resultHeadline } from '@/ui/format';
 import { brand, BurgerMark, Button, Card, IconButton, Label, Row, Rows, Screen, Small, Title } from '@/ui/kit';
@@ -64,14 +64,15 @@ export default function Home() {
 
   const log = useCallback(async (kind: 'ping' | 'extra_fries') => {
     setBusy(kind === 'ping' ? 'ping' : 'fries');
+    const wasFirst = kind === 'ping' && (statusSnapshot().status?.firstCheckInDue ?? false);
     try {
       const fix = await currentFix();
       const r = await submitOrQueue({ lat: fix.lat, lon: fix.lon, kind });
       setResult(r);
       const st = await refreshStatus();
       setBoardKey((k) => k + 1); // the new points show on the leaderboard right away (bug report #28)
-      // First scoring check-in ever: a one-time pop-up on points, rank and Extra Fries.
-      maybeShowFirstCheckIn(r, st ? { credits: st.friesCredits, per: st.friesPer } : null).then((d) => d && setFirstCheckIn(d));
+      // The first check-in after onboarding: a one-time pop-up on points, rank, Extra Fries and the 1:20 PM schedule.
+      maybeShowFirstCheckIn(r, st ? { credits: st.friesCredits, per: st.friesPer } : null, wasFirst).then((d) => d && setFirstCheckIn(d));
     } catch (e) {
       Alert.alert(kind === 'ping' ? 'Check-in failed' : 'Extra Fries not used', errorText(e));
     } finally {
@@ -88,6 +89,27 @@ export default function Home() {
   const open = status?.openPing && new Date(status.openPing.closesAt).getTime() > Date.now() ? status.openPing : null;
   const fries = status?.extraFries.length ?? 0;
   const nextOpens = nextCheckInOpensAt(new Date(), status?.todayLogged ?? false);
+
+  // First visit after onboarding (Decision #47): open a check-in right now, whatever the time.
+  // It's that day's real check-in; from then on it's 1:20 PM or Extra Fries.
+  const firstDue = !!status?.firstCheckInDue;
+  const openingFirst = useRef(false);
+  useEffect(() => {
+    if (!firstDue || open || openingFirst.current) return;
+    openingFirst.current = true;
+    api.openFirstCheckIn().then(() => refreshStatus()).catch(() => {}).finally(() => { openingFirst.current = false; });
+  }, [firstDue, open, status]); // status: a pull-to-refresh retries if the first try failed
+  // Light up the first check-in once the miles have counted up and the map is in (~1.5 s).
+  const firstGlow = useRef(new Animated.Value(0)).current;
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setIntroDone(true), 1600);
+    return () => clearTimeout(t);
+  }, []);
+  const showFirst = firstDue && !!open && introDone;
+  useEffect(() => {
+    if (showFirst) Animated.timing(firstGlow, { toValue: 1, duration: 450, useNativeDriver: true }).start();
+  }, [showFirst, firstGlow]);
 
   // The window just opened by the clock but status hasn't caught up: re-check every 15 s.
   const lastPoll = useRef(0);
@@ -124,7 +146,18 @@ export default function Home() {
       </View>
       <MiniMap pos={pos} nearest={nearest} heading={heading} height={Math.round((width - 2 * space.lg) * 0.796)} />
 
-      {!result && open ? (
+      {!result && open && firstDue ? (
+        showFirst ? (
+          <Animated.View style={{ opacity: firstGlow, transform: [{ translateY: firstGlow.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+            <Card>
+              <Text style={s.nextTitle}>Your first check-in · closes in</Text>
+              <Text style={s.nextClock}>{countdown(open.closesAt)}</Text>
+              <Small>Check in right now to start your streak. Your exact spot is used for the score and then thrown away.</Small>
+              <Button title="Check in now" busy={busy === 'ping'} onPress={() => log('ping')} />
+            </Card>
+          </Animated.View>
+        ) : null
+      ) : !result && open ? (
         <Card>
           <Text style={s.nextTitle}>Check-in open · closes in</Text>
           <Text style={s.nextClock}>{countdown(open.closesAt)}</Text>
@@ -133,7 +166,7 @@ export default function Home() {
         </Card>
       ) : null}
       {/* Between check-ins: a disabled button that counts down to the next one (bug report #3). */}
-      {!result && !open ? (
+      {!result && !open && !firstDue ? (
         <>
           <Button title={`Next check-in ${nextOpens ? countdown(nextOpens) : '…'}`} disabled onPress={() => {}} />
           {demoMode ? <Small>Demo mode: open a practice check-in from Me.</Small> : null}
