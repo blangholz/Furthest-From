@@ -59,6 +59,7 @@ test('McFarthest sign-in email: own sender, own template, Supabase-identical mar
   assert.equal(m.subject, 'Your McFarthest sign-in code');
   const expected = readFileSync(fileURLToPath(new URL('../../templates/mcfarthest_magic_link.html', import.meta.url)), 'utf8')
     .replaceAll('{{ .Token }}', '123456')
+    .replaceAll('{{ .Email }}', 'player@example.com')
     .replaceAll('{{ .ConfirmationURL }}', `${SUPA}/auth/v1/verify?token=pkce_abc123&amp;type=magiclink&amp;redirect_to=farfromfries://auth-callback`);
   assert.equal(m.html, expected);
 });
