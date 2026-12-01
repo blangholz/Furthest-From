@@ -56,7 +56,7 @@ select is(fff_private.recompute_streak(:ben), 2, 'scored + passport count, home 
 
 -- Double credit at a 12+ streak
 select t_ping_now();
-update fff.profiles set fries_credits = 5, streak_count = 0 where id = :ben;
+update fff.profiles set fries_credits = 3, streak_count = 0 where id = :ben; -- Extra Fries every 5 (Decision #45)
 update fff.profiles set home_point = null where id = :ben;
 insert into fff.ping_deliveries (user_id, local_date, time_zone, opens_at, closes_at, status, log_id)
 select :ben, current_date - 6 - g, 'UTC', now() - (6 + g) * interval '1 day', now() - (6 + g) * interval '1 day' + interval '1 hour', 'logged', null
@@ -67,7 +67,7 @@ select t_as(:ben);
 create temporary table r as select fff.submit_log(39.4935, -117.0669, 'ping') as r;
 select t_admin();
 select ok((select (r ->> 'streak')::int >= 12 from r), 'long streak');
-select is((select fries_credits from fff.profiles where id = :ben), 0, '5 + 2 credits = one Extra Fries, none left');
+select is((select fries_credits from fff.profiles where id = :ben), 0, '3 + 2 credits = one Extra Fries, none left');
 
 -- Monthly refresh: a spot that moves under 2 mi keeps its id and ticks; one that moves far is retired
 insert into fff.extreme_ticks (user_id, extreme_id, kind, state, distance_mi)

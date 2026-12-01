@@ -28,3 +28,16 @@ create table public.other_app_notes (id int primary key, body text);
 grant select, insert on public.other_app_notes to authenticated;
 create function public.other_app_hello() returns text language sql as $$ select 'hi' $$;
 grant execute on function public.other_app_hello() to authenticated;
+
+-- Stand-ins for Supabase's cron and storage schemas, which a plain Postgres doesn't have
+-- (20261126000003_push_dispatch_secret.sql reads cron.job, 20261126000005_bug_reports.sql
+-- makes a storage bucket and policy).
+create schema if not exists cron;
+create table if not exists cron.job (jobid serial, jobname text);
+create or replace function cron.schedule(a text, b text, c text) returns bigint language sql as 'select 0::bigint';
+create or replace function cron.unschedule(a text) returns boolean language sql as 'select true';
+create schema if not exists storage;
+create table if not exists storage.buckets (id text primary key, name text, public boolean,
+  file_size_limit bigint, allowed_mime_types text[]);
+create table if not exists storage.objects (id serial, bucket_id text, name text, owner uuid);
+create or replace function storage.foldername(n text) returns text[] language sql as 'select string_to_array(n, ''/'')';
