@@ -45,10 +45,9 @@ export default function SignIn() {
 
   return (
     <Screen scrollRef={scrollRef}>
-      <Gap size={space.xxl} />
-      {/* The burger silhouette in front of the name, like Home's header (bug report #29). */}
+      {/* Same burger + wordmark, size and spot as Home's header (bug reports #29, #31). */}
       <View style={s.brandRow}>
-        <BurgerMark size={54} />
+        <BurgerMark />
         <Text style={s.name} adjustsFontSizeToFit numberOfLines={1}>{brand('McFarthest')}</Text>
       </View>
       <H2>How far can you get from the nearest McDonald's?</H2>
@@ -143,8 +142,9 @@ export default function SignIn() {
 }
 
 const s = StyleSheet.create({
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // Mirrors Home's brandRow/wordmark exactly (bug report #31).
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   // DIN Condensed caps sit high in the line box: nudge down so they center on the burger (as on Home).
-  name: { ...font.title, fontSize: 64, lineHeight: 64, marginTop: 12, color: colors.ink, flexShrink: 1 },
+  name: { ...font.title, fontSize: 30, lineHeight: 34, marginTop: 6, color: colors.ink, flexShrink: 1 },
   input: { borderWidth: 1, borderColor: colors.ink, borderRadius: radius.sm, padding: space.md, fontSize: 17, ...fonts.input },
 });
