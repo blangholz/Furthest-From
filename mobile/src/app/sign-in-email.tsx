@@ -20,7 +20,7 @@ export default function SignInEmail() {
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   // Text-message codes instead of email (features.phoneSignIn, Twilio Verify via Supabase).
-  const [byPhone, setByPhone] = useState(false);
+  const byPhone = features.phoneSignIn;
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -64,11 +64,6 @@ export default function SignInEmail() {
     await auth.sendPhoneCode(e164);
     goTo(true);
   });
-  const switchTo = (toPhone: boolean) => {
-    setByPhone(toPhone);
-    setCode('');
-    emailRef.current?.focus();
-  };
 
   const rehearsal = auth.rehearsing ? <Small>Dev rehearsal: you're still signed in and nothing gets sent. Use the code 00000.</Small> : null;
   const input = stepStyles.input;
@@ -109,11 +104,10 @@ export default function SignInEmail() {
         <Body>The app isn't connected to a server yet, so everything runs on this phone with sample players.</Body>
       </StepScreen>
     );
-  } else if (features.phoneSignIn && byPhone) {
+  } else if (byPhone) {
     step = (
       <StepScreen keyboardOffset={top}
-        primary={{ title: 'Text me a code', disabled: !e164, busy: busy === 'email', onPress: sendText }}
-        skip={{ title: 'Use my email instead', onPress: () => switchTo(false) }}>
+        primary={{ title: 'Text me a code', disabled: !e164, busy: busy === 'email', onPress: sendText }}>
         <Title>What's your phone number?</Title>
         <TextInput
           ref={emailRef}
@@ -144,8 +138,7 @@ export default function SignInEmail() {
     );
   } else {
     step = (
-      <StepScreen keyboardOffset={top} primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}
-        skip={features.phoneSignIn ? { title: 'Use my phone number instead', onPress: () => switchTo(true) } : undefined}>
+      <StepScreen keyboardOffset={top} primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}>
         <Title>What's your email?</Title>
         <TextInput
           ref={emailRef}

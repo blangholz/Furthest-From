@@ -127,9 +127,10 @@ After editing `supabase/templates/mcfarthest_magic_link.html`, run
 
 ### Text-message sign-in (Twilio Verify)
 
-Optional second way in: a 6-digit code by text instead of email. The app side is
-built but switched off (`features.phoneSignIn` in `mobile/src/lib/config.ts`), so
-nothing changes for players until step 4.
+Phone numbers replace email sign-in from app version 0.2.0 on (`PHONE_SIGN_IN_FROM`
+in `mobile/src/lib/config.ts`). The switch is keyed to the app version on purpose: OTA
+updates reach every build of the same version, so the 0.1.0 build in App Review keeps
+email sign-in whatever ships over the air.
 
 1. **Twilio (done Dec 1 2026).** Account is on pay-as-you-go. Verify service
    **McFarthest**: SMS only, 6-digit codes, Fraud Guard on, United States allowed.
@@ -145,16 +146,24 @@ nothing changes for players until step 4.
    values into Twilio Account SID, Twilio Auth Token and Twilio Verify Service SID,
    save. This setting is project-wide on the shared project, but PackUp never asks
    for a text code, so PackUp is unchanged.
-3. **Rate limit.** Dashboard > Authentication > Rate Limits: check "SMS sent per
+3. **App Review number.** Same Phone page, "Test Phone Numbers and OTPs": add a
+   number for Apple, for example `15555550100=123456`. No text is sent to it; that
+   code always works. Put the number and code in App Store Connect > App Review
+   Information for the 0.2.0 build (they replace the appreview@ email login).
+4. **Rate limit.** Dashboard > Authentication > Rate Limits: check "SMS sent per
    hour". Each text costs money, so keep it low (the default is fine to start).
-4. **Turn it on in the app.** Set `phoneSignIn: true` in `mobile/src/lib/config.ts`,
-   run `npx jest` in `mobile/`, push, then ship it with `node scripts/ota.mjs`.
-   Deploy `web/` first so `/sms` (text message terms) and the updated `/privacy`
-   are live.
-5. **Check it.** Sign in with your own number: "Use my phone number instead" under
-   the email field, then the texted code. A phone sign-in makes a separate account
-   from an email sign-in, so returning players should keep using whichever they
-   started with.
+5. **Ship it as 0.2.0.** Set `"version": "0.2.0"` in `mobile/app.json`, build and
+   upload to TestFlight (section 5). Deploy `web/` first so `/sms` (text message
+   terms) and the updated `/privacy` are live. Don't bump the version while 0.1.0 is
+   in review only to OTA: a 0.2.0 update can't reach 0.1.0 phones anyway.
+6. **Check it.** Sign in with your own number on the 0.2.0 build. A phone sign-in
+   makes a new account, separate from any email one, so McFarthest scores from email
+   accounts don't carry over.
+7. **Old email accounts.** Only after 0.2.0 is approved and live. The Supabase users
+   are shared with PackUp, so delete a user only if PackUp has no data for it; for
+   someone who also uses PackUp, delete just their `fff.profiles` row (that clears
+   their McFarthest data and leaves PackUp alone). Keep appreview@ until no build
+   in review uses it.
 
 Code: `mobile/src/lib/phone.ts` (turns typed numbers into +1... form, tests in
 `mobile/src/lib/__tests__/phone.test.ts`), `sendPhoneCode` / `verifyPhoneCode` in

@@ -1,3 +1,6 @@
+import Constants from 'expo-constants';
+import { versionAtLeast } from './phone';
+
 // Settings come from EXPO_PUBLIC_* variables (see mobile/.env.example). With no
 // Supabase URL the app runs in demo mode: everything works on the phone with
 // sample players and no account, so the screens can be tried before the backend exists.
@@ -15,14 +18,19 @@ export const demoMode = !config.supabaseUrl || !config.supabaseAnonKey;
 // no friend list, feed or invites. The friendship tables, RPCs and screens all stay
 // in place, so turning this back on is the whole job on the app side (see
 // docs/GAME_RULES.md and supabase/migrations/20261125000001_global_board_only.sql).
+export const PHONE_SIGN_IN_FROM = '0.2.0';
+
 export const features = {
   friends: false,
   // Apple and Google sign-in aren't set up on the Supabase project yet: email only.
   socialSignIn: false,
-  // Text-message sign-in codes (Twilio Verify through Supabase phone auth). Off until
-  // the Phone provider is set up on the Supabase project (docs/SETUP.md, "Text-message
-  // sign-in"); turning it on adds "Use my phone number instead" under the email field.
-  phoneSignIn: false,
+  // Phone numbers replace email sign-in from app version PHONE_SIGN_IN_FROM on: the
+  // sign-in screen asks only for a number and texts a code (Twilio Verify through
+  // Supabase phone auth, docs/SETUP.md "Text-message sign-in"). Keyed to the app
+  // version, not a plain switch, because over-the-air updates reach every build of the
+  // same version (runtimeVersion follows appVersion): the 0.1.0 build in App Review
+  // keeps email sign-in whatever ships over the air.
+  phoneSignIn: versionAtLeast(Constants.expoConfig?.version ?? '0.0.0', PHONE_SIGN_IN_FROM),
 };
 
 // The App Store reviewer's account (pre-created, confirmed, tester). Reviewers can't
