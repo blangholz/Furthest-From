@@ -74,7 +74,7 @@ function Welcome({ next }: StepProps) {
       <WelcomeMap />
       <Body>Every day at 1:20 PM it's check-in time. Open the app within an hour and you score a point for every mile, as the crow flies, between you and the nearest McDonald's.</Body>
       <Body>Near home doesn't count. Getting out does.</Body>
-      <Body muted>Other players only ever see your distance, never where you are.</Body>
+      <Small>Other players only ever see your distance, never where you are.</Small>
     </StepScreen>
   );
 }
