@@ -160,7 +160,7 @@ export default function Home() {
           <Button title="Done" onPress={() => setResult(null)} />
         </Card>
       ) : fries > 0 && !open ? (
-        <Button title="Check in now" kind="secondary" busy={busy === 'fries'} onPress={useFries} />
+        <Button title="Check in now with Extra Fries" kind="secondary" busy={busy === 'fries'} onPress={useFries} />
       ) : null}
 
       <Leaderboard refreshKey={boardKey} />
