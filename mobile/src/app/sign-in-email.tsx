@@ -1,6 +1,6 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, Platform, TextInput } from 'react-native';
+import { Alert, Animated, Easing, Platform, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
 import { demoMode, features, REVIEW_EMAIL } from '@/lib/config';
@@ -11,7 +11,8 @@ import { colors, radius } from '@/ui/theme';
 
 // Step two of sign-in (bug report #38): after the pitch (sign-in.tsx), email then code, drawn
 // as the first two steps of onboarding (bug reports #51, #53, #54): same progress ticks, big
-// question, bare field, button pinned at the bottom.
+// question, bare field, button pinned at the bottom. Email and code sit side by side and slide
+// right to left like the screens around them, never a hard swap (bug report #81).
 export default function SignInEmail() {
   const auth = useAuth();
   const [email, setEmail] = useState('');
@@ -20,7 +21,16 @@ export default function SignInEmail() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const codeRef = useRef<ComponentRef<typeof TextInput>>(null);
   useFocusOnEnter(emailRef, !sent);
+  const { width } = useWindowDimensions();
+  const slide = useRef(new Animated.Value(0)).current; // 0 = email, 1 = code
+  const goTo = (toCode: boolean) => {
+    setSent(toCode);
+    // Focus the next field as the slide starts so the keyboard stays up throughout.
+    (toCode ? codeRef : emailRef).current?.focus();
+    Animated.timing(slide, { toValue: toCode ? 1 : 0, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  };
 
   const run = (key: string, fn: () => Promise<void>) => async () => {
     setBusy(key);
@@ -39,11 +49,34 @@ export default function SignInEmail() {
   const isReview = email.trim().toLowerCase() === REVIEW_EMAIL;
   const sendLink = run('email', async () => {
     await auth.sendMagicLink(email.trim());
-    setSent(true);
+    goTo(true);
   });
 
   const rehearsal = auth.rehearsing ? <Small>Dev rehearsal: you're still signed in and nothing gets sent. Use the code 00000.</Small> : null;
   const input = stepStyles.input;
+
+  const codeStep = (
+    <StepScreen
+      primary={{ title: 'Sign in', disabled: code.length < (auth.rehearsing ? 5 : 6), busy: busy === 'code', onPress: run('code', () => auth.verifyEmailCode(email, code)) }}
+      skip={{ title: 'Use a different email', onPress: () => { setCode(''); goTo(false); } }}>
+      <Title>Enter the code</Title>
+      <TextInput
+        ref={codeRef}
+        style={input}
+        placeholder={auth.rehearsing ? '00000' : '123456'}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        autoComplete="one-time-code"
+        value={code}
+        // Pasted codes can carry spaces, a newline or surrounding text,
+        // and a hard maxLength makes iOS reject the whole paste. Keep the
+        // digits only, up to Supabase's longest code length (10).
+        onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 10))}
+      />
+      <Small>Sent to {email}. Type or paste the code from the email, or tap its link on this phone.</Small>
+      {rehearsal}
+    </StepScreen>
+  );
 
   let step;
   if (demoMode) {
@@ -51,29 +84,6 @@ export default function SignInEmail() {
       <StepScreen primary={{ title: 'Try the demo', busy: busy === 'demo', onPress: run('demo', auth.signInDemo) }}>
         <Title>Demo mode</Title>
         <Body>The app isn't connected to a server yet, so everything runs on this phone with sample players.</Body>
-      </StepScreen>
-    );
-  } else if (sent) {
-    step = (
-      <StepScreen
-        primary={{ title: 'Sign in', disabled: code.length < (auth.rehearsing ? 5 : 6), busy: busy === 'code', onPress: run('code', () => auth.verifyEmailCode(email, code)) }}
-        skip={{ title: 'Use a different email', onPress: () => { setCode(''); setSent(false); } }}>
-        <Title>Enter the code</Title>
-        <TextInput
-          style={input}
-          placeholder={auth.rehearsing ? '00000' : '123456'}
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoComplete="one-time-code"
-          autoFocus
-          value={code}
-          // Pasted codes can carry spaces, a newline or surrounding text,
-          // and a hard maxLength makes iOS reject the whole paste. Keep the
-          // digits only, up to Supabase's longest code length (10).
-          onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 10))}
-        />
-        <Small>Sent to {email}. Type or paste the code from the email, or tap its link on this phone.</Small>
-        {rehearsal}
       </StepScreen>
     );
   } else if (isReview) {
@@ -125,7 +135,13 @@ export default function SignInEmail() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
       <StepProgress at={sent ? 1 : 0} total={SIGN_IN_STEPS + ONBOARDING_STEPS.length} />
-      {step}
+      <View style={{ flex: 1, overflow: 'hidden' }}>
+        <Animated.View style={{ flex: 1, width: 2 * width, flexDirection: 'row',
+          transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [0, -width] }) }] }}>
+          <View style={{ width }}>{step}</View>
+          <View style={{ width }}>{demoMode ? null : codeStep}</View>
+        </Animated.View>
+      </View>
     </SafeAreaView>
   );
 }
