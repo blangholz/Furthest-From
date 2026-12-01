@@ -37,6 +37,11 @@ Apple then processes the build (5-30 min, you get an email).
 add the build > answer "What to Test" (e.g. "Everything: sign-in, onboarding,
 the daily check-in, the leaderboard") > Submit for Review.
 
+## Shortcut
+`node scripts/asc.mjs submit-beta "What to test"` does the External Testing step via the
+App Store Connect API (newest build -> external group `Public testers` with a public link,
+What to Test, beta review). `node scripts/asc.mjs status` / `feedback` check on it.
+
 ## 4. After approval (usually under a day)
 Open the `Public beta` group > **Public Link** > Enable. Share that link. Testers
 install TestFlight from the App Store and tap it. Later builds: run steps 1-2

@@ -3,6 +3,8 @@
 //   node scripts/asc.mjs status     builds, beta review, groups, testers
 //   node scripts/asc.mjs feedback   TestFlight screenshot feedback + crash reports
 //   node scripts/asc.mjs get <path> raw GET, e.g. /v1/apps
+//   node scripts/asc.mjs submit-beta "What to test"   newest build -> external group with
+//                                  public link, sets What to Test, submits for beta review
 // Key: ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8 (never in git).
 import { createPrivateKey, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -22,12 +24,17 @@ function token() {
   return `${head}.${body}.${sig}`;
 }
 const jwt = token();
-async function get(path) {
-  const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, { headers: { Authorization: `Bearer ${jwt}` } });
+async function api(method, path, body) {
+  const res = await fetch(`https://api.appstoreconnect.apple.com${path}`, {
+    method, headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return {};
   const json = await res.json();
   if (!res.ok) throw new Error(`${res.status} ${path}: ${JSON.stringify(json.errors?.map((e) => e.detail ?? e.title))}`);
   return json;
 }
+const get = (path) => api('GET', path);
 const day = (s) => (s ? new Date(s).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'short', timeStyle: 'short' }) : '');
 
 const [cmd = 'status', arg] = process.argv.slice(2);
@@ -78,4 +85,38 @@ if (cmd === 'feedback') {
     const a = f.attributes;
     console.log(`- ${day(a.createdDate)} ${a.email ?? ''} [${a.deviceModel ?? ''} iOS ${a.osVersion ?? ''}] "${a.comment ?? ''}"`);
   }
+}
+
+if (cmd === 'submit-beta') {
+  const GROUP = 'Public testers';
+  const build = (await get(`/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=1`)).data[0];
+  if (!build) throw new Error('No build uploaded yet');
+  // What to Test (en-US)
+  const locs = (await get(`/v1/builds/${build.id}/betaBuildLocalizations`)).data;
+  const en = locs.find((l) => l.attributes.locale === 'en-US');
+  if (arg) {
+    if (en) await api('PATCH', `/v1/betaBuildLocalizations/${en.id}`, { data: { type: 'betaBuildLocalizations', id: en.id, attributes: { whatsNew: arg } } });
+    else await api('POST', '/v1/betaBuildLocalizations', { data: { type: 'betaBuildLocalizations', attributes: { locale: 'en-US', whatsNew: arg },
+      relationships: { build: { data: { type: 'builds', id: build.id } } } } });
+    console.log('What to Test set');
+  }
+  // External group with a public link
+  let group = (await get(`/v1/apps/${app.id}/betaGroups?limit=50`)).data.find((g) => !g.attributes.isInternalGroup && g.attributes.name === GROUP);
+  if (!group) {
+    group = (await api('POST', '/v1/betaGroups', { data: { type: 'betaGroups',
+      attributes: { name: GROUP, publicLinkEnabled: true, publicLinkLimitEnabled: false, feedbackEnabled: true },
+      relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
+    console.log(`Created external group "${GROUP}"`);
+  }
+  await api('POST', `/v1/betaGroups/${group.id}/relationships/builds`, { data: [{ type: 'builds', id: build.id }] });
+  console.log(`Build ${build.attributes.version} added to "${GROUP}"`);
+  const existing = (await get(`/v1/betaAppReviewSubmissions?filter[build]=${build.id}`)).data[0];
+  if (existing) console.log(`Already submitted: ${existing.attributes.betaReviewState}`);
+  else {
+    const sub = await api('POST', '/v1/betaAppReviewSubmissions', { data: { type: 'betaAppReviewSubmissions',
+      relationships: { build: { data: { type: 'builds', id: build.id } } } } });
+    console.log(`Submitted for beta review: ${sub.data.attributes.betaReviewState}`);
+  }
+  const g = (await get(`/v1/betaGroups/${group.id}`)).data.attributes;
+  console.log(`Public link: ${g.publicLinkEnabled ? g.publicLink ?? '(appears after approval)' : 'off'}`);
 }
