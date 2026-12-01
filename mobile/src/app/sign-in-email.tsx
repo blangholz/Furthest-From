@@ -1,5 +1,4 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Alert, Platform, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -47,8 +46,7 @@ export default function SignInEmail() {
   let step;
   if (demoMode) {
     step = (
-      <StepScreen primary={{ title: 'Try the demo', busy: busy === 'demo', onPress: run('demo', auth.signInDemo) }}
-        skip={{ title: 'Back', onPress: () => router.back() }}>
+      <StepScreen primary={{ title: 'Try the demo', busy: busy === 'demo', onPress: run('demo', auth.signInDemo) }}>
         <Title>Demo mode</Title>
         <Body>The app isn't connected to a server yet, so everything runs on this phone with sample players.</Body>
       </StepScreen>
@@ -78,8 +76,7 @@ export default function SignInEmail() {
     );
   } else if (isReview) {
     step = (
-      <StepScreen primary={{ title: 'Sign in', disabled: !password, busy: busy === 'password', onPress: run('password', () => auth.signInWithPassword(email, password)) }}
-        skip={{ title: 'Back', onPress: () => router.back() }}>
+      <StepScreen primary={{ title: 'Sign in', disabled: !password, busy: busy === 'password', onPress: run('password', () => auth.signInWithPassword(email, password)) }}>
         <Title>What's your email?</Title>
         <TextInput ref={emailRef} style={input} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoFocus />
         <TextInput style={input} placeholder="Password" secureTextEntry autoCapitalize="none" value={password} onChangeText={setPassword} />
@@ -87,8 +84,7 @@ export default function SignInEmail() {
     );
   } else {
     step = (
-      <StepScreen primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}
-        skip={{ title: 'Back', onPress: () => router.back() }}>
+      <StepScreen primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}>
         <Title>What's your email?</Title>
         <TextInput
           ref={emailRef}
