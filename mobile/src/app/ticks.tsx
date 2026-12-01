@@ -7,7 +7,10 @@ import { api, type Spot } from '@/lib/api';
 import { formatMiles, haversineMi } from '@/lib/geo';
 import { useLiveLocation } from '@/lib/location';
 import { RULES } from '@/lib/rules';
-import { Body, Card, H2, Loading, Pill, Row, Rows, Screen, Segmented, Small, Title } from '@/ui/kit';
+import { SymbolView } from 'expo-symbols';
+import { StyleSheet, Text, View } from 'react-native';
+import { Body, Card, Loading, Pill, Row, Rows, Screen, Segmented, Small, Title } from '@/ui/kit';
+import { colors, font, space } from '@/ui/theme';
 
 export default function Ticks() {
   const params = useLocalSearchParams<{ tab?: string }>();
@@ -39,6 +42,7 @@ export default function Ticks() {
     <Screen edges={[]}>
       <Title>Ticks</Title>
       <Segmented value={tab} onChange={setTab} options={[{ value: 'state', label: 'States' }, { value: 'top100', label: 'Top 100' }]} />
+      {spots ? <Text style={st.count}>{claimed} of {list.length} ticked</Text> : null}
       <Body muted>
         {tab === 'state'
           ? "The furthest point from any McDonald's in each state, on public land you can visit."
@@ -47,17 +51,23 @@ export default function Ticks() {
       </Body>
       {!spots ? <Loading /> : (
         <>
-          <Card>
-            <H2>{claimed} of {list.length} ticked</H2>
-            {nearestOpen ? (
+          {nearestOpen ? (
+            <Card>
               <Row
                 onPress={() => router.push({ pathname: '/spot/[id]', params: { id: String(nearestOpen.spot.id) } })}
-                left={`Nearest unticked: ${label(nearestOpen.spot)}`}
-                sub={`${formatMiles(nearestOpen.mi)} miles from you`}
+                left={(
+                  <View style={st.nearest}>
+                    <SymbolView name="location.fill" size={18} tintColor={colors.ink} fallback={<Text style={st.pin}>➤</Text>} />
+                    <View style={{ flex: 1 }}>
+                      <Body>Nearest unticked: {label(nearestOpen.spot)}</Body>
+                      <Small>{formatMiles(nearestOpen.mi)} miles from you</Small>
+                    </View>
+                  </View>
+                )}
                 right="›"
               />
-            ) : null}
-          </Card>
+            </Card>
+          ) : null}
           <Card>
             <Rows>
             {list.map((s) => (
@@ -79,3 +89,10 @@ export default function Ticks() {
 }
 
 const label = (s: Spot) => (s.kind === 'top100' ? `#${s.rank} · ${s.stateName}` : s.stateName);
+
+const st = StyleSheet.create({
+  // Big, but a step below the 40pt TICKS title (bug report #10).
+  count: { ...font.title, fontSize: 30, color: colors.ink },
+  nearest: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  pin: { fontSize: 16, color: colors.ink },
+});
