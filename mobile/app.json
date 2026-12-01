@@ -81,7 +81,9 @@
       }
     },
     "updates": {
-      "url": "https://u.expo.dev/90f8bd7f-12ee-4197-b52b-afc520caa2cd"
+      "url": "https://u.expo.dev/90f8bd7f-12ee-4197-b52b-afc520caa2cd",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     },
     "runtimeVersion": {
       "policy": "appVersion"

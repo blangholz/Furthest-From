@@ -13,8 +13,10 @@ import { registerForPush } from '@/lib/notifications';
 import { colors, fonts } from '@/ui/theme';
 import { BugReporter } from '@/ui/BugReporter';
 import { demoMode } from '@/lib/config';
+import { startUpdateChecks } from '@/lib/build-info';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+startUpdateChecks();
 
 function Root() {
   const { ready, signedIn, signOut, rehearsing } = useAuth();

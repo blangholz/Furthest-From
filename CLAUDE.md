@@ -39,3 +39,8 @@ when it lists reports, Read each screenshot and ask Ben your questions; later `-
 Listing or watching claims reports (new -> seen in one UPDATE), so with several Claude windows open each report goes to exactly one; `--peek` lists without claiming, `--mark new <ids>` releases one.
 Keep a live watcher running during sessions: Monitor `node scripts/bug-reports.mjs --watch` (30 min, re-arm).
 The script needs `SUPABASE_SERVICE_ROLE_KEY` in the gitignored `.env.local`.
+Each report carries `context.build` (git SHA, dev/build/ota); the script prints how many mobile
+commits behind HEAD it is, so check `git log <sha>..HEAD -- mobile` before chasing a stale bug.
+Ship JS-only fixes over the air: commit, then `node scripts/ota.mjs` (tsc + jest, then EAS Update
+to channel `production`). Native changes (new native module, plugins, permissions, version bump)
+still need `eas build` + TestFlight.

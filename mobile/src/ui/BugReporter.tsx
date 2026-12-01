@@ -19,6 +19,7 @@ import Svg, { Path } from 'react-native-svg';
 import { captureRef, captureScreen } from 'react-native-view-shot';
 import { api, errorText } from '@/lib/api';
 import { feedShake, newShakeState, onReportRequested, useShakeToReport } from '@/lib/bug-report';
+import { buildInfo } from '@/lib/build-info';
 import { Button } from './kit';
 import { capsNudge, colors, font, fonts, space, stroke } from './theme';
 
@@ -98,6 +99,7 @@ function ReportSheet({ shot, route, onClose }: { shot: Shot; route: string; onCl
           appVersion: Constants.expoConfig?.version,
           runtime: Constants.executionEnvironment === 'storeClient' ? 'Expo Go' : String(Constants.executionEnvironment),
           localTime: new Date().toString(),
+          build: buildInfo(),
         },
       });
       onClose();

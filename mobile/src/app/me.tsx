@@ -8,7 +8,9 @@ import { useAuth } from '@/lib/auth';
 import { demoMode, features } from '@/lib/config';
 import { formatMiles } from '@/lib/geo';
 import { scheduleLocalPing } from '@/lib/notifications';
+import * as Updates from 'expo-updates';
 import { requestReport, useShakeToReport } from '@/lib/bug-report';
+import { buildLabel } from '@/lib/build-info';
 import { pendingCount } from '@/lib/offline-queue';
 import { RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
@@ -125,6 +127,7 @@ export default function Me() {
 function DevTools({ onReset }: { onReset: () => Promise<void> }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [shakeOn, setShakeOn] = useShakeToReport();
+  const { isUpdatePending } = Updates.useUpdates();
   const { status } = useStatus();
   // Sample data so the first check-in pop-up can be looked at any time.
   const [preview, setPreview] = useState<FirstCheckIn | null>(null);
@@ -181,6 +184,14 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
         <Segmented value={shakeOn ? 'on' : 'off'} onChange={(v) => setShakeOn(v === 'on')}
           options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]} />
         <Button title="Report a bug now" kind="secondary" onPress={requestReport} />
+      </Card>
+      <Card label="Build">
+        <Small>{buildLabel()}</Small>
+        {isUpdatePending ? (
+          <Button title="Restart to update" kind="secondary" onPress={() => Updates.reloadAsync().catch((e) => Alert.alert('Update failed', errorText(e)))} />
+        ) : (
+          <Small>New fixes download in the background and apply the next time you open the app.</Small>
+        )}
       </Card>
       <Card label="Test check-in">
         <Small>Opens a check-in in 5 seconds. It scores like a real one but never touches your streak.</Small>

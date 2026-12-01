@@ -12,6 +12,7 @@
 // to exactly one session. `--mark new <ids>` releases a report for another session to pick up.
 //
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local (gitignored).
+import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,9 +80,24 @@ async function download(r) {
   return file;
 }
 
+// "build 3f2a9c1 (ota), 4 mobile commits behind HEAD": tells whether the report is about
+// code that has changed since. Reports from before the build stamp have no `build`.
+function buildText(b) {
+  if (!b?.gitSha) return null;
+  const sha = b.gitSha.replace('+dirty', '');
+  let behind = '';
+  try {
+    const n = Number(execSync(`git rev-list --count ${sha}..HEAD -- mobile`, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim());
+    behind = n ? `, ${n} mobile commit${n === 1 ? '' : 's'} behind HEAD` : ', current';
+  } catch {
+    behind = ', commit not in this checkout';
+  }
+  return `build ${b.gitSha} (${b.source})${behind}`;
+}
+
 function describe(r, file) {
   const c = r.context ?? {};
-  const where = [c.route, c.platform && `${c.platform} ${c.osVersion ?? ''}`.trim(), c.device, c.appVersion && `v${c.appVersion}`, c.runtime]
+  const where = [c.route, c.platform && `${c.platform} ${c.osVersion ?? ''}`.trim(), c.device, c.appVersion && `v${c.appVersion}`, c.runtime, buildText(c.build)]
     .filter(Boolean).join(' · ');
   const when = new Date(r.created_at).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' });
   return `#${r.id} · ${when} PT · ${r.who}${where ? ` · ${where}` : ''}\n  Note: ${r.note ? JSON.stringify(r.note) : '(none)'}\n  Screenshot: ${file ?? '(none)'}`;
