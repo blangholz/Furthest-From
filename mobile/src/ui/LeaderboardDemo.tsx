@@ -4,6 +4,7 @@
 // Later: use the inviter's name when the app was opened from an invite link.
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { seasonName } from '@/lib/rules';
 import { Card } from './kit';
 import { colors, font, fonts, space } from './theme';
 
@@ -73,8 +74,9 @@ export function LeaderboardDemo() {
   }, [moverY, passedY, fade]);
 
   const rank = (i: number) => (i === MOVER ? (swapped ? PASSED : MOVER) : i === PASSED ? (swapped ? MOVER : PASSED) : i) + 1;
+  // The season the viewer is in now, named like Home's board (bug report #47).
   return (
-    <Card label="Friends · this season">
+    <Card label={`Season · ${seasonName(new Date())}`}>
       <Animated.View style={[s.board, { opacity: fade }]} accessible
         accessibilityLabel="A friends leaderboard: Riley checks in 33 miles out and passes Sam for second place">
         {PLAYERS.slice(1).map((_, i) => <View key={i} style={[s.rule, { top: (i + 1) * ROW_H }]} />)}
