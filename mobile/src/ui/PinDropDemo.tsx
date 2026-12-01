@@ -1,7 +1,7 @@
 // The sign-in pitch's 1:20 PM slide (bug reports #49, #60, #61): "you report a real place".
-// Close in on the lower 48's furthest point from a McDonald's, a pin drops and bounces, its
-// coordinates type out right under it, then the map pulls back and the real McDonald's
-// around it fill in, leaving the empty country the pin sits in. Holds, then loops.
+// Close in on Idlewild Park in Reno (bug report #69), a pin drops and bounces, its coordinates
+// type out right under it, then the map pulls back just far enough for the nearest couple of
+// real McDonald's to fill in. Holds, then loops.
 // No points card (#61). Not interactive; shows the zoomed-out end with Reduce Motion on.
 // Replaced CheckInDemo, which stays parked.
 import { useEffect, useState } from 'react';
@@ -12,16 +12,16 @@ import { binPoints, gridLines, nearProjection } from '@/lib/minimap';
 import { NEARBY_STORES } from './pinDropStores';
 import { colors, fonts, stroke } from './theme';
 
-// points/public/top100_r50.csv, rank 1 (same spot as the WelcomeMap on slide 1).
-const RECORD: LatLon = { lat: 37.92599, lon: -116.31842 };
-const COORDS = '37.92599° N  116.31842° W';
+// Idlewild Park, Reno, NV: an everyday spot, ~0.4 mi from the Keystone Ave McDonald's.
+const RECORD: LatLon = { lat: 39.5232, lon: -119.8335 };
+const COORDS = '39.52320° N  119.83350° W';
 const HEIGHT = 290;
 const PIN_W = 30;
 const PIN_H = 40;
-const EMOJI = 13;
+const EMOJI = 20; // just a few stores now (#69), so full-size fries
 const CELL = 20; // one fries per CELL-px square so the zoomed-out map stays readable
-const START_MI = 40; // miles across, close in
-const END_MI = 600; // miles across, pulled back
+const START_MI = 0.4; // miles across, close in
+const END_MI = 3; // miles across, pulled back: just the nearest couple of McDonald's
 
 // The loop, in ms from its start.
 const DROP = 650;
@@ -105,7 +105,7 @@ export function PinDropDemo() {
 
   return (
     <View style={[s.box, { opacity }]} accessible
-      accessibilityLabel={`A pin drops at ${COORDS}, then the map pulls back to show the McDonald's all around it, none closer than 119.8 miles`}
+      accessibilityLabel={`A pin drops at ${COORDS} in Idlewild Park, Reno, then the map pulls back to show the nearest McDonald's`}
       onLayout={(e) => setSize({ w: Math.floor(e.nativeEvent.layout.width) - 2 * stroke, h: Math.floor(e.nativeEvent.layout.height) - 2 * stroke })}>
       {map}
     </View>
