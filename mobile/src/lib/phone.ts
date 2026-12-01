@@ -15,15 +15,10 @@ export function toE164(input: string): string | null {
   return null;
 }
 
-/** What the phone field keeps from typed or autofilled text (bug report #84): US/Canada
- *  numbers as up to ten bare digits for the digit boxes (a leading 1 or +1 dropped), and
- *  anything else starting with + kept as typed, for the free-text field. */
+/** What the phone field keeps from typed or autofilled text (bug report #84): up to ten
+ *  bare digits for the digit boxes, with a leading 1 or +1 dropped. US only (bug report #88). */
 export function phoneEntry(text: string): string {
   const digits = text.replace(/\D/g, '');
-  if (text.includes('+')) {
-    if (digits.length === 11 && digits.startsWith('1')) return digits.slice(1);
-    return `+${text.replace(/[^\d\s()-]/g, '').trimStart()}`;
-  }
   return (digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits).slice(0, 10);
 }
 
