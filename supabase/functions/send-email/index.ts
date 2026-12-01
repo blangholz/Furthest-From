@@ -9,7 +9,8 @@
 //
 // Secrets (supabase secrets set ...):
 //   SEND_EMAIL_HOOK_SECRET  "v1,whsec_..." from the hook's settings page
-//   RESEND_API_KEY          a Resend key that can send from both domains
+//   MCFARTHEST_RESEND_API_KEY  a Resend key that can send from both domains (its own
+//                              name, so the shared project's RESEND_API_KEY stays PackUp's)
 //   MCFARTHEST_FROM         e.g. "McFarthest <signin@getmcfarthest.com>"
 import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
 import project from './packup_templates.json' with { type: 'json' };
@@ -52,7 +53,7 @@ Deno.serve(async (req) => {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`,
+        Authorization: `Bearer ${Deno.env.get('MCFARTHEST_RESEND_API_KEY')}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ from: m.from, to: [m.to], subject: m.subject, html: m.html }),

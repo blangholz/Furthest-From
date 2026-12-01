@@ -112,7 +112,7 @@ SMTP and onto this function. Turning it off in the dashboard puts SMTP back at o
    Re-run it whenever you edit a template in the dashboard, then redeploy.
 4. **Deploy:**
    ```bash
-   supabase secrets set RESEND_API_KEY=<key> MCFARTHEST_FROM="McFarthest <signin@getmcfarthest.com>"
+   supabase secrets set MCFARTHEST_RESEND_API_KEY=<key> MCFARTHEST_FROM="McFarthest <signin@getmcfarthest.com>"
    supabase functions deploy send-email --no-verify-jwt
    ```
 5. **Turn it on:** Dashboard > Authentication > Hooks > Send Email > HTTPS, URL
