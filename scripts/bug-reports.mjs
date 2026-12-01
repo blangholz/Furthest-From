@@ -2,7 +2,7 @@
 // Pulls shake-to-report bug reports (Decision #42) from Supabase for Claude to work on.
 //
 //   node scripts/bug-reports.mjs              claim new reports, download screenshots to .bug-reports/
-//   node scripts/bug-reports.mjs --hook       same, phrased for the Claude Code SessionStart hook
+//   node scripts/bug-reports.mjs --hook       SessionStart hook: silent unless reports wait with no desk open
 //   node scripts/bug-reports.mjs --watch      become the bug desk: poll every 45 s, claim and print new reports
 //   node scripts/bug-reports.mjs --watch --take   same, taking the desk over from another window
 //   node scripts/bug-reports.mjs --desk       show which watcher (if any) is the bug desk
@@ -13,11 +13,12 @@
 // status new -> seen and returns only the rows this call changed, so Postgres hands each report
 // to exactly one session. `--mark new <ids>` releases a report for another session to pick up.
 //
-// Bug desk: only one Claude window handles reports. --watch writes .bug-reports/desk.json with
-// the window's CLAUDE_PID. While that window is open, --hook in other windows claims nothing and
-// tells them not to start a watcher, and --watch there exits. The desk window can re-arm its
-// 30-minute Monitor freely. When it closes, the next window to start becomes the desk.
-// `--watch --take` moves the desk on purpose; the old watcher notices and stops.
+// Bug desk: only the Claude window Ben picks (by typing /bug-desk) handles reports. Its --watch
+// writes .bug-reports/desk.json with the window's CLAUDE_PID; --watch elsewhere exits while that
+// window is open, and the desk window can re-arm its 30-minute Monitor freely. --hook never
+// claims and never makes a window the desk: it is silent, or (no desk open, reports waiting)
+// asks the session for one line telling Ben to open a desk. `--watch --take` moves the desk;
+// the old watcher notices within one poll and stops.
 //
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local (gitignored).
 import { execSync } from 'node:child_process';
@@ -141,33 +142,32 @@ function describe(r, file) {
   return `#${r.id} · ${when} PT · ${r.who}${where ? ` · ${where}` : ''}\n  Note: ${r.note ? JSON.stringify(r.note) : '(none)'}\n  Screenshot: ${file ?? '(none)'}`;
 }
 
-async function list(hook, claim) {
-  if (hook) {
-    const d = liveDesk();
-    if (d && !d.mine) {
-      const waiting = (await newReports(false)).length;
-      console.log(`McFarthest bug reports: another Claude window is the bug desk (${deskText(d)}). ` +
-        'Do not start a bug-report watcher or claim reports in this session; leave them to that window' +
-        (waiting ? ` (${waiting} new report${waiting === 1 ? '' : 's'} waiting for it).` : '.') +
-        ' Only if Ben asks this window to take over: Monitor `node scripts/bug-reports.mjs --watch --take`.');
-      return;
-    }
+// Session-start hook. Opt-in desk: a window only works on bug reports if Ben made it the desk
+// with /bug-desk. Every other window stays silent (or gets one line to pass on), so a hook
+// never pulls a working window off its task.
+async function hook() {
+  const d = liveDesk();
+  if (d && !d.mine) return; // another window is the desk: say nothing
+  if (d?.mine) {
+    console.log('McFarthest: this window is the bug desk (resumed). Re-arm the watcher if it is not running: ' +
+      'Monitor `node scripts/bug-reports.mjs --watch`, 30 min timeout, re-arm on expiry. Then handle any reports it prints.');
+    return;
   }
+  const waiting = (await newReports(false)).length;
+  if (!waiting) return;
+  console.log(`McFarthest: ${waiting} phone bug report${waiting === 1 ? ' is' : 's are'} waiting and no window is the bug desk. ` +
+    'Do not claim, read or work on them, and do not start a watcher: carry on with Ben\'s task. ' +
+    `Only add this one line at the end of your first reply: "${waiting} phone bug report${waiting === 1 ? ' is' : 's are'} waiting. Open a new Claude window and type /bug-desk to handle ${waiting === 1 ? 'it' : 'them'} there."`);
+}
+
+async function list(claim) {
   const rows = await newReports(claim);
   if (!rows.length) {
-    if (hook) console.log('McFarthest bug reports: none new. No other window is the bug desk, so this one is: start the live watcher (Monitor: `node scripts/bug-reports.mjs --watch`, 30 min timeout, re-arm on expiry).');
-    else console.log('No new bug reports.');
+    console.log('No new bug reports.');
     return;
   }
   const lines = [];
   for (const r of rows) lines.push(describe(r, await download(r)));
-  if (hook) {
-    console.log(`McFarthest: ${rows.length} new shake-to-report bug report${rows.length === 1 ? '' : 's'} from the app. ` +
-      'They are claimed for this session (marked seen, so other Claude windows skip them). ' +
-      'Before anything else this session: Read each screenshot, then tell Ben what each report is about and ask any questions you have. ' +
-      'Mark them `--mark fixed <ids>` when done. No other window is the bug desk, so this one is: start the live watcher (Monitor: ' +
-      '`node scripts/bug-reports.mjs --watch`, 30 min timeout, re-arm on expiry).\n');
-  }
   console.log(lines.join('\n\n'));
 }
 
@@ -220,7 +220,8 @@ try {
   if (mode === '--watch') await watch(args.includes('--take'));
   else if (mode === '--desk') { const d = liveDesk(); console.log(d ? `Bug desk: ${deskText(d)}.` : 'No window is the bug desk.'); }
   else if (mode === '--mark') await mark(args[1], args.slice(2));
-  else await list(mode === '--hook', mode !== '--peek');
+  else if (mode === '--hook') await hook();
+  else await list(mode !== '--peek');
 } catch (e) {
   if (mode === '--hook') console.log(`McFarthest bug reports: could not check (${String(e.message).slice(0, 200)}).`);
   else { console.error(e.message); process.exit(1); }

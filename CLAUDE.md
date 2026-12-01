@@ -34,13 +34,13 @@ One screen (Home) plus Me behind a person icon (#40). Ticks on Me are two rows (
 that open the Ticks list on that tab.
 
 Bug reports from the phone (Decision #42): testers shake to report (DEV on Me). Reports land in
-`fff.bug_reports` + bucket `fff-bug-reports`. A SessionStart hook runs `node scripts/bug-reports.mjs --hook`;
-when it lists reports, Read each screenshot and ask Ben your questions; later `--mark fixed <ids>`.
-Listing or watching claims reports (new -> seen in one UPDATE), so with several Claude windows open each report goes to exactly one; `--peek` lists without claiming, `--mark new <ids>` releases one.
-One window is the bug desk (Ben runs several Claude windows): the first window to start runs the watcher,
-Monitor `node scripts/bug-reports.mjs --watch` (30 min, re-arm), which leases `.bug-reports/desk.json` to its
-`CLAUDE_PID`. While that window is open, the hook in other windows claims nothing and tells them to stay out,
-and `--watch` there exits. `--watch --take` moves the desk; `--desk` shows who has it.
+`fff.bug_reports` + bucket `fff-bug-reports`. Ben runs several Claude windows, so only one handles reports:
+the bug desk, a window Ben opens on purpose and types `/bug-desk` in (`.claude/skills/bug-desk`). It runs
+Monitor `node scripts/bug-reports.mjs --watch --take` (30 min, re-arm), leased to its `CLAUDE_PID` in
+`.bug-reports/desk.json`. Every other window ignores bug reports: the SessionStart hook (`--hook`) never claims
+and stays silent, except that with reports waiting and no desk open it asks for one closing line pointing Ben
+to `/bug-desk`. Never start a watcher in a working window. Listing claims reports (new -> seen in one UPDATE);
+`--peek` lists without claiming, `--mark new <ids>` releases one, `--mark fixed <ids>` when done, `--desk` shows the desk.
 The script needs `SUPABASE_SERVICE_ROLE_KEY` in the gitignored `.env.local`.
 Each report carries `context.build` (git SHA, dev/build/ota); the script prints how many mobile
 commits behind HEAD it is, so check `git log <sha>..HEAD -- mobile` before chasing a stale bug.
