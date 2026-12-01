@@ -73,14 +73,14 @@ select is((select count(*)::int from fff.leaderboard('global', 'season') where d
 select is((select count(*)::int from fff.leaderboard('global', 'season') where is_me), 1, 'Cy sees himself with no friends and no logs');
 select t_admin();
 
--- Extra Fries: earn at 7 credits, spend for a Passport log in Iceland
-update fff.profiles set fries_credits = 6 where id = :ana;
+-- Extra Fries: earn at 5 credits, spend for a Passport log in Iceland
+update fff.profiles set fries_credits = 4 where id = :ana;
 update fff.ping_deliveries set status = 'open', log_id = null where user_id = :ana;
 delete from fff.logs where user_id = :ana;
 select t_as(:ana);
 create temporary table r3 as select fff.submit_log(39.4935, -117.0669, 'ping') as r;
 select t_admin();
-select is((select r ->> 'extra_fries_earned' from r3), '1', 'seventh qualifying ping earns Extra Fries');
+select is((select r ->> 'extra_fries_earned' from r3), '1', 'fifth qualifying ping earns Extra Fries');
 select is((select count(*)::int from fff.extra_fries where user_id = :ana and used_at is null
            and expires_at = earned_at + interval '14 days'), 1, 'Extra Fries expire in 2 weeks');
 select t_as(:ana);

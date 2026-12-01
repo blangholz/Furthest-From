@@ -7,7 +7,7 @@ export const RULES = {
   pingWindowMin: 60,
   homeRadiusMi: 5,
   claimRadiusFt: 150,
-  friesPerCredits: 7,
+  friesPerCredits: 5,
   doubleCreditStreak: 12,
   friesTtlDays: 14,
   globalMinFriends: 0, // 3 when friends return (game_settings.global_min_friends)

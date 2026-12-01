@@ -25,7 +25,7 @@ import { EdgeCompass, RADIUS_MI, type EdgeStore } from '@/ui/EdgeCompass';
 
 // Screen-edge compass (dots + N + escape arrow). Off for now; flip to true to bring it back.
 const SHOW_EDGE_COMPASS = false;
-import { colors, font, space } from '@/ui/theme';
+import { colors, font, space, stroke } from '@/ui/theme';
 
 function useTick(ms: number) {
   const [, set] = useState(0);
@@ -132,6 +132,14 @@ export default function Home() {
           {demoMode ? <Small>Demo mode: open a practice check-in from Me.</Small> : null}
         </>
       ) : null}
+      {/* Extra Fries in hand, and progress toward the next one (every RULES.friesPerCredits check-ins). */}
+      {!result && status ? (
+        <Card style={s.friesCard}>
+          <View style={s.friesCell}><Row left="Extra Fries" right={String(fries)} /></View>
+          <View style={s.friesDivider} />
+          <View style={s.friesCell}><Row left="Streak" right={`${status.friesCredits}/${status.friesPer}`} /></View>
+        </Card>
+      ) : null}
 
       {result ? (
         <Card label={`Signed · ${new Date().toLocaleDateString(undefined, { month: '2-digit', day: '2-digit', year: '2-digit' })}`}>
@@ -171,4 +179,8 @@ const s = StyleSheet.create({
   nextTitle: { ...font.h2, color: colors.ink },
   // Countdown in clock digits (think the TV show 24): fixed-width so it doesn't jitter.
   nextClock: { ...font.value, fontSize: 22, color: colors.ink },
+  // One ruled strip, two leaderboard-style cells side by side.
+  friesCard: { flexDirection: 'row', paddingVertical: 0, gap: 0 },
+  friesCell: { flex: 1 },
+  friesDivider: { width: stroke, backgroundColor: colors.ink, marginHorizontal: space.md },
 });

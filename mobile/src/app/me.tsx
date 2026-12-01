@@ -150,6 +150,18 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
       setBusy(null);
     }
   };
+  const giveFries = async () => {
+    setBusy('fries');
+    try {
+      await api.devGrantExtraFries();
+      await refreshStatus();
+      router.navigate('/home');
+    } catch (e) {
+      Alert.alert('Extra Fries not added', errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  };
   const reset = () =>
     Alert.alert('Reset onboarding?', 'You go back to the sign-in screen and run onboarding from the start. Your home pin is cleared so you can set it again. Scores and ticks stay.', [
       { text: 'Cancel', style: 'cancel' },
@@ -179,6 +191,10 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
       <Card label="Test check-in">
         <Small>Opens a check-in in 5 seconds. It scores like a real one but never touches your streak.</Small>
         <Button title="Ping me in 5 seconds" kind="secondary" busy={busy === 'ping'} onPress={testPing} />
+      </Card>
+      <Card label="Extra Fries">
+        <Small>Adds one Extra Fries to your account (lasts 2 weeks) and takes you Home to see the button.</Small>
+        <Button title="Give me Extra Fries" kind="secondary" busy={busy === 'fries'} onPress={giveFries} />
       </Card>
       <Card label="Onboarding">
         <Small>Run sign-in and onboarding from the beginning. Nothing is emailed: use the code 00000.</Small>

@@ -34,7 +34,7 @@ aliases:
 | 4 | Ping timing | ~~One national ping daily, random 10 AM to 6 PM Pacific, 1-hour window~~ superseded by #30 |
 | 5 | Global leaderboard | ~~Shows overall rank; 3+ friends required to appear~~ superseded by #26 |
 | 6 | Home zone | 5-mile radius; home pin locked per season |
-| 7 | Extra Fries | 1 per 7 qualifying pings; double at 12+ streak; expire after 2 weeks |
+| 7 | Extra Fries | ~~1 per 7 qualifying pings~~ 1 per 5 (#45); double at 12+ streak; expire after 2 weeks |
 | 8 | Qualifying ping | Outside home zone. Home check-in pauses streak; miss breaks it |
 | 9 | Score permanence | Scores lock at log time, never rescored |
 | 10 | Data source | AllThePlaces, refreshed monthly |
@@ -69,6 +69,7 @@ aliases:
 | 42 | Tester feedback | Shake to report (testers): screenshot, draw, note, upload to Supabase; Claude pulls them each session |
 | 43 | Ticks on Me | Two rows (States n/51, Top 100 n/100) open the Ticks list on that tab; state grid removed |
 | 44 | Back navigation | Chevron beside each screen's title; no native header or back pill anywhere |
+| 45 | Extra Fries rate | 1 per 5 qualifying check-ins (was 7); Home shows Extra Fries count and n/5 progress under the check-in button |
 
 ---
 
@@ -413,6 +414,15 @@ Decision: (2026-11-30) A back chevron right before the screen's big title, both 
 Rationale: The native back pill's text wasn't centered and didn't match the Field Notes look (bug reports #11, #12). Ben: "Let's just do this as the navigation paradigm for the app."
 Status: `decided`
 Phase decided: Build
+
+**Decision #45**
+Topic: Extra Fries rate and visibility
+Question: Extra Fries felt too slow to earn and invisible on Home. Change?
+Decision: (2026-11-30) Earn 1 Extra Fries per **5** qualifying check-ins (was 7; the 12-day double speed and 2-week expiry stay). Home shows a ruled strip right under the check-in button: **Extra Fries** with the count on one side, **Streak** with progress toward the next one (n/5) on the other. Testers get "Give me Extra Fries" in DEV to preview the use-it button.
+Rationale: Ben's call while testing.
+Status: `decided`
+Phase decided: Build
+Note: supersedes the "1 per 7" in #7.
 
 ---
 

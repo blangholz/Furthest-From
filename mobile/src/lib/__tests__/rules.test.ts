@@ -26,11 +26,11 @@ describe('roughlyLower48', () => {
 });
 
 describe('Extra Fries', () => {
-  it('7 credits make one', () => expect(addCredits(6, 1)).toEqual({ earned: 1, remaining: 0 }));
+  it('5 credits make one', () => expect(addCredits(4, 1)).toEqual({ earned: 1, remaining: 0 }));
   it('double credit from a 12 streak', () => {
     expect(creditsFor(11)).toBe(1);
     expect(creditsFor(12)).toBe(2);
-    expect(addCredits(6, 2)).toEqual({ earned: 1, remaining: 1 });
+    expect(addCredits(4, 2)).toEqual({ earned: 1, remaining: 1 });
   });
 });
 

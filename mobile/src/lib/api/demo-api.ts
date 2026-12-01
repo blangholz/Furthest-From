@@ -315,6 +315,12 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
     s.home = null;
     await save();
   },
+  async devGrantExtraFries() {
+    const s = await load();
+    const now = new Date();
+    s.fries.push({ id: s.nextId++, earnedAt: now.toISOString(), expiresAt: new Date(now.getTime() + RULES.friesTtlDays * 86400_000).toISOString() });
+    await save();
+  },
   async submitBugReport() {
     return 0; // demo players are never testers, so this is never reached
   },

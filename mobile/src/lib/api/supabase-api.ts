@@ -159,6 +159,9 @@ export function supabaseApi(db: NonNullable<typeof supabase>): Api {
     async devResetOnboarding() {
       await rpc('dev_reset_onboarding');
     },
+    async devGrantExtraFries() {
+      await rpc('dev_grant_extra_fries');
+    },
     async submitBugReport({ imageBase64, note, context }) {
       const { data } = await db.auth.getSession();
       const uid = data.session?.user.id;

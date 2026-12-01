@@ -132,7 +132,7 @@ No admin role in MVP beyond maintaining the McDonald's dataset.
 
 ### 6.4 Streaks and Extra Fries
 - Streak = consecutive qualifying pings (Scored or Passport). Home check-ins pause it.
-- Every 7 qualifying pings earns 1 Extra Fries. At a streak of 12 or more, each qualifying ping counts double toward the next.
+- Every 5 qualifying pings earns 1 Extra Fries (#45; was 7). At a streak of 12 or more, each qualifying ping counts double toward the next.
 - Extra Fries let the player log at any moment they choose, scored like a normal ping.
 - Each Extra Fries expires 2 weeks after it is earned; the app warns before expiry.
 
