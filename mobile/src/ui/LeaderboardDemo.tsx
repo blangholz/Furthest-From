@@ -85,9 +85,9 @@ export function LeaderboardDemo() {
           const y = i === MOVER ? moverY : i === PASSED ? passedY : i * ROW_H;
           return (
             <Animated.View key={p.name} style={[s.row, { transform: [{ translateY: y }] }]}>
-              <Text style={s.name}>{rank(i)}. {p.name}</Text>
+              <Text style={[s.name, i === MOVER && s.you]}>{rank(i)}. {p.name}</Text>
               <View style={{ flex: 1 }} />
-              <Text style={[s.pts, i === MOVER && gained > 0 && s.ptsLit]}>{pts.toFixed(1)} pts</Text>
+              <Text style={s.pts}>{pts.toFixed(1)} pts</Text>
             </Animated.View>
           );
         })}
@@ -103,6 +103,7 @@ const s = StyleSheet.create({
   row: { position: 'absolute', left: 0, right: 0, top: 1, height: ROW_H - 1, backgroundColor: colors.bg, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { ...font.body, color: colors.ink },
   pts: { ...font.value, color: colors.ink, marginTop: 5, paddingHorizontal: 4, paddingTop: 1, fontVariant: ['tabular-nums'] },
-  // Your points, lit up in reverse ink while they count (bug report #48).
-  ptsLit: { backgroundColor: colors.ink, color: colors.bg },
+  // Your row reads bold instead of the reverse-ink points (bug report #58, was #48). DIN ships
+  // in one weight on iOS, so a hard sideways ink shadow thickens the strokes, print style.
+  you: { textShadowColor: colors.ink, textShadowOffset: { width: 0.7, height: 0 }, textShadowRadius: 0 },
 });
