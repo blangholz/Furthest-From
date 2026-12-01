@@ -90,15 +90,24 @@ export default function Home() {
   const fries = status?.extraFries.length ?? 0;
   const nextOpens = nextCheckInOpensAt(new Date(), status?.todayLogged ?? false);
 
-  // First visit after onboarding (Decision #47): open a check-in right now, whatever the time.
-  // It's that day's real check-in; from then on it's 1:20 PM or Extra Fries.
+  // First visit after onboarding (Decisions #47, #50): open a one-minute extra check-in right now,
+  // whatever the time. It's apart from the daily 1:20 PM one, which still comes either way.
   const firstDue = !!status?.firstCheckInDue;
+  // The first check-in's window is the one-minute one; a 1:20 PM window open at the same time is an hour.
+  const firstOpen = open && new Date(open.closesAt).getTime() - new Date(open.opensAt).getTime() <= 2 * 60_000 ? open : null;
   const openingFirst = useRef(false);
   useEffect(() => {
-    if (!firstDue || open || openingFirst.current) return;
+    if (!firstDue || firstOpen || openingFirst.current) return;
     openingFirst.current = true;
     api.openFirstCheckIn().then(() => refreshStatus()).catch(() => {}).finally(() => { openingFirst.current = false; });
-  }, [firstDue, open, status]); // status: a pull-to-refresh retries if the first try failed
+  }, [firstDue, firstOpen, status]); // status: a pull-to-refresh retries if the first try failed
+  // When an open window runs out (the first check-in's minute, say), re-read the status so the
+  // card swaps to the countdown to the next check-in (bug report #80).
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => refreshStatus(), Math.max(0, new Date(open.closesAt).getTime() - Date.now()) + 500);
+    return () => clearTimeout(t);
+  }, [open?.closesAt]); // eslint-disable-line react-hooks/exhaustive-deps
   // The check-in card comes in as the miles land (bug report #79): on the last quarter of the
   // count-up, the Streak / Extra Fries strip slides down to make room, then the card fades in.
   // Falls back after 4 s if there's no location yet to count.
@@ -116,7 +125,7 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [revealCheckIn]);
   const showCard = !result && !!open && introDone;
-  const showFirst = firstDue && showCard;
+  const showFirst = firstDue && !!firstOpen && showCard;
   useEffect(() => {
     if (showCard) Animated.timing(firstGlow, { toValue: 1, duration: 450, delay: 200, useNativeDriver: true }).start();
   }, [showCard, firstGlow]);
@@ -163,7 +172,7 @@ export default function Home() {
               {/* No clock here; the button counts down a minute instead (bug report #73). */}
               <Text style={s.nextTitle}>Your first check-in</Text>
               <Small>Check in right now to start your streak. Your exact spot is used for the score and then thrown away.</Small>
-              <MinuteButton busy={busy === 'ping'} onPress={() => log('ping')} />
+              <MinuteButton closesAt={firstOpen!.closesAt} busy={busy === 'ping'} onPress={() => log('ping')} />
             </Card>
           </Animated.View>
         ) : null
@@ -241,16 +250,17 @@ const s = StyleSheet.create({
 
 /** "Check in now 1:00", ticking down to 0:00 from when it appears: a nudge, not a limit
  *  (bug report #73). The button keeps working at 0:00. */
-function MinuteButton({ busy, onPress }: { busy: boolean; onPress: () => void }) {
-  const [left, setLeft] = useState(60);
+/** Counts down the first check-in's one-minute window, to the server's close time. */
+function MinuteButton({ closesAt, busy, onPress }: { closesAt: string; busy: boolean; onPress: () => void }) {
+  const secsLeft = () => Math.max(0, Math.ceil((new Date(closesAt).getTime() - Date.now()) / 1000));
+  const [left, setLeft] = useState(secsLeft);
   useEffect(() => {
-    const start = Date.now();
     const id = setInterval(() => {
-      const s = Math.max(0, 60 - Math.floor((Date.now() - start) / 1000));
+      const s = secsLeft();
       setLeft(s);
       if (s === 0) clearInterval(id);
     }, 250);
     return () => clearInterval(id);
-  }, []);
+  }, [closesAt]); // eslint-disable-line react-hooks/exhaustive-deps
   return <Button title={`Check in now ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`} busy={busy} onPress={onPress} />;
 }

@@ -74,6 +74,7 @@ aliases:
 | 47 | First check-in | Opens on the spot the first time a new player lands on Home; counts as that day's check-in; pop-up then says it's 1:20 PM or Extra Fries from now on |
 | 48 | First check-in at home | Scores full points and counts toward the streak even inside the home zone; no friend notification |
 | 49 | Location off | Denied in onboarding or off later: a full "Location is off" screen pointing to Settings is all you see until it's back on |
+| 50 | First check-in window | Its own 1-minute window, apart from 1:20 PM; counts fully (points, streak, Extra Fries); missing it costs nothing; the 1:20 PM check-in still comes either way (supersedes the "that day's check-in" part of #47) |
 
 ---
 
@@ -442,7 +443,7 @@ Topic: First check-in
 Question: A new player finishes onboarding and has to wait until 1:20 PM to play. Let them check in right away?
 Decision: (2026-11-30) Yes. The first time a player lands on Home after onboarding (any time of day), the distance counts up, the map shows, then a "Check in now" card lights up. It is that day's real daily check-in (streak, Extra Fries credit, points), so 1:20 PM doesn't open again that day. It stays available until they use it once. After it, the Congratulations pop-up adds: from now on check-ins are only at 1:20 PM or with Extra Fries. Testers who reset onboarding get it again.
 Rationale: Ben's call while testing onboarding.
-Status: `decided`
+Status: `superseded in part by #50`
 Phase decided: Build
 
 **Decision #48**
@@ -461,6 +462,16 @@ Topic: Location permission denied or turned off
 Question: What happens when a player says no to location in onboarding, or gets into the app with it off?
 Decision: (2026-11-30) Location is required. If the onboarding prompt is denied (or Location Services is off), the step turns straight into a "Location is off" screen: numbered steps and an Open Settings button, and it moves on by itself once location is back on. Once onboarded, the same screen covers every screen of the app whenever location isn't granted, until it's fixed. If iOS can still ask ("Allow Once" ran out), the button asks again instead.
 Rationale: Ben's call: there's no game without location, so the only useful thing to show is how to turn it on.
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #50**
+Topic: First check-in window
+Question: What happens when the first check-in's one-minute countdown runs out, and does taking it use up that day's 1:20 PM check-in? (bug report #80)
+Decision: (2026-11-30) The first check-in gets its own one-minute window, separate from the daily 1:20 PM one. Taken, it counts like any check-in: points, streak and Extra Fries progress (and scores at home, #48). Let it run out and it's gone, with nothing lost. Home then shows the countdown to the next check-in. Either way the next 1:20 PM check-in still happens, the same day if it hasn't passed, so day one can count twice toward the streak. Supersedes #47's "it is that day's check-in" and "1:20 PM doesn't open again"; the rest of #47 stands.
+Rationale: Ben's call: the first check-in is a welcome, not a replacement for the daily game.
 Status: `decided`
 Phase decided: Build
 

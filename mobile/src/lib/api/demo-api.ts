@@ -77,9 +77,18 @@ function tickPings(s: DemoState, now = new Date()) {
   }
 }
 
+/** Not offered yet (and nothing logged), or its one-minute window is open right now. */
+function firstDue(s: DemoState, now: Date) {
+  if (!s.onboarded) return false;
+  const first = s.pings.find((p) => p.date.startsWith('first-'));
+  if (!first) return !s.pings.some((p) => p.status === 'logged');
+  return first.status === 'open' && now <= new Date(first.closesAt);
+}
+
 function streak(s: DemoState) {
   return streakFrom(
-    s.pings.filter((p) => p.status !== 'open').map((p) => ({
+    // A first check-in that ran out doesn't break the streak (Decision #50).
+    s.pings.filter((p) => p.status !== 'open' && !(p.date.startsWith('first-') && p.status === 'missed')).map((p) => ({
       status: p.status as 'logged' | 'missed',
       zone: s.logs.find((l) => l.id === p.logId)?.zone,
     })),
@@ -127,7 +136,7 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
       globalMinFriends: RULES.globalMinFriends,
       openPing: open ? { id: 0, opensAt: open.opensAt, closesAt: open.closesAt } : null,
       todayLogged: s.pings.some((p) => p.date === localDate(now) && p.status === 'logged'),
-      firstCheckInDue: s.onboarded && !s.pings.some((p) => p.status === 'logged'),
+      firstCheckInDue: firstDue(s, now),
       extraFries: s.fries.filter((f) => !f.usedAt && new Date(f.expiresAt) > now),
       season: { name: season, endsAt: '' },
       seasonPoints: sum(mine.filter((l) => seasonName(new Date(l.loggedAt)) === season)),
@@ -160,10 +169,9 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
     const nearest = storeIndex().nearest(p);
     if (!nearest) throw new ApiError('no_store_data');
     const inL48 = roughlyLower48(p);
-    const firstDue = kind === 'ping' && s.onboarded && !s.pings.some((x) => x.status === 'logged');
     const classified = classify(p, s.home, inL48);
     // The first check-in after onboarding scores even at home (Decision #48).
-    const zone = firstDue && classified === 'home' ? 'scoring' : classified;
+    const zone = ping?.date.startsWith('first-') && classified === 'home' ? 'scoring' : classified;
     const distanceMi = Math.round(nearest.mi * 100) / 100;
     const log: DemoLog = {
       id: s.nextId++, userId: ME, kind, zone, distanceMi,
@@ -308,11 +316,12 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
     const s = await load();
     tickPings(s);
     const now = new Date();
-    const today = localDate(now);
-    const closes = new Date(now.getTime() + RULES.pingWindowMin * 60_000);
-    // Today's check-in, opened now (or reopened if 1:20 PM already passed), so 1:20 PM doesn't open another today.
-    s.pings = s.pings.filter((p) => p.date !== today && p.status !== 'open');
-    s.pings.unshift({ date: today, opensAt: now.toISOString(), closesAt: closes.toISOString(), status: 'open' });
+    // Its own one-minute window, apart from the 1:20 PM one (Decision #50).
+    const open = s.pings.find((p) => p.date.startsWith('first-') && p.status === 'open' && now <= new Date(p.closesAt));
+    if (open) return { opensAt: open.opensAt, closesAt: open.closesAt };
+    if (!firstDue(s, now)) throw new ApiError('no_open_ping');
+    const closes = new Date(now.getTime() + 60_000);
+    s.pings.unshift({ date: `first-${now.getTime()}`, opensAt: now.toISOString(), closesAt: closes.toISOString(), status: 'open' });
     await save();
     return { opensAt: now.toISOString(), closesAt: closes.toISOString() };
   },
