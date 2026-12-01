@@ -148,6 +148,19 @@ export function IconButton({ icon, android, label, onPress, fallback }: {
   );
 }
 
+/** A screen title with a back chevron in front, in place of the native header's back pill
+ *  (bug report #11). The chevron and the title together are the tap target. */
+export function BackTitle({ children, onBack, label = 'Back' }: { children: ReactNode; onBack: () => void; label?: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onBack} hitSlop={8}
+      style={({ pressed }) => [s.backTitle, { opacity: pressed ? 0.6 : 1 }]}>
+      <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back_ios' } as never} size={26} weight="regular" tintColor={colors.ink}
+        fallback={<Text style={s.title}>‹</Text>} />
+      <Text style={s.title}>{brand(children)}</Text>
+    </Pressable>
+  );
+}
+
 /** The burger mark beside the wordmark: a solid ink silhouette (domed bun, patty, flat bun),
  *  drawn from the canvas's 24-unit icon so it needs no SVG library. */
 export function BurgerMark({ size = 26 }: { size?: number }) {
@@ -189,6 +202,8 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: space.lg, paddingBottom: 120, gap: space.lg },
   title: { ...font.title, color: colors.ink },
+  // The chevron centers on the caps, not the line box (DIN Condensed caps sit high).
+  backTitle: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', minHeight: 44, marginLeft: -6 },
   h2: { ...font.h2, color: colors.ink },
   body: { ...font.body, color: colors.ink },
   small: { ...font.small, color: colors.muted },

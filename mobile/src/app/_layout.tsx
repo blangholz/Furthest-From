@@ -86,7 +86,7 @@ function Root() {
         <Stack.Protected guard={signedIn && onboarded}>
           <Stack.Screen name="home" />
           <Stack.Screen name="me" options={{ headerShown: true, title: '', headerBackTitle: 'HOME' }} />
-          <Stack.Screen name="ticks" options={{ headerShown: true, title: '', headerBackTitle: 'ME' }} />
+          <Stack.Screen name="ticks" />
           <Stack.Screen name="feed" options={{ headerShown: true, title: '', headerBackTitle: 'ME' }} />
           <Stack.Screen name="spot/[id]" options={{ headerShown: true, title: '', headerBackTitle: 'TICKS' }} />
           <Stack.Screen name="friends" options={{ headerShown: true, title: 'FRIENDS', headerBackTitle: 'BACK' }} />

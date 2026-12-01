@@ -9,7 +9,7 @@ import { useLiveLocation } from '@/lib/location';
 import { RULES } from '@/lib/rules';
 import { SymbolView } from 'expo-symbols';
 import { StyleSheet, Text, View } from 'react-native';
-import { Body, Card, Loading, Pill, Row, Rows, Screen, Segmented, Small, Title } from '@/ui/kit';
+import { BackTitle, Body, Card, Loading, Pill, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
 import { colors, font, space } from '@/ui/theme';
 
 export default function Ticks() {
@@ -39,8 +39,8 @@ export default function Ticks() {
   }, [pos, list]);
 
   return (
-    <Screen edges={[]}>
-      <Title>Ticks</Title>
+    <Screen>
+      <BackTitle label="Back to Me" onBack={() => router.back()}>Ticks</BackTitle>
       <Segmented value={tab} onChange={setTab} options={[{ value: 'state', label: 'States' }, { value: 'top100', label: 'Top 100' }]} />
       {spots ? <Text style={st.count}>{claimed} of {list.length} ticked</Text> : null}
       <Body muted>
