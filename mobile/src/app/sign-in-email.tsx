@@ -69,24 +69,37 @@ export default function SignInEmail() {
   const rehearsal = auth.rehearsing ? <Small>Dev rehearsal: you're still signed in and nothing gets sent. Use the code 00000.</Small> : null;
   const input = stepStyles.input;
 
+  // Codes are 6 digits (5 in the DEV rehearsal). Once the last one is in, sign in right away
+  // (bug report #85); a wrong code clears the boxes so the next try starts fresh.
+  const codeLength = auth.rehearsing ? 5 : 6;
+  const verify = (c: string) => run('code', async () => {
+    try {
+      await (byPhone && e164 ? auth.verifyPhoneCode(e164, c) : auth.verifyEmailCode(email, c));
+    } catch (e) {
+      setCode('');
+      throw e;
+    }
+  })();
   const codeStep = (
     <StepScreen
       keyboardOffset={top}
-      primary={{ title: 'Sign in', disabled: code.length < (auth.rehearsing ? 5 : 6), busy: busy === 'code', onPress: run('code', () => (byPhone && e164 ? auth.verifyPhoneCode(e164, code) : auth.verifyEmailCode(email, code))) }}
+      primary={{ title: 'Sign in', disabled: code.length < codeLength, busy: busy === 'code', onPress: () => verify(code) }}
       skip={{ title: byPhone ? 'Use a different number' : 'Use a different email', onPress: () => { setCode(''); goTo(false); } }}>
       <Title>Enter the code</Title>
-      <TextInput
-        ref={codeRef}
-        style={input}
-        placeholder={auth.rehearsing ? '00000' : '123456'}
+      <DigitBoxes
+        inputRef={codeRef}
+        groups={[codeLength]}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
         value={code}
-        // Pasted codes can carry spaces, a newline or surrounding text,
-        // and a hard maxLength makes iOS reject the whole paste. Keep the
-        // digits only, up to Supabase's longest code length (10).
-        onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 10))}
+        // Pasted codes can carry spaces, a newline or surrounding text, and a hard
+        // maxLength makes iOS reject the whole paste. Keep the digits only.
+        onChangeText={(t) => {
+          const c = t.replace(/\D/g, '').slice(0, codeLength);
+          setCode(c);
+          if (c.length === codeLength && c !== code && !busy) verify(c);
+        }}
       />
       <Small>
         {byPhone && e164
