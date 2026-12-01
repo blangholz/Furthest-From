@@ -69,9 +69,10 @@ function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>
     <>
       {gridLines(me.x, step, w).map((x) => <View key={`x${x}`} style={[s.vline, { left: x }]} />)}
       {gridLines(me.y, step, h).map((y) => <View key={`y${y}`} style={[s.hline, { top: y }]} />)}
-      {stores.slice(0, 3).flatMap((st, j) => dashes(me, st.at).map((d, i) => (
-        <View key={`d${j}-${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.5, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
-      )))}
+      {/* One line, to Ely, carrying the distance (bug report #39); Pahrump and Bishop stay as fries. */}
+      {dashes(me, ely).map((d, i) => (
+        <View key={`d${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.75, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
+      ))}
       {LANDMARKS.map((p) => {
         const at = project(p);
         return (
@@ -87,7 +88,7 @@ function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>
           <Text style={[s.place, label(p.at, p.side, EMOJI / 2 + 2)]}>{p.name}</Text>
         </View>
       ))}
-      <Text style={[s.dist, { left: mid.x + 6, top: mid.y - 8 }]}>{RECORD_MI}</Text>
+      <Text style={[s.dist, { left: mid.x + 8, top: mid.y - 14 }]}>{RECORD_MI}</Text>
       <Crosshair p={me} />
       <Text style={s.n}>N</Text>
       <Text style={s.scale}>Grid {GRID_MI} mi</Text>
@@ -99,11 +100,12 @@ const s = StyleSheet.create({
   box: { borderWidth: stroke, borderColor: colors.ink, overflow: 'hidden' },
   vline: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: colors.muted, opacity: 0.45 },
   hline: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.muted, opacity: 0.45 },
-  dash: { position: 'absolute', height: 1, backgroundColor: colors.ink },
+  dash: { position: 'absolute', height: 1.5, backgroundColor: colors.ink },
   dot: { position: 'absolute', width: 5, height: 5, backgroundColor: colors.ink },
   fries: { position: 'absolute', width: EMOJI + 4, fontSize: EMOJI, lineHeight: EMOJI + 4, textAlign: 'center' },
   place: { ...fonts.condensed, position: 'absolute', fontSize: 11, lineHeight: 13, letterSpacing: 0.5, color: colors.muted },
-  dist: { ...fonts.alternate, position: 'absolute', fontSize: 11, letterSpacing: 1, color: colors.ink, backgroundColor: colors.bg, paddingHorizontal: 2 },
+  // A boxed tag in heavy ink so the record distance reads first (bug report #39).
+  dist: { ...fonts.condensed, position: 'absolute', fontSize: 20, lineHeight: 22, paddingTop: 4, letterSpacing: 1, color: colors.ink, backgroundColor: colors.bg, borderWidth: stroke, borderColor: colors.ink, paddingHorizontal: 6 },
   n: { ...fonts.condensed, position: 'absolute', top: 4, left: 6, fontSize: 13, color: colors.ink },
   scale: { ...fonts.condensed, position: 'absolute', bottom: 3, left: 6, fontSize: 10, letterSpacing: 0.5, color: colors.muted },
 });
