@@ -3,9 +3,10 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Alert, Animated, Easing, Platform, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
-import { formatPhone, toE164 } from '@/lib/phone';
+import { formatPhone, phoneEntry, toE164 } from '@/lib/phone';
 import { demoMode, features, REVIEW_EMAIL } from '@/lib/config';
 import { ONBOARDING_STEPS } from '@/onboarding/steps';
+import { DigitBoxes } from '@/ui/DigitBoxes';
 import { Body, Button, Small, Title } from '@/ui/kit';
 import { SIGN_IN_STEPS, StepProgress, StepScreen, stepStyles, useFocusOnEnter } from '@/ui/Steps';
 import { colors, radius } from '@/ui/theme';
@@ -109,17 +110,18 @@ export default function SignInEmail() {
       <StepScreen keyboardOffset={top}
         primary={{ title: 'Text me a code', disabled: !e164, busy: busy === 'email', onPress: sendText }}>
         <Title>What's your phone number?</Title>
-        <TextInput
-          ref={emailRef}
-          style={input}
-          placeholder="(555) 555-0123"
+        {/* A box per digit for US numbers (bug report #84); a + switches to a plain field. */}
+        <DigitBoxes
+          inputRef={emailRef}
+          groups={[3, 3, 4]}
+          free={phone.startsWith('+')}
           autoComplete="tel"
           keyboardType="phone-pad"
           textContentType="telephoneNumber"
           returnKeyType="send"
           autoFocus
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={(t) => setPhone(phoneEntry(t))}
           onSubmitEditing={() => { if (e164) sendText(); }}
         />
         {/* Wording kept in step with web/sms.html (what the App Store and carriers read). */}
