@@ -1,11 +1,12 @@
 // Ticks as a list (Decision #28): the furthest point from any McDonald's in each
 // state, and the Top 100, on accessible public land. Tick one by standing within
-// 150 ft. Opened from Me; Me shows the state ticks as a grid.
+// 150 ft. Opened from the States or Top 100 row on Me, landing on that tab.
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { api, type Spot } from '@/lib/api';
 import { formatMiles, haversineMi } from '@/lib/geo';
 import { useLiveLocation } from '@/lib/location';
+import { RULES } from '@/lib/rules';
 import { Body, Card, H2, Loading, Pill, Row, Rows, Screen, Segmented, Small, Title } from '@/ui/kit';
 
 export default function Ticks() {
@@ -42,6 +43,7 @@ export default function Ticks() {
         {tab === 'state'
           ? "The furthest point from any McDonald's in each state, on public land you can visit."
           : "The 100 furthest points in the lower 48, each at least 50 miles from the others, on public land."}
+        {` Stand within ${RULES.claimRadiusFt} ft to tick one.`}
       </Body>
       {!spots ? <Loading /> : (
         <>

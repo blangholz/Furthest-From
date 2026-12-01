@@ -1,4 +1,4 @@
-// Me: your stats, Ticks (Decision #28: the state tick grid, Top 100 and the full list),
+// Me: your stats, Ticks (Decision #28: States and Top 100 rows into the Ticks list),
 // Extra Fries, logs, home pin and account. Opened from the person icon on Home.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -6,8 +6,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { api, demoApi, errorText, type Spot } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { demoMode, features } from '@/lib/config';
-import { formatMiles, haversineMi } from '@/lib/geo';
-import { useLiveLocation } from '@/lib/location';
+import { formatMiles } from '@/lib/geo';
 import { scheduleLocalPing } from '@/lib/notifications';
 import { requestReport, useShakeToReport } from '@/lib/bug-report';
 import { shareInvite } from '@/lib/invites';
@@ -15,7 +14,6 @@ import { pendingCount } from '@/lib/offline-queue';
 import { RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
 import { Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small, Title } from '@/ui/kit';
-import { TickGrid } from '@/ui/TickGrid';
 import { colors, font } from '@/ui/theme';
 
 export default function Me() {
@@ -23,7 +21,6 @@ export default function Me() {
   const { signOut, startRehearsal } = useAuth();
   const [pending, setPending] = useState(0);
   const [spots, setSpots] = useState<Spot[] | null>(null);
-  const { pos } = useLiveLocation(true);
 
   useFocusEffect(useCallback(() => {
     refreshStatus();
@@ -33,15 +30,6 @@ export default function Me() {
 
   const states = useMemo(() => (spots ?? []).filter((s) => s.kind === 'state'), [spots]);
   const top100 = useMemo(() => (spots ?? []).filter((s) => s.kind === 'top100'), [spots]);
-  const nearestOpen = useMemo(() => {
-    if (!pos) return null;
-    let best: { spot: Spot; mi: number } | null = null;
-    for (const s of states) if (!s.claimed) {
-      const mi = haversineMi(pos, s);
-      if (!best || mi < best.mi) best = { spot: s, mi };
-    }
-    return best;
-  }, [pos, states]);
 
   if (!status) return <Screen edges={[]}><Loading /></Screen>;
 
@@ -72,21 +60,12 @@ export default function Me() {
         </Rows>
       </Card>
 
-      <Card>
-        <View style={s.tickHead}>
-          <H2>Ticks</H2>
-          <Text style={s.tickCount}>{spots ? `${ticked} / ${states.length}` : ''}</Text>
-        </View>
-        <Small>The furthest point from any McDonald's in each state, on public land you can visit. Stand within {RULES.claimRadiusFt} ft to tick it. Ticks are permanent.</Small>
-        {!spots ? <Loading /> : <TickGrid spots={states} />}
+      <Card label="Ticks">
         <Rows>
-          {nearestOpen ? (
-            <Row left={`Nearest: ${nearestOpen.spot.stateName}`} sub={`${formatMiles(nearestOpen.mi)} mi from you`} right="›"
-              onPress={() => router.push({ pathname: '/spot/[id]', params: { id: String(nearestOpen.spot.id) } })} />
-          ) : null}
-          <Row left="Top 100" sub="The 100 furthest points in the lower 48" right={`${top100.filter((s) => s.claimed).length} / ${top100.length} ›`}
+          <Row left="States" sub="The furthest point from fries in each state" right={spots ? `${ticked} / ${states.length} ›` : '›'}
+            onPress={() => router.push({ pathname: '/ticks', params: { tab: 'state' } })} />
+          <Row left="Top 100" sub="The 100 furthest points in the lower 48" right={spots ? `${top100.filter((s) => s.claimed).length} / ${top100.length} ›` : '›'}
             onPress={() => router.push({ pathname: '/ticks', params: { tab: 'top100' } })} />
-          <Row left="All ticks as a list" right="›" onPress={() => router.push('/ticks')} />
         </Rows>
       </Card>
 
@@ -211,6 +190,4 @@ const s = StyleSheet.create({
   devRule: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24 },
   devLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.ink },
   devText: { ...font.label, color: colors.ink },
-  tickHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  tickCount: { ...font.value, fontSize: 24, color: colors.ink },
 });

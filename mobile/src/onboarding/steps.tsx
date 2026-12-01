@@ -21,6 +21,7 @@ import { currentFix } from '@/lib/location';
 import { notificationPermission, registerForPush } from '@/lib/notifications';
 import { RULES } from '@/lib/rules';
 import { Body, Button, Card, Small, Title } from '@/ui/kit';
+import { WelcomeMap } from '@/ui/WelcomeMap';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
 import { PermissionPrimer, primerSupported, type PrimerKind } from './PermissionPrimer';
 
@@ -70,6 +71,7 @@ function Welcome({ next }: StepProps) {
   return (
     <StepScreen primary={{ title: "Let's go", onPress: next }}>
       <Title>How far from fries are you?</Title>
+      <WelcomeMap />
       <Body>Every day at 1:20 PM it's check-in time. Open the app within an hour and you score a point for every mile, as the crow flies, between you and the nearest McDonald's.</Body>
       <Body>Near home doesn't count. Getting out does.</Body>
       <Body muted>Other players only ever see your distance, never where you are.</Body>
@@ -143,15 +145,15 @@ function LocationStep({ next }: StepProps) {
   });
 
   const primary: Primary = state === 'blocked' ? { title: 'Open Settings', onPress: () => Linking.openSettings() }
-    : state === 'granted' ? { title: 'Continue', onPress: go }
-    : { title: 'Continue', disabled: state === 'checking', onPress: primer.start };
+    : state === 'granted' ? { title: 'Share location', onPress: go }
+    : { title: 'Share location', disabled: state === 'checking', onPress: primer.start };
 
   return (
     <StepScreen primary={primary}>
       <Title>Location is how you play</Title>
       <Body>Your score is the distance from where you are to the nearest McDonald's, so McFarthest needs your location to work. It isn't optional: without it there's no game.</Body>
-      <Body>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Body>
-      <Body>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Body>
+      <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
+      <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
       {state === 'blocked' ? (
         <Card>
           <Body>Location is off for McFarthest. In Settings, tap Location and choose "While Using the App", then come back.</Body>
@@ -277,7 +279,7 @@ function Notifications({ next }: StepProps) {
     else primer.start();
   };
   return (
-    <StepScreen primary={{ title: 'Continue', onPress: start }} skip={{ title: 'Not now', onPress: next }}>
+    <StepScreen primary={{ title: 'Turn on notifications', onPress: start }} skip={{ title: 'Not now', onPress: next }}>
       <Title>We need to buzz you</Title>
       <Body>The game runs on one check-in a day. At 1:20 PM, wherever you are, your phone buzzes and you have an hour to check in.</Body>
       <Body>To play, McFarthest has to be able to send you that alert. Miss it and you score nothing that day.{features.friends ? " You'll also hear when a friend checks in a big one." : ''}</Body>

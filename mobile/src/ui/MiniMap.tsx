@@ -142,7 +142,7 @@ const Dot = ({ p, size }: { p: Pt; size: number }) => (
 );
 
 /** You: a thin ink cross with a small open square at the middle. */
-const Crosshair = ({ p }: { p: Pt }) => (
+export const Crosshair = ({ p }: { p: Pt }) => (
   <View pointerEvents="none" style={[s.cross, { left: p.x - CROSS, top: p.y - CROSS }]}>
     <View style={s.crossH} />
     <View style={s.crossV} />
