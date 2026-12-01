@@ -13,7 +13,7 @@ import { WelcomeMap } from '@/ui/WelcomeMap';
 const SLIDES = [
   "In the lower 48, the furthest you can get from a McDonald's is 119.8 miles.",
   "Compete with your friends to see who spends the most time far away from McDonald's.",
-  "Once a day at 1:20 PM, report your location and earn points per mile you are from the nearest McDonald's.",
+  "Once a day at 1:20 PM, report your location and earn points per mile for how far you are from a McDonald's.",
 ];
 
 export default function SignIn() {
