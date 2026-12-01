@@ -84,20 +84,20 @@ Turning the hook on moves **every** auth email in the project, PackUp's too, off
 SMTP and onto this function. Turning it off in the dashboard puts SMTP back at once.
 
 1. **Domain: getmcfarthest.com** (bought Dec 1 2026 at Squarespace, DNS on
-   Squarespace). In Resend > Domains > Add Domain, enter `getmcfarthest.com`. Resend
-   then shows three records; add each in Squarespace > Domains > getmcfarthest.com >
-   DNS > Custom records, copying the values from Resend:
+   Squarespace). **Done Dec 1 2026:** the domain is added in Resend (us-east-1) and
+   these three records are in Squarespace > Domains > getmcfarthest.com > DNS >
+   Custom records, copied from Resend:
 
-   | Type | Host (Squarespace) | Priority | Value |
-   |------|--------------------|----------|-------|
-   | MX   | `send`             | 10       | from Resend, like `feedback-smtp.us-east-1.amazonses.com` |
-   | TXT  | `send`             |          | from Resend, like `v=spf1 include:amazonses.com ~all` |
-   | TXT  | `resend._domainkey`|          | from Resend, a long `p=...` key unique to this domain |
+   | Type  | Host (Squarespace)  | Value |
+   |-------|---------------------|-------|
+   | TXT   | `resend._domainkey` | the long `p=...` key Resend shows for this domain |
+   | CNAME | `send`              | `send.forge.rmta.net` |
+   | CNAME | `rsend`             | `rsend.forge.rmta.net` |
 
-   Type only the host part (`send`, not `send.getmcfarthest.com`). If priority 10 is
-   taken by another MX record, use 20. Back in Resend press Verify DNS Records;
-   it usually takes about 15 minutes, up to 72 hours. Once Verified, also add TXT
-   host `_dmarc`, value `v=DMARC1; p=none;`.
+   Type only the host part (`send`, not `send.getmcfarthest.com`). Resend then checks
+   on its own until the domain shows Verified (minutes, up to a few hours). Leave
+   Squarespace's Email Security preset as it is: its `_dmarc` (`p=reject`, strict)
+   still passes, because Resend signs with DKIM for getmcfarthest.com itself.
 2. **Resend key.** Resend > API Keys > create one with sending access (full access,
    or one per domain covering both this and packupgear.com). Keep it to yourself.
 3. **Copy the project's templates** (read-only; needs a personal access token from
