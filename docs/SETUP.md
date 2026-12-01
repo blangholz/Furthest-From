@@ -141,7 +141,7 @@ email sign-in whatever ships over the air.
      chat or the repo.
    - **Verify Service SID** (starts `VA`): Twilio Console > Verify > Services >
      McFarthest > Settings, "Service SID".
-2. **Supabase (Benjamin, in the browser).** Dashboard > Authentication > Sign In /
+2. **Supabase (done Dec 1 2026).** Dashboard > Authentication > Sign In /
    Providers > Phone: turn it on, SMS provider **Twilio Verify**, paste the three
    values into Twilio Account SID, Twilio Auth Token and Twilio Verify Service SID,
    save. This setting is project-wide on the shared project, but PackUp never asks
@@ -159,11 +159,14 @@ email sign-in whatever ships over the air.
 6. **Check it.** Sign in with your own number on the 0.2.0 build. A phone sign-in
    makes a new account, separate from any email one, so McFarthest scores from email
    accounts don't carry over.
-7. **Old email accounts.** Only after 0.2.0 is approved and live. The Supabase users
-   are shared with PackUp, so delete a user only if PackUp has no data for it; for
-   someone who also uses PackUp, delete just their `fff.profiles` row (that clears
-   their McFarthest data and leaves PackUp alone). Keep appreview@ until no build
-   in review uses it.
+7. **Fresh leaderboard.** Apply `supabase/migrations/20261201000001_board_since.sql`
+   any time (it changes nothing by itself). The day 0.2.0 goes out, run
+   `update fff.game_settings set board_since = now();` in the SQL editor: the board
+   then counts only check-ins from that moment on. Nothing is deleted; setting it
+   back to null shows the old board.
+8. **Old email accounts stay** (Benjamin, Dec 1). The Supabase users are shared with
+   PackUp, so never delete one that PackUp uses; with board_since set, old email
+   accounts simply drop off the board.
 
 Code: `mobile/src/lib/phone.ts` (turns typed numbers into +1... form, tests in
 `mobile/src/lib/__tests__/phone.test.ts`), `sendPhoneCode` / `verifyPhoneCode` in

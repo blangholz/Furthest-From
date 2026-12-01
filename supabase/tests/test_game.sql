@@ -1,5 +1,5 @@
 begin;
-select plan(50);
+select plan(52);
 
 -- ids
 \set ana '''00000000-0000-0000-0000-00000000000a'''
@@ -71,6 +71,14 @@ select is((select count(*)::int from fff.leaderboard('global', 'season')), 1, 'g
 select t_as(:cy);
 select is((select count(*)::int from fff.leaderboard('global', 'season') where display_name = 'Ana'), 1, 'a stranger sees Ana on the global board');
 select is((select count(*)::int from fff.leaderboard('global', 'season') where is_me), 1, 'Cy sees himself with no friends and no logs');
+-- Fresh start (0.2.0): board_since hides older check-ins from the board, deletes nothing.
+select t_admin();
+update fff.game_settings set board_since = now() + interval '1 minute';
+select t_as(:cy);
+select is((select count(*)::int from fff.leaderboard('global', 'all') where display_name = 'Ana'), 0, 'board_since leaves older check-ins off the board');
+select is((select count(*)::int from fff.leaderboard('global', 'season') where is_me), 1, 'you still see yourself after a fresh start');
+select t_admin();
+update fff.game_settings set board_since = null;
 select t_admin();
 
 -- Extra Fries: earn at 5 credits, spend for a Passport log in Iceland
