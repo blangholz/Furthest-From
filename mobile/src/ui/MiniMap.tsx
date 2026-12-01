@@ -168,7 +168,8 @@ const s = StyleSheet.create({
   dot: { position: 'absolute', backgroundColor: colors.ink },
   dash: { position: 'absolute', height: 1, backgroundColor: colors.ink },
   ring: { position: 'absolute', width: RING, height: RING, borderRadius: RING / 2, borderWidth: 1.5, borderColor: colors.ink },
-  fries: { position: 'absolute', width: FRIES_BOX, height: FRIES_BOX, fontSize: FRIES, lineHeight: FRIES_BOX, textAlign: 'center', overflow: 'visible' },
+  // The emoji renders a little low in its line box; lift it so it centers in the ring (bug report #74).
+  fries: { position: 'absolute', width: FRIES_BOX, height: FRIES_BOX, fontSize: FRIES, lineHeight: FRIES_BOX, textAlign: 'center', overflow: 'visible', marginTop: -Math.round(FRIES * 0.12) },
   cross: { position: 'absolute', width: CROSS * 2, height: CROSS * 2, alignItems: 'center', justifyContent: 'center' },
   crossH: { position: 'absolute', width: CROSS * 2, height: 1.5, backgroundColor: colors.ink },
   crossV: { position: 'absolute', width: 1.5, height: CROSS * 2, backgroundColor: colors.ink },
