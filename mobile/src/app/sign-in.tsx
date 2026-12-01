@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { brand, BurgerMark, Button, H2, Screen, Small } from '@/ui/kit';
 import { colors, font, space } from '@/ui/theme';
+import { BuzzingFries } from '@/ui/BuzzingFries';
+import { LeaderboardDemo } from '@/ui/LeaderboardDemo';
 import { WelcomeMap } from '@/ui/WelcomeMap';
 
 // The pitch before sign-in, as three slides (bug report #42): the record map, then one
@@ -37,7 +39,11 @@ export default function SignIn() {
           <H2>{SLIDES[0]}</H2>
         </>
       ) : (
-        <View style={s.text}><H2>{SLIDES[i]}</H2></View>
+        <>
+          {/* A picture per slide: friends overtaking on the board, then the 1:20 PM buzz. */}
+          <View style={s.picture}>{i === 1 ? <LeaderboardDemo /> : <BuzzingFries />}</View>
+          <H2>{SLIDES[i]}</H2>
+        </>
       )}
       {/* Extra room above the button, like Home's (bug report #40). */}
       <View style={{ height: space.sm }} />
@@ -51,7 +57,7 @@ const s = StyleSheet.create({
   progress: { flexDirection: 'row', gap: 6 },
   bar: { flex: 1, alignSelf: 'center', backgroundColor: colors.ink },
   map: { flex: 1, minHeight: 180 },
-  text: { flex: 1, justifyContent: 'center' },
+  picture: { flex: 1, justifyContent: 'center' },
   // Mirrors Home's brandRow/wordmark exactly (bug report #31).
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   // DIN Condensed caps sit high in the line box: nudge down so they center on the burger (as on Home).
