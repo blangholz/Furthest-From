@@ -21,7 +21,6 @@ import { currentFix } from '@/lib/location';
 import { notificationPermission, registerForPush } from '@/lib/notifications';
 import { RULES } from '@/lib/rules';
 import { Body, Button, Card, Small, Title } from '@/ui/kit';
-import { WelcomeMap } from '@/ui/WelcomeMap';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
 import { PermissionPrimer, primerSupported, type PrimerKind } from './PermissionPrimer';
 
@@ -65,18 +64,6 @@ function usePrimer(kind: PrimerKind, request: () => Promise<boolean>, after: (gr
       onDone={(g) => { setVisible(false); after(g); }} />
   );
   return { start, element };
-}
-
-function Welcome({ next }: StepProps) {
-  return (
-    <StepScreen primary={{ title: "Let's go", onPress: next }}>
-      <Title>How far from fries are you?</Title>
-      <WelcomeMap />
-      <Body>Every day at 1:20 PM it's check-in time. Open the app within an hour and you score a point for every mile, as the crow flies, between you and the nearest McDonald's.</Body>
-      <Body>Near home doesn't count. Getting out does.</Body>
-      <Small>Other players only ever see your distance, never where you are.</Small>
-    </StepScreen>
-  );
 }
 
 // Name only. Usernames come back when friends ship (Decision #26): friends find
@@ -320,7 +307,6 @@ function Friends({ next }: StepProps) {
 }
 
 export const ONBOARDING_STEPS: Step[] = [
-  { key: 'welcome', Component: Welcome },
   { key: 'name', Component: Name },
   { key: 'location', Component: LocationStep },
   { key: 'home', Component: HomePin },
