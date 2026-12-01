@@ -19,19 +19,19 @@ export function DigitBoxes({ value, groups, inputRef, onFocus, onBlur, ...input 
   return (
     <View>
       <View style={s.row} pointerEvents="none">
-          {groups.map((n, g) => (
-            <View key={g} style={[s.group, { flex: n }]}>
-              {Array.from({ length: n }, () => {
-                const at = i++;
-                return (
-                  <View key={at} style={[s.box, focused && at === next && s.active]}>
-                    <Text style={s.digit}>{value[at] ?? ''}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-        </View>
+        {groups.map((n, g) => (
+          <View key={g} style={[s.group, { flex: n }]}>
+            {Array.from({ length: n }, () => {
+              const at = i++;
+              return (
+                <View key={at} style={[s.box, focused && at === next && s.active]}>
+                  <Text style={s.digit}>{value[at] ?? ''}</Text>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
       <TextInput
         ref={inputRef}
         {...input}
