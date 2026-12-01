@@ -11,15 +11,17 @@ import { capsNudge, colors, font, fonts, radius, space, stroke } from './theme';
 
 // The keyboard-avoiding wrapper shrinks the screen to the space above the
 // keyboard, so anything scrolled into view is never hidden behind it.
-export function Screen({ children, scroll = true, refreshControl, edges, scrollRef }: {
-  children: ReactNode; scroll?: boolean; refreshControl?: React.ReactElement<RefreshControlProps>; edges?: ('top' | 'bottom')[];
+/** `fill`: the content stretches to exactly one screen (a flex:1 child takes the slack) and only
+ *  scrolls if it can't fit, e.g. on a small phone (sign-in intro, bug report #40). */
+export function Screen({ children, scroll = true, fill, refreshControl, edges, scrollRef }: {
+  children: ReactNode; scroll?: boolean; fill?: boolean; refreshControl?: React.ReactElement<RefreshControlProps>; edges?: ('top' | 'bottom')[];
   scrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   return (
     <SafeAreaView style={s.screen} edges={edges ?? ['top']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         {scroll ? (
-          <ScrollView ref={scrollRef} contentContainerStyle={s.content} refreshControl={refreshControl}
+          <ScrollView ref={scrollRef} contentContainerStyle={[s.content, fill && s.fill]} refreshControl={refreshControl}
             keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
             {children}
           </ScrollView>
@@ -201,6 +203,7 @@ export const Loading = () => (
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: space.lg, paddingBottom: 120, gap: space.lg },
+  fill: { flexGrow: 1, paddingBottom: space.lg },
   title: { ...font.title, color: colors.ink },
   // The chevron centers on the caps, not the line box (DIN Condensed caps sit high).
   backTitle: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', minHeight: 44, marginLeft: -6 },

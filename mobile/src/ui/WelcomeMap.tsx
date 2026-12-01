@@ -17,7 +17,7 @@ const RECORD_MI = '119.8 mi';
 // Centered a little southwest of the record so Bishop, Ely, Pahrump and Las Vegas all fit.
 const CENTER: LatLon = { lat: 37.72, lon: -116.63 };
 const SPAN_MI = 350; // miles across
-const ASPECT = 0.7; // height / width: wider than tall (bug report #36)
+const ASPECT = 0.7; // the height/width SPAN_MI was framed for (bug report #36)
 const GRID_MI = 50;
 
 type Side = 'r' | 'l' | 't';
@@ -46,13 +46,16 @@ function label(p: { x: number; y: number }, side: Side, gap: number) {
   return { left: p.x - LABEL_W / 2, top: p.y - gap - 12, width: LABEL_W, textAlign: 'center' as const };
 }
 
+/** Fills its parent (give it flex: 1), so the sign-in intro fits one screen (bug report #40).
+ *  Zooms out when the box is shorter than ASPECT so the whole area still fits top to bottom. */
 export function WelcomeMap() {
-  const [w, setW] = useState(0);
-  const proj = w > 0 ? nearProjection(CENTER, SPAN_MI, w, ASPECT) : null;
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const { w, h } = size;
+  const proj = w > 0 && h > 0 ? nearProjection(CENTER, Math.max(SPAN_MI, (SPAN_MI * ASPECT * w) / h), w, h / w) : null;
   return (
-    <View style={[s.box, { height: (proj?.h ?? 240) + 2 * stroke }]} accessible
+    <View style={s.box} accessible
       accessibilityLabel="Map of central Nevada: the spot near Tonopah that is 119.8 miles from the nearest McDonald's, in Pahrump, Bishop and Ely"
-      onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width) - 2 * stroke)}>
+      onLayout={(e) => setSize({ w: Math.floor(e.nativeEvent.layout.width) - 2 * stroke, h: Math.floor(e.nativeEvent.layout.height) - 2 * stroke })}>
       {proj ? <Drawing proj={proj} /> : null}
     </View>
   );
@@ -61,7 +64,7 @@ export function WelcomeMap() {
 function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>> }) {
   const { w, h, project } = proj;
   const me = project(RECORD);
-  const step = (GRID_MI * w) / SPAN_MI;
+  const step = (GRID_MI * w) / proj.spanMi;
   const stores = STORES.map((p) => ({ ...p, at: project(p) }));
   const ely = stores[2].at;
   const mid = { x: (me.x + ely.x) / 2, y: (me.y + ely.y) / 2 };
@@ -97,7 +100,7 @@ function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>
 }
 
 const s = StyleSheet.create({
-  box: { borderWidth: stroke, borderColor: colors.ink, overflow: 'hidden' },
+  box: { flex: 1, borderWidth: stroke, borderColor: colors.ink, overflow: 'hidden' },
   vline: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, backgroundColor: colors.muted, opacity: 0.45 },
   hline: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.muted, opacity: 0.45 },
   dash: { position: 'absolute', height: 1.5, backgroundColor: colors.ink },
