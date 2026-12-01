@@ -50,8 +50,9 @@ export default function SignIn() {
         <BurgerMark />
         <Text style={s.name} adjustsFontSizeToFit numberOfLines={1}>{brand('McFarthest')}</Text>
       </View>
-      <H2>How far can you get from the nearest McDonald's?</H2>
       <WelcomeMap />
+      {/* Headline under the map, right above the pitch (bug report #32). */}
+      <H2>How far can you get from the nearest McDonald's?</H2>
       <Body muted>
         Once a day, at 1:20 PM, see how far you are from the nearest McDonald's. One mile is one point. Get out there and climb the leaderboard.
       </Body>
