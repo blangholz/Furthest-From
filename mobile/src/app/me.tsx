@@ -90,8 +90,9 @@ export default function Me() {
           <Row left="Passport" sub="Check-ins outside the lower 48" right="›" onPress={() => router.push({ pathname: '/logs/[zone]', params: { zone: 'passport' } })} />
           <Row left="Home check-ins" sub="Check-ins from your home zone" right="›" onPress={() => router.push({ pathname: '/logs/[zone]', params: { zone: 'home' } })} />
         </Rows>
-        <Button title={features.friends ? 'Invite a friend' : 'Tell a friend'} kind="secondary" onPress={shareInvite} />
       </Card>
+
+      <Button title="Invite your friends" kind="secondary" onPress={shareInvite} />
 
       <Card label="Home pin">
         <Body>{status.hasHome ? `Your home pin is locked until ${status.homeLockedUntil ? new Date(status.homeLockedUntil).toLocaleDateString() : 'next season'}. You can move it when the next season starts.` : 'No home pin set.'}</Body>
