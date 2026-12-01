@@ -14,7 +14,7 @@ import { forwardRef, useEffect, useRef, useState, type ComponentRef } from 'reac
 import {
   Alert, Image, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, StyleSheet, Text, TextInput, View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { captureRef, captureScreen } from 'react-native-view-shot';
 import { api, errorText } from '@/lib/api';
@@ -75,6 +75,9 @@ function ReportSheet({ shot, route, onClose }: { shot: Shot; route: string; onCl
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const canvas = useRef<ComponentRef<typeof View>>(null);
+  // Insets come from the app's provider: a SafeAreaView inside a native Modal can miss the
+  // top inset on iOS, which put Cancel under the Dynamic Island.
+  const insets = useSafeAreaInsets();
 
   const discard = () => {
     if (!strokes.length && !note.trim()) return onClose();
@@ -112,8 +115,8 @@ function ReportSheet({ shot, route, onClose }: { shot: Shot; route: string; onCl
 
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={discard}>
-      <SafeAreaView style={s.page} edges={['top', 'bottom']}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={s.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
           <View style={s.header}>
             <Pressable accessibilityRole="button" onPress={discard} hitSlop={8} style={s.headerBtn}>
               <Text style={s.headerText}>Cancel</Text>
@@ -147,8 +150,8 @@ function ReportSheet({ shot, route, onClose }: { shot: Shot; route: string; onCl
               placeholder="What's wrong? What did you expect?" placeholderTextColor={colors.muted} />
             <Button title="Send" busy={sending} disabled={!note.trim() && !strokes.length} onPress={send} />
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -222,7 +225,7 @@ const s = StyleSheet.create({
   headerBtn: { minWidth: 72, minHeight: 44, justifyContent: 'center' },
   headerText: { ...fonts.condensed, fontSize: 17, color: colors.ink, ...capsNudge(17) },
   title: { ...font.h2, flex: 1, textAlign: 'center', color: colors.ink },
-  canvasArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  canvasArea: { flex: 1, minHeight: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
   canvas: { borderWidth: stroke, borderColor: colors.ink, overflow: 'hidden' },
   tools: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg, paddingVertical: space.sm },
   swatchHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: stroke, borderColor: 'transparent' },
