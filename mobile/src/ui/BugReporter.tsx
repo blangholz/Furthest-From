@@ -13,7 +13,6 @@ import { Accelerometer } from 'expo-sensors';
 import { forwardRef, useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Alert, Image, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, StyleSheet, Text, TextInput, View,
-  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -158,9 +157,12 @@ const MarkupCanvas = forwardRef<ComponentRef<typeof View>, {
   shot: Shot; strokes: Stroke[]; setStrokes: React.Dispatch<React.SetStateAction<Stroke[]>>; pen: string;
 }>(function MarkupCanvas({ shot, strokes, setStrokes, pen }, ref) {
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  const { width: screenW } = useWindowDimensions();
   const penRef = useRef(pen);
   penRef.current = pen;
+  // Points are stored as fractions of the screenshot (0 to 1), so the drawing stays put
+  // when the canvas resizes, e.g. as the keyboard opens for the note.
+  const fitRef = useRef({ w: 1, h: 1 });
+  const rel = (x: number, y: number) => ({ x: x / fitRef.current.w, y: y / fitRef.current.h });
 
   const responder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -168,14 +170,14 @@ const MarkupCanvas = forwardRef<ComponentRef<typeof View>, {
     onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: (e) => {
       const { locationX: x, locationY: y } = e.nativeEvent;
-      setStrokes((all) => [...all, { color: penRef.current, points: [{ x, y }] }]);
+      setStrokes((all) => [...all, { color: penRef.current, points: [rel(x, y)] }]);
     },
     onPanResponderMove: (e) => {
       const { locationX: x, locationY: y } = e.nativeEvent;
       setStrokes((all) => {
         if (!all.length) return all;
         const last = all[all.length - 1];
-        return [...all.slice(0, -1), { ...last, points: [...last.points, { x, y }] }];
+        return [...all.slice(0, -1), { ...last, points: [...last.points, rel(x, y)] }];
       });
     },
   })).current;
@@ -186,7 +188,8 @@ const MarkupCanvas = forwardRef<ComponentRef<typeof View>, {
     const scale = Math.min(box.w / shot.width, box.h / shot.height);
     fit = { w: shot.width * scale, h: shot.height * scale };
   }
-  const width = Math.max(2, screenW / 130); // a marker-weight line
+  if (fit.w > 0) fitRef.current = fit;
+  const width = Math.max(1.5, fit.w / 110); // a marker-weight line that scales with the canvas
 
   return (
     <View style={s.canvasArea} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -195,7 +198,7 @@ const MarkupCanvas = forwardRef<ComponentRef<typeof View>, {
           <Image source={{ uri: shot.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
           <Svg style={StyleSheet.absoluteFill} width={fit.w} height={fit.h} pointerEvents="none">
             {strokes.map((st, i) => (
-              <Path key={i} d={pathFor(st.points)} stroke={st.color} strokeWidth={width} fill="none"
+              <Path key={i} d={pathFor(st.points, fit)} stroke={st.color} strokeWidth={width} fill="none"
                 strokeLinecap="round" strokeLinejoin="round" />
             ))}
           </Svg>
@@ -205,7 +208,8 @@ const MarkupCanvas = forwardRef<ComponentRef<typeof View>, {
   );
 });
 
-function pathFor(pts: { x: number; y: number }[]): string {
+function pathFor(rel: { x: number; y: number }[], size: { w: number; h: number }): string {
+  const pts = rel.map((p) => ({ x: p.x * size.w, y: p.y * size.h }));
   if (pts.length === 1) return `M${pts[0].x} ${pts[0].y} l0.1 0`; // a tap draws a dot
   return pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
 }
