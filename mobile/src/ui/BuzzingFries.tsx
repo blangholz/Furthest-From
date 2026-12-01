@@ -1,5 +1,5 @@
 // A big 🍟 that buzzes like a phone getting a notification (bug report #27), for the
-// onboarding notifications step. Takes about a third of the screen: a short burst of
+// onboarding notifications step. Takes about a quarter of the screen: a short burst of
 // shakes, a pause, repeat. Holds still when the system's Reduce Motion is on.
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -10,7 +10,7 @@ const PAUSE_MS = 1100;
 
 export function BuzzingFries() {
   const { height } = useWindowDimensions();
-  const box = Math.round(height / 3);
+  const box = Math.round(height / 4.2); // a bit smaller (bug report #55)
   const size = Math.round(box * 0.62);
   const t = useRef(new Animated.Value(0)).current;
   const [still, setStill] = useState(false);
