@@ -14,7 +14,7 @@ import { colors, fonts, stroke } from './theme';
 
 // points/public/top100_r50.csv, rank 1.
 const RECORD: LatLon = { lat: 37.92599, lon: -116.31842 };
-const RECORD_MI = '119.8 mi';
+const RECORD_MI = 119.8;
 // Centered a little southwest of the record so Bishop, Ely, Pahrump and Las Vegas all fit.
 const CENTER: LatLon = { lat: 37.72, lon: -116.63 };
 const SPAN_MI = 350; // miles across
@@ -58,14 +58,16 @@ export function WelcomeMap() {
     <View style={s.box} accessible
       accessibilityLabel="Map of central Nevada: the spot near Tonopah that is 119.8 miles from the nearest McDonald's, in Pahrump, Bishop and Ely"
       onLayout={(e) => setSize({ w: Math.floor(e.nativeEvent.layout.width) - 2 * stroke, h: Math.floor(e.nativeEvent.layout.height) - 2 * stroke })}>
-      {proj ? <Drawing proj={proj} /> : null}
+      {proj ? <Drawing proj={proj} t={t} /> : null}
     </View>
   );
 }
 
 const ELY: LatLon = STORES[2];
-const HOLD_MS = 900; // close-up on the record and Ely before zooming out
-const ZOOM_MS = 1800;
+// Close-up on the record and Ely, then the zoom out, during which the line to Ely draws
+// and the miles count up from 0 (bug report #43).
+const HOLD_MS = 1600;
+const ZOOM_MS = 3000;
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
 /** 0 = close on the record spot and Ely, 1 = the whole area. Starts once the box is measured;
@@ -106,7 +108,7 @@ function zoomProjection(t: number, w: number, h: number) {
   return nearProjection(center, startSpan * (endSpan / startSpan) ** t, w, h / w);
 }
 
-function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>> }) {
+function Drawing({ proj, t }: { proj: NonNullable<ReturnType<typeof nearProjection>>; t: number }) {
   const { w, h, project } = proj;
   const me = project(RECORD);
   const step = (GRID_MI * w) / proj.spanMi;
@@ -118,7 +120,7 @@ function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>
       {gridLines(me.x, step, w).map((x, i) => <View key={`x${i}`} style={[s.vline, { left: x }]} />)}
       {gridLines(me.y, step, h).map((y, i) => <View key={`y${i}`} style={[s.hline, { top: y }]} />)}
       {/* One line, to Ely, carrying the distance (bug report #39); Pahrump and Bishop stay as fries. */}
-      {dashes(me, ely).map((d, i) => (
+      {dashes(me, { x: me.x + (ely.x - me.x) * t, y: me.y + (ely.y - me.y) * t }).map((d, i) => (
         <View key={`d${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.75, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
       ))}
       {LANDMARKS.map((p) => {
@@ -136,7 +138,7 @@ function Drawing({ proj }: { proj: NonNullable<ReturnType<typeof nearProjection>
           <Text style={[s.place, label(p.at, p.side, EMOJI / 2 + 2)]}>{p.name}</Text>
         </View>
       ))}
-      <Text style={[s.dist, { left: mid.x + 8, top: mid.y - 14 }]}>{RECORD_MI}</Text>
+      {t > 0 ? <Text style={[s.dist, { left: mid.x + 8, top: mid.y - 14 }]}>{(RECORD_MI * t).toFixed(1)} mi</Text> : null}
       <Crosshair p={me} />
       <Text style={s.n}>N</Text>
       <Text style={s.scale}>Grid {GRID_MI} mi</Text>
@@ -153,7 +155,7 @@ const s = StyleSheet.create({
   fries: { position: 'absolute', width: EMOJI + 4, fontSize: EMOJI, lineHeight: EMOJI + 4, textAlign: 'center' },
   place: { ...fonts.condensed, position: 'absolute', fontSize: 11, lineHeight: 13, letterSpacing: 0.5, color: colors.muted },
   // A boxed tag in heavy ink so the record distance reads first (bug report #39).
-  dist: { ...fonts.condensed, position: 'absolute', fontSize: 20, lineHeight: 22, paddingTop: 4, letterSpacing: 1, color: colors.ink, backgroundColor: colors.bg, borderWidth: stroke, borderColor: colors.ink, paddingHorizontal: 6 },
+  dist: { ...fonts.condensed, position: 'absolute', fontSize: 20, lineHeight: 22, paddingTop: 4, letterSpacing: 1, color: colors.ink, backgroundColor: colors.bg, borderWidth: stroke, borderColor: colors.ink, paddingHorizontal: 6, fontVariant: ['tabular-nums'] },
   n: { ...fonts.condensed, position: 'absolute', top: 4, left: 6, fontSize: 13, color: colors.ink },
   scale: { ...fonts.condensed, position: 'absolute', bottom: 3, left: 6, fontSize: 10, letterSpacing: 0.5, color: colors.muted },
 });
