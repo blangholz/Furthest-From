@@ -35,6 +35,7 @@ that open the Ticks list on that tab.
 
 Bug reports from the phone (Decision #42): testers shake to report (DEV on Me). Reports land in
 `fff.bug_reports` + bucket `fff-bug-reports`. A SessionStart hook runs `node scripts/bug-reports.mjs --hook`;
-when it lists reports, Read each screenshot, ask Ben your questions, then `--mark seen <ids>` (later `--mark fixed`).
+when it lists reports, Read each screenshot and ask Ben your questions; later `--mark fixed <ids>`.
+Listing or watching claims reports (new -> seen in one UPDATE), so with several Claude windows open each report goes to exactly one; `--peek` lists without claiming, `--mark new <ids>` releases one.
 Keep a live watcher running during sessions: Monitor `node scripts/bug-reports.mjs --watch` (30 min, re-arm).
 The script needs `SUPABASE_SERVICE_ROLE_KEY` in the gitignored `.env.local`.

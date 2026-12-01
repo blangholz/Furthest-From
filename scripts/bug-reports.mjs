@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 // Pulls shake-to-report bug reports (Decision #42) from Supabase for Claude to work on.
 //
-//   node scripts/bug-reports.mjs              list new reports, download screenshots to .bug-reports/
+//   node scripts/bug-reports.mjs              claim new reports, download screenshots to .bug-reports/
 //   node scripts/bug-reports.mjs --hook       same, phrased for the Claude Code SessionStart hook
-//   node scripts/bug-reports.mjs --watch      poll every 45 s, print one line per new report
+//   node scripts/bug-reports.mjs --watch      poll every 45 s, claim and print one line per new report
+//   node scripts/bug-reports.mjs --peek       list new reports without claiming them
 //   node scripts/bug-reports.mjs --mark seen 3 4   set status (seen | fixed | wontfix | new)
+//
+// Several Claude Code windows can run at once. Reading a report claims it: one UPDATE flips
+// status new -> seen and returns only the rows this call changed, so Postgres hands each report
+// to exactly one session. `--mark new <ids>` releases a report for another session to pick up.
 //
 // Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local (gitignored).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -44,8 +49,15 @@ async function rest(path, init = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-async function newReports() {
-  const rows = await rest('bug_reports?status=eq.new&order=created_at.asc&select=*');
+async function newReports(claim) {
+  const rows = claim
+    ? await rest('bug_reports?status=eq.new&select=*', {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'seen', seen_at: new Date().toISOString() }),
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      })
+    : await rest('bug_reports?status=eq.new&order=created_at.asc&select=*');
+  rows.sort((a, b) => a.id - b.id);
   if (rows.length) {
     const ids = [...new Set(rows.map((r) => r.user_id))].join(',');
     const people = await rest(`profiles?id=in.(${ids})&select=id,display_name,username`);
@@ -75,8 +87,8 @@ function describe(r, file) {
   return `#${r.id} · ${when} PT · ${r.who}${where ? ` · ${where}` : ''}\n  Note: ${r.note ? JSON.stringify(r.note) : '(none)'}\n  Screenshot: ${file ?? '(none)'}`;
 }
 
-async function list(hook) {
-  const rows = await newReports();
+async function list(hook, claim) {
+  const rows = await newReports(claim);
   if (!rows.length) {
     if (hook) console.log('McFarthest bug reports: none new. Start the live watcher (Monitor: `node scripts/bug-reports.mjs --watch`, 30 min timeout, re-arm on expiry).');
     else console.log('No new bug reports.');
@@ -86,26 +98,21 @@ async function list(hook) {
   for (const r of rows) lines.push(describe(r, await download(r)));
   if (hook) {
     console.log(`McFarthest: ${rows.length} new shake-to-report bug report${rows.length === 1 ? '' : 's'} from the app. ` +
-      'Before anything else this session: Read each screenshot, then tell Ben what each report is about and ask any questions you have, ' +
-      'then mark them with `node scripts/bug-reports.mjs --mark seen <ids>`. Also start the live watcher (Monitor: ' +
+      'They are claimed for this session (marked seen, so other Claude windows skip them). ' +
+      'Before anything else this session: Read each screenshot, then tell Ben what each report is about and ask any questions you have. ' +
+      'Mark them `--mark fixed <ids>` when done. Also start the live watcher (Monitor: ' +
       '`node scripts/bug-reports.mjs --watch`, 30 min timeout, re-arm on expiry).\n');
   }
   console.log(lines.join('\n\n'));
 }
 
 async function watch() {
-  const seen = new Set();
-  let first = true;
   for (;;) {
     try {
-      const rows = await newReports();
-      for (const r of rows) {
-        if (seen.has(r.id)) continue;
-        seen.add(r.id);
-        // Reports that were already new at startup came in through the session-start list.
-        if (!first) console.log(`New bug report ${describe(r, await download(r)).replace(/\n\s*/g, ' | ')}`);
+      // Claimed rows are no longer new, so each report prints once, in one session only.
+      for (const r of await newReports(true)) {
+        console.log(`New bug report (claimed for this session) ${describe(r, await download(r)).replace(/\n\s*/g, ' | ')}`);
       }
-      first = false;
     } catch (e) {
       console.log(`bug-report watcher error (will retry): ${String(e.message).slice(0, 200)}`);
     }
@@ -128,7 +135,7 @@ async function mark(status, ids) {
 try {
   if (mode === '--watch') await watch();
   else if (mode === '--mark') await mark(args[1], args.slice(2));
-  else await list(mode === '--hook');
+  else await list(mode === '--hook', mode !== '--peek');
 } catch (e) {
   if (mode === '--hook') console.log(`McFarthest bug reports: could not check (${String(e.message).slice(0, 200)}).`);
   else { console.error(e.message); process.exit(1); }
