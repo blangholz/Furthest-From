@@ -75,6 +75,7 @@ aliases:
 | 48 | First check-in at home | Scores full points and counts toward the streak even inside the home zone; no friend notification |
 | 49 | Location off | Denied in onboarding or off later: a full "Location is off" screen pointing to Settings is all you see until it's back on |
 | 50 | First check-in window | Its own 1-minute window, apart from 1:20 PM; counts fully (points, streak, Extra Fries); missing it costs nothing; the 1:20 PM check-in still comes either way (supersedes the "that day's check-in" part of #47) |
+| 51 | Launch sign-in | Phone number + SMS code before public launch (supersedes #23's email sign-in; details open) |
 
 ---
 
@@ -239,7 +240,7 @@ Phase decided: Architect
 Topic: Sign-in
 Decision: Email magic link, Sign in with Apple, and Google from day one.
 Rationale: Apple sign-in is expected on iOS; Google prepares for Android.
-Status: `decided`
+Status: `superseded` by #51 before public launch (email stays for TestFlight)
 Phase decided: Architect
 
 **Decision #24**
@@ -472,6 +473,16 @@ Topic: First check-in window
 Question: What happens when the first check-in's one-minute countdown runs out, and does taking it use up that day's 1:20 PM check-in? (bug report #80)
 Decision: (2026-11-30) The first check-in gets its own one-minute window, separate from the daily 1:20 PM one. Taken, it counts like any check-in: points, streak and Extra Fries progress (and scores at home, #48). Let it run out and it's gone, with nothing lost. Home then shows the countdown to the next check-in. Either way the next 1:20 PM check-in still happens, the same day if it hasn't passed, so day one can count twice toward the streak. Supersedes #47's "it is that day's check-in" and "1:20 PM doesn't open again"; the rest of #47 stands.
 Rationale: Ben's call: the first check-in is a welcome, not a replacement for the daily game.
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #51**
+Topic: Launch sign-in
+Question: Should players sign in with a phone number instead of email?
+Decision: (2026-11-30) Yes, before public launch: phone number plus a texted code becomes the sign-in. Email sign-in stays for now while testers are on TestFlight. Still open: whether Apple and Google stay alongside it, how existing email accounts move over, and how the App Review login works. Supersedes #23 and the "sign-in unchanged" part of #28 (the verified phone now comes from sign-in, so contact matching gets it for free).
+Rationale: Ben's call.
 Status: `decided`
 Phase decided: Build
 
