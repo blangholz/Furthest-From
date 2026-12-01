@@ -31,6 +31,9 @@ type AuthValue = {
   email: string | null;
   sendMagicLink(email: string): Promise<void>;
   verifyEmailCode(email: string, code: string): Promise<void>;
+  /** Texts a sign-in code to an E.164 number (features.phoneSignIn). */
+  sendPhoneCode(phone: string): Promise<void>;
+  verifyPhoneCode(phone: string, code: string): Promise<void>;
   /** App Store review account only (REVIEW_EMAIL). */
   signInWithPassword(email: string, password: string): Promise<void>;
   signInWithApple(): Promise<void>;
@@ -109,6 +112,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return endRehearsal();
         }
         const { error } = await need().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+        if (error) throw error;
+      },
+      async sendPhoneCode(phone) {
+        if (rehearsing) return; // DEV rehearsal: nothing is sent
+        const { error } = await need().auth.signInWithOtp({
+          phone,
+          options: { channel: 'sms', shouldCreateUser: true },
+        });
+        if (error) throw error;
+      },
+      async verifyPhoneCode(phone, code) {
+        if (rehearsing) {
+          if (!REHEARSAL_CODE.test(code.trim())) throw new Error('DEV rehearsal: use the code 00000.');
+          return endRehearsal();
+        }
+        const { error } = await need().auth.verifyOtp({ phone, token: code.trim(), type: 'sms' });
         if (error) throw error;
       },
       async signInWithPassword(email, password) {

@@ -19,6 +19,10 @@ export const features = {
   friends: false,
   // Apple and Google sign-in aren't set up on the Supabase project yet: email only.
   socialSignIn: false,
+  // Text-message sign-in codes (Twilio Verify through Supabase phone auth). Off until
+  // the Phone provider is set up on the Supabase project (docs/SETUP.md, "Text-message
+  // sign-in"); turning it on adds "Use my phone number instead" under the email field.
+  phoneSignIn: false,
 };
 
 // The App Store reviewer's account (pre-created, confirmed, tester). Reviewers can't

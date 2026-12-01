@@ -3,6 +3,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Alert, Animated, Easing, Platform, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
+import { formatPhone, toE164 } from '@/lib/phone';
 import { demoMode, features, REVIEW_EMAIL } from '@/lib/config';
 import { ONBOARDING_STEPS } from '@/onboarding/steps';
 import { Body, Button, Small, Title } from '@/ui/kit';
@@ -18,6 +19,9 @@ export default function SignInEmail() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
+  // Text-message codes instead of email (features.phoneSignIn, Twilio Verify via Supabase).
+  const [byPhone, setByPhone] = useState(false);
+  const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -54,6 +58,17 @@ export default function SignInEmail() {
     await auth.sendMagicLink(email.trim());
     goTo(true);
   });
+  const e164 = toE164(phone);
+  const sendText = run('email', async () => {
+    if (!e164) return;
+    await auth.sendPhoneCode(e164);
+    goTo(true);
+  });
+  const switchTo = (toPhone: boolean) => {
+    setByPhone(toPhone);
+    setCode('');
+    emailRef.current?.focus();
+  };
 
   const rehearsal = auth.rehearsing ? <Small>Dev rehearsal: you're still signed in and nothing gets sent. Use the code 00000.</Small> : null;
   const input = stepStyles.input;
@@ -61,8 +76,8 @@ export default function SignInEmail() {
   const codeStep = (
     <StepScreen
       keyboardOffset={top}
-      primary={{ title: 'Sign in', disabled: code.length < (auth.rehearsing ? 5 : 6), busy: busy === 'code', onPress: run('code', () => auth.verifyEmailCode(email, code)) }}
-      skip={{ title: 'Use a different email', onPress: () => { setCode(''); goTo(false); } }}>
+      primary={{ title: 'Sign in', disabled: code.length < (auth.rehearsing ? 5 : 6), busy: busy === 'code', onPress: run('code', () => (byPhone && e164 ? auth.verifyPhoneCode(e164, code) : auth.verifyEmailCode(email, code))) }}
+      skip={{ title: byPhone ? 'Use a different number' : 'Use a different email', onPress: () => { setCode(''); goTo(false); } }}>
       <Title>Enter the code</Title>
       <TextInput
         ref={codeRef}
@@ -77,7 +92,11 @@ export default function SignInEmail() {
         // digits only, up to Supabase's longest code length (10).
         onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 10))}
       />
-      <Small>Sent to {email}. Type or paste the code from the email, or tap its link on this phone.</Small>
+      <Small>
+        {byPhone && e164
+          ? `Texted to ${formatPhone(e164)}. Type the code, or tap it above the keyboard.`
+          : `Sent to ${email}. Type or paste the code from the email, or tap its link on this phone.`}
+      </Small>
       {rehearsal}
     </StepScreen>
   );
@@ -90,6 +109,31 @@ export default function SignInEmail() {
         <Body>The app isn't connected to a server yet, so everything runs on this phone with sample players.</Body>
       </StepScreen>
     );
+  } else if (features.phoneSignIn && byPhone) {
+    step = (
+      <StepScreen keyboardOffset={top}
+        primary={{ title: 'Text me a code', disabled: !e164, busy: busy === 'email', onPress: sendText }}
+        skip={{ title: 'Use my email instead', onPress: () => switchTo(false) }}>
+        <Title>What's your phone number?</Title>
+        <TextInput
+          ref={emailRef}
+          style={input}
+          placeholder="(555) 555-0123"
+          autoComplete="tel"
+          keyboardType="phone-pad"
+          textContentType="telephoneNumber"
+          returnKeyType="send"
+          autoFocus
+          value={phone}
+          onChangeText={setPhone}
+          onSubmitEditing={() => { if (e164) sendText(); }}
+        />
+        {/* Wording kept in step with web/sms.html (what the App Store and carriers read). */}
+        <Small>We'll text you a 6-digit sign-in code. One text each time you ask. Msg & data rates may apply.</Small>
+        <Small>Coming back? Use the same number you used before. Outside the US, start with + and your country code.</Small>
+        {rehearsal}
+      </StepScreen>
+    );
   } else if (isReview) {
     step = (
       <StepScreen keyboardOffset={top} primary={{ title: 'Sign in', disabled: !password, busy: busy === 'password', onPress: run('password', () => auth.signInWithPassword(email, password)) }}>
@@ -100,7 +144,8 @@ export default function SignInEmail() {
     );
   } else {
     step = (
-      <StepScreen keyboardOffset={top} primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}>
+      <StepScreen keyboardOffset={top} primary={{ title: 'Email me a link', disabled: !validEmail, busy: busy === 'email', onPress: sendLink }}
+        skip={features.phoneSignIn ? { title: 'Use my phone number instead', onPress: () => switchTo(true) } : undefined}>
         <Title>What's your email?</Title>
         <TextInput
           ref={emailRef}

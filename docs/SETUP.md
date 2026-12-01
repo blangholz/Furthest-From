@@ -125,6 +125,42 @@ Tests: `node --experimental-strip-types --test supabase/functions/send-email/lib
 After editing `supabase/templates/mcfarthest_magic_link.html`, run
 `node supabase/functions/send-email/sync_mcfarthest_email.mjs`.
 
+### Text-message sign-in (Twilio Verify)
+
+Optional second way in: a 6-digit code by text instead of email. The app side is
+built but switched off (`features.phoneSignIn` in `mobile/src/lib/config.ts`), so
+nothing changes for players until step 4.
+
+1. **Twilio (done Dec 1 2026).** Account is on pay-as-you-go. Verify service
+   **McFarthest**: SMS only, 6-digit codes, Fraud Guard on, United States allowed.
+   No phone number bought and no A2P 10DLC or toll-free registration: Verify sends
+   from Twilio's own registered senders. Where the three values live:
+   - **Account SID** (starts `AC`): console.twilio.com home page, Account Info panel.
+   - **Auth Token**: same panel, hidden until you click Show. Never paste it into
+     chat or the repo.
+   - **Verify Service SID** (starts `VA`): Twilio Console > Verify > Services >
+     McFarthest > Settings, "Service SID".
+2. **Supabase (Benjamin, in the browser).** Dashboard > Authentication > Sign In /
+   Providers > Phone: turn it on, SMS provider **Twilio Verify**, paste the three
+   values into Twilio Account SID, Twilio Auth Token and Twilio Verify Service SID,
+   save. This setting is project-wide on the shared project, but PackUp never asks
+   for a text code, so PackUp is unchanged.
+3. **Rate limit.** Dashboard > Authentication > Rate Limits: check "SMS sent per
+   hour". Each text costs money, so keep it low (the default is fine to start).
+4. **Turn it on in the app.** Set `phoneSignIn: true` in `mobile/src/lib/config.ts`,
+   run `npx jest` in `mobile/`, push, then ship it with `node scripts/ota.mjs`.
+   Deploy `web/` first so `/sms` (text message terms) and the updated `/privacy`
+   are live.
+5. **Check it.** Sign in with your own number: "Use my phone number instead" under
+   the email field, then the texted code. A phone sign-in makes a separate account
+   from an email sign-in, so returning players should keep using whichever they
+   started with.
+
+Code: `mobile/src/lib/phone.ts` (turns typed numbers into +1... form, tests in
+`mobile/src/lib/__tests__/phone.test.ts`), `sendPhoneCode` / `verifyPhoneCode` in
+`mobile/src/lib/auth.tsx`, the phone step in `mobile/src/app/sign-in-email.tsx`.
+Wording on the phone step matches `web/sms.html`; change both together.
+
 ## 3. Apple (needed for TestFlight and the App Store)
 
 1. Apple Developer Program ($99/year).
@@ -180,6 +216,8 @@ your own Apple ID can test, App Store Connect needs a privacy policy URL (see
 happen before this step.
 
 ## 6. Website (invite links, privacy page)
+
+Pages: `index.html`, `invite.html`, `privacy.html`, `sms.html` (text message terms, served at `/sms`).
 
 `web/` is a static site. Deploy it on Vercel (or any static host) at your
 domain. `farfromfries.app` is a placeholder used in `mobile/app.json`
