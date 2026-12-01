@@ -17,7 +17,7 @@ import { demoMode } from '@/lib/config';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Root() {
-  const { ready, signedIn, signOut } = useAuth();
+  const { ready, signedIn, signOut, rehearsing } = useAuth();
   const { status, error } = useStatus();
   const [retrying, setRetrying] = useState(false);
 
@@ -95,7 +95,8 @@ function Root() {
         <Stack.Screen name="i/[code]" />
         <Stack.Screen name="auth-callback" />
       </Stack>
-      {status?.isTester && !demoMode ? <BugReporter /> : null}
+      {/* Rehearsal (DEV reset onboarding) hides the session, and status with it, but only testers can start one. */}
+      {(status?.isTester || rehearsing) && !demoMode ? <BugReporter /> : null}
     </>
   );
 }
