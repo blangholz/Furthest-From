@@ -1,6 +1,6 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, Animated, Easing, Linking, Platform, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Alert, Animated, Easing, Linking, Platform, Pressable, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
 import { formatPhone, phoneEntry, toE164 } from '@/lib/phone';
@@ -9,7 +9,7 @@ import { ONBOARDING_STEPS } from '@/onboarding/steps';
 import { DigitBoxes } from '@/ui/DigitBoxes';
 import { Body, Button, Small, Title } from '@/ui/kit';
 import { SIGN_IN_STEPS, StepProgress, StepScreen, stepStyles, useFocusOnEnter } from '@/ui/Steps';
-import { colors, radius } from '@/ui/theme';
+import { colors, font, radius } from '@/ui/theme';
 
 // Step two of sign-in (bug report #38): after the pitch (sign-in.tsx), email then code, drawn
 // as the first two steps of onboarding (bug reports #51, #53, #54): same progress ticks, big
@@ -33,8 +33,18 @@ export default function SignInEmail() {
   // The panels' distance from the top of the screen, for the keyboard spacing (bug report #83).
   const panels = useRef<ComponentRef<typeof View>>(null);
   const [top, setTop] = useState(0);
+  // Resend unlocks a minute after each send (bug report #89), Supabase's own resend limit.
+  const [sentAt, setSentAt] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!sent) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [sent]);
+  const resendIn = Math.max(0, 60 - Math.floor((now - sentAt) / 1000));
   const goTo = (toCode: boolean) => {
     setSent(toCode);
+    if (toCode) { setSentAt(Date.now()); setNow(Date.now()); }
     // Focus the next field as the slide starts so the keyboard stays up throughout.
     (toCode ? codeRef : emailRef).current?.focus();
     Animated.timing(slide, { toValue: toCode ? 1 : 0, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
@@ -46,7 +56,7 @@ export default function SignInEmail() {
       await fn();
       // Signed in: keep spinning until the next screen slides in over this one (bug report #70).
       // Safety net if a provider returns without actually signing in.
-      if (key === 'email') setBusy(null); else setTimeout(() => setBusy(null), 8000);
+      if (key === 'email' || key === 'resend') setBusy(null); else setTimeout(() => setBusy(null), 8000);
     } catch (e: any) {
       if (e?.code !== 'ERR_REQUEST_CANCELED') Alert.alert('Sign-in problem', String(e?.message ?? e));
       setBusy(null);
@@ -80,6 +90,13 @@ export default function SignInEmail() {
       throw e;
     }
   })();
+  const resend = run('resend', async () => {
+    if (byPhone && e164) await auth.sendPhoneCode(e164); else await auth.sendMagicLink(email.trim());
+    setCode('');
+    setSentAt(Date.now());
+    setNow(Date.now());
+    codeRef.current?.focus();
+  });
   const codeStep = (
     <StepScreen
       keyboardOffset={top}
@@ -106,6 +123,12 @@ export default function SignInEmail() {
           ? `Texted to ${formatPhone(e164)}. Type the code, or tap it above the keyboard.`
           : `Sent to ${email}. Type or paste the code from the email, or tap its link on this phone.`}
       </Small>
+      <Pressable onPress={resend} disabled={resendIn > 0 || busy !== null} hitSlop={12} accessibilityRole="button"
+        style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+        <Text style={[font.small, { color: resendIn > 0 ? colors.muted : colors.ink, textDecorationLine: resendIn > 0 ? 'none' : 'underline' }]}>
+          {busy === 'resend' ? 'Sending…' : resendIn > 0 ? `Resend code in 0:${String(resendIn).padStart(2, '0')}` : 'Resend code'}
+        </Text>
+      </Pressable>
       {rehearsal}
     </StepScreen>
   );
