@@ -22,7 +22,7 @@ const DOT = 6;
 const STORE_MARK: 'fries' | 'dot' = 'fries';
 const FRIES = 17; // bigger (bug report #67)
 const FRIES_BOX = Math.round(FRIES * 1.6); // roomy box so the glyph isn't clipped (#67)
-const RING = STORE_MARK === 'fries' ? 28 : 14;
+const RING = STORE_MARK === 'fries' ? 38 : 14; // room around the fries (bug report #72)
 const BIN_DOT = 4; // smaller dots once a zoomed-out view gets thinned
 const BIN_AT = 250; // more dots than this get binned to one per BIN_CELL px
 const BIN_CELL = 5;
