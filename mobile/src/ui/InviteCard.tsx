@@ -1,19 +1,20 @@
 // The invite box shared by Home and Me (Figma: Combined vicinity and current distance 3;
-// bug report #14 asked for Me to match Home).
-import { StyleSheet, Text } from 'react-native';
+// bug report #14 asked for Me to match Home). Unboxed: the line floats, the button sits below (bug report #16).
+import { StyleSheet, Text, View } from 'react-native';
 import { shareInvite } from '@/lib/invites';
-import { brand, Button, Card } from './kit';
-import { colors, font } from './theme';
+import { brand, Button } from './kit';
+import { colors, font, space } from './theme';
 
 export function InviteCard() {
   return (
-    <Card>
+    <View style={s.wrap}>
       <Text style={s.title}>{brand('McFarthest is more fun with friends')}</Text>
       <Button title="Invite a friend" kind="secondary" onPress={shareInvite} />
-    </Card>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
+  wrap: { gap: space.md },
   title: { ...font.h2, color: colors.ink },
 });
