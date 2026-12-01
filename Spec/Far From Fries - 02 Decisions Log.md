@@ -67,6 +67,7 @@ aliases:
 | 37 | Player-facing name | "Check-in" everywhere players read it; code keeps ping/log |
 | 38 | Friend alerts | When friends ship: push when a friend passes you, and when a friend has an exceptional check-in for them |
 | 42 | Tester feedback | Shake to report (testers): screenshot, draw, note, upload to Supabase; Claude pulls them each session |
+| 43 | Ticks on Me | Two rows (States n/51, Top 100 n/100) open the Ticks list on that tab; state grid removed |
 
 ---
 
@@ -368,6 +369,7 @@ Rationale: Shorter, and matches the outdoors and summit-register feel. Ben's cal
 Status: `decided`
 Phase decided: Build
 Note: renames #16 and #32 for players; their rules don't change. #16's "national point" never shipped; the data has 51 state points.
+Note: (2026-11-30) the layout on Me (grid, nearest unticked, list link) is `superseded` by #43. The name and rules stand.
 
 **Decision #40**
 Topic: Navigation
@@ -393,6 +395,15 @@ Decision: (2026-11-26) Shake to report. A DEV setting on Me (testers only, off b
 Rationale: Ben wants to report bugs while using the app away from the computer and have them waiting when he's back. Apple's own Markup needs native code, which Expo Go can't run, so the pen is in-app for now; swap in PencilKit once there's a development build.
 Status: `decided`
 Phase decided: Build
+
+**Decision #43**
+Topic: Ticks on Me
+Question: The state grid, nearest-state row, Top 100 row and "All ticks as a list" row on Me were confusing. What replaces them?
+Decision: (2026-11-30) One Ticks card on Me with two rows: **States** (n / 51) and **Top 100** (n / 100). Each opens the Ticks list on its own tab; the States/Top 100 toggle stays there. The list keeps "nearest unticked" at the top, and every row shows miles from fries and miles from you. The tick grid (`TickGrid.tsx`) is removed.
+Rationale: Ben's call after using it. One entry point per list is clearer than a grid plus three links, and the list shows the distances the grid couldn't.
+Status: `decided`
+Phase decided: Build
+Note: supersedes the Me layout in #39.
 
 ---
 

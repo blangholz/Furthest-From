@@ -1,4 +1,4 @@
-// Me: your stats, Ticks (Decision #28: States and Top 100 rows into the Ticks list),
+// Me: your stats, Ticks (Decision #43: States and Top 100 rows into the Ticks list),
 // Extra Fries, logs, home pin and account. Opened from the person icon on Home.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';

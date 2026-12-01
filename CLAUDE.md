@@ -29,8 +29,9 @@ Visual style (Decision #27 in `Spec/`): Field Notes meets a summit register. Bol
 background with dark ink, flat print look. Sharp corners, never rounded.
 Sections are thin-stroked outline boxes with a margin, never a background fill. No gradients or soft shadows.
 Reference: direction A on the design canvas https://claude.ai/artifact/PBTz9CKozTxYmiiYRwKmn8.
-Shared pieces live in `mobile/src/ui/kit.tsx` (Card with label, Rows, Button, IconButton) and
-`mobile/src/ui/TickGrid.tsx`. One screen (Home) plus Me behind a person icon (#40).
+Shared pieces live in `mobile/src/ui/kit.tsx` (Card with label, Rows, Button, IconButton).
+One screen (Home) plus Me behind a person icon (#40). Ticks on Me are two rows (States, Top 100)
+that open the Ticks list on that tab.
 
 Bug reports from the phone (Decision #42): testers shake to report (DEV on Me). Reports land in
 `fff.bug_reports` + bucket `fff-bug-reports`. A SessionStart hook runs `node scripts/bug-reports.mjs --hook`;

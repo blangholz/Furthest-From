@@ -1,4 +1,4 @@
-// Ticks as a list (Decision #28): the furthest point from any McDonald's in each
+// Ticks as a list (Decisions #39, #43): the furthest point from any McDonald's in each
 // state, and the Top 100, on accessible public land. Tick one by standing within
 // 150 ft. Opened from the States or Top 100 row on Me, landing on that tab.
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
