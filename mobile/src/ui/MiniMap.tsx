@@ -20,8 +20,9 @@ const DOT = 6;
 // How a McDonald's is drawn (bug report #65, a trial): 'fries' = a small 🍟, 'dot' = the ink dot.
 // To switch back, set this to 'dot'. Zoomed-out views that get thinned stay as small dots either way.
 const STORE_MARK: 'fries' | 'dot' = 'fries';
-const FRIES = 13;
-const RING = STORE_MARK === 'fries' ? 22 : 14;
+const FRIES = 17; // bigger (bug report #67)
+const FRIES_BOX = Math.round(FRIES * 1.6); // roomy box so the glyph isn't clipped (#67)
+const RING = STORE_MARK === 'fries' ? 28 : 14;
 const BIN_DOT = 4; // smaller dots once a zoomed-out view gets thinned
 const BIN_AT = 250; // more dots than this get binned to one per BIN_CELL px
 const BIN_CELL = 5;
@@ -105,7 +106,7 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
             {grid(me.x, proj.w).map((x) => <View key={`x${x}`} style={[s.vline, { left: x }]} />)}
             {grid(me.y, proj.h).map((y) => <View key={`y${y}`} style={[s.hline, { top: y }]} />)}
             {dots.pts.map((p, i) => (STORE_MARK === 'fries' && dots.size === DOT
-              ? <Animated.Text key={i} style={[s.fries, { left: p.x - (FRIES + 4) / 2, top: p.y - (FRIES + 4) / 2, transform: [{ rotate: upright }] }]}>🍟</Animated.Text>
+              ? <Animated.Text key={i} style={[s.fries, { left: p.x - FRIES_BOX / 2, top: p.y - FRIES_BOX / 2, transform: [{ rotate: upright }] }]}>🍟</Animated.Text>
               : <Dot key={i} p={p} size={dots.size} />))}
             {line ? dashes(line[0], line[1]).map((d, i) => (
               <View key={`d${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.5, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
@@ -167,7 +168,7 @@ const s = StyleSheet.create({
   dot: { position: 'absolute', backgroundColor: colors.ink },
   dash: { position: 'absolute', height: 1, backgroundColor: colors.ink },
   ring: { position: 'absolute', width: RING, height: RING, borderRadius: RING / 2, borderWidth: 1.5, borderColor: colors.ink },
-  fries: { position: 'absolute', width: FRIES + 4, fontSize: FRIES, lineHeight: FRIES + 4, textAlign: 'center' },
+  fries: { position: 'absolute', width: FRIES_BOX, height: FRIES_BOX, fontSize: FRIES, lineHeight: FRIES_BOX, textAlign: 'center', overflow: 'visible' },
   cross: { position: 'absolute', width: CROSS * 2, height: CROSS * 2, alignItems: 'center', justifyContent: 'center' },
   crossH: { position: 'absolute', width: CROSS * 2, height: 1.5, backgroundColor: colors.ink },
   crossV: { position: 'absolute', width: 1.5, height: CROSS * 2, backgroundColor: colors.ink },
