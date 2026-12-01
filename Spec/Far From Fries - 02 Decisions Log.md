@@ -68,6 +68,7 @@ aliases:
 | 38 | Friend alerts | When friends ship: push when a friend passes you, and when a friend has an exceptional check-in for them |
 | 42 | Tester feedback | Shake to report (testers): screenshot, draw, note, upload to Supabase; Claude pulls them each session |
 | 43 | Ticks on Me | Two rows (States n/51, Top 100 n/100) open the Ticks list on that tab; state grid removed |
+| 44 | Back navigation | Chevron beside each screen's title; no native header or back pill anywhere |
 
 ---
 
@@ -404,6 +405,14 @@ Rationale: Ben's call after using it. One entry point per list is clearer than a
 Status: `decided`
 Phase decided: Build
 Note: supersedes the Me layout in #39.
+
+**Decision #44**
+Topic: Back navigation
+Question: How do pushed screens (Me, Ticks, spot, check-in logs, Friends, feed) go back?
+Decision: (2026-11-30) A back chevron right before the screen's big title, both tappable (kit `BackTitle`), with the caps centered on the chevron. No native header or back pill on any screen. Swipe back from the edge still works.
+Rationale: The native back pill's text wasn't centered and didn't match the Field Notes look (bug reports #11, #12). Ben: "Let's just do this as the navigation paradigm for the app."
+Status: `decided`
+Phase decided: Build
 
 ---
 

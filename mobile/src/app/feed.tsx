@@ -1,11 +1,11 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, type FeedItem } from '@/lib/api';
 import { formatMiles } from '@/lib/geo';
 import { feedLine, timeAgo } from '@/ui/format';
-import { Body, Card, Pill, Row, Small, Title } from '@/ui/kit';
+import { BackTitle, Body, Card, Pill, Row, Small } from '@/ui/kit';
 import { colors, space } from '@/ui/theme';
 
 export default function Feed() {
@@ -27,7 +27,7 @@ export default function Feed() {
           await load();
           setRefreshing(false);
         }} />}
-        ListHeaderComponent={<Title>Friends</Title>}
+        ListHeaderComponent={<BackTitle onBack={() => router.back()}>Friends feed</BackTitle>}
         ListEmptyComponent={items ? (
           <Card><Body muted>Nothing yet. When you and your friends check in, it shows up here.</Body></Card>
         ) : undefined}

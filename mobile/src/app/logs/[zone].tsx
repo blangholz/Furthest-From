@@ -1,8 +1,8 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { api, type MyLog } from '@/lib/api';
 import { formatMiles } from '@/lib/geo';
-import { Body, Card, Loading, Row, Screen, Small } from '@/ui/kit';
+import { BackTitle, Body, Card, Loading, Row, Screen, Small } from '@/ui/kit';
 
 export default function Logs() {
   const { zone } = useLocalSearchParams<{ zone: 'passport' | 'home' }>();
@@ -12,8 +12,8 @@ export default function Logs() {
   }, [zone]);
   const title = zone === 'home' ? 'Home check-ins' : 'Passport';
   return (
-    <Screen edges={[]}>
-      <Stack.Screen options={{ title }} />
+    <Screen>
+      <BackTitle onBack={() => router.back()}>{title}</BackTitle>
       <Small>
         {zone === 'home'
           ? 'Check-ins from inside your home zone. They score zero and pause your streak without breaking it.'

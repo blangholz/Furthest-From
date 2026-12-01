@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import MapView, { Circle, Marker } from 'react-native-maps';
@@ -9,7 +9,7 @@ import { formatFeet, formatMiles, haversineMi, miToFt } from '@/lib/geo';
 import { currentFix, useLiveLocation } from '@/lib/location';
 import { RULES } from '@/lib/rules';
 import { refreshStatus } from '@/lib/status';
-import { Body, Button, Card, H2, Label, Loading, Pill, Screen, Small, Title } from '@/ui/kit';
+import { BackTitle, Body, Button, Card, H2, Label, Loading, Pill, Screen, Small, Title } from '@/ui/kit';
 import { formatLatLon } from '@/ui/format';
 import { colors, radius } from '@/ui/theme';
 
@@ -44,9 +44,8 @@ export default function SpotScreen() {
   };
 
   return (
-    <Screen edges={[]}>
-      <Stack.Screen options={{ title: name }} />
-      <Title>{name}</Title>
+    <Screen>
+      <BackTitle onBack={() => router.back()}>{name}</BackTitle>
       {spot.kind === 'top100' ? <Body muted>{spot.stateName}</Body> : null}
       {spot.claimed ? <Pill text={`Ticked ${new Date(spot.claimedAt!).toLocaleDateString()}`} /> : null}
       <Card label="Miles from the nearest McDonald's">

@@ -85,12 +85,12 @@ function Root() {
         </Stack.Protected>
         <Stack.Protected guard={signedIn && onboarded}>
           <Stack.Screen name="home" />
-          <Stack.Screen name="me" options={{ headerShown: true, title: '', headerBackTitle: 'HOME' }} />
+          <Stack.Screen name="me" />
           <Stack.Screen name="ticks" />
-          <Stack.Screen name="feed" options={{ headerShown: true, title: '', headerBackTitle: 'ME' }} />
-          <Stack.Screen name="spot/[id]" options={{ headerShown: true, title: '', headerBackTitle: 'TICKS' }} />
-          <Stack.Screen name="friends" options={{ headerShown: true, title: 'FRIENDS', headerBackTitle: 'BACK' }} />
-          <Stack.Screen name="logs/[zone]" options={{ headerShown: true, title: '', headerBackTitle: 'BACK' }} />
+          <Stack.Screen name="feed" />
+          <Stack.Screen name="spot/[id]" />
+          <Stack.Screen name="friends" />
+          <Stack.Screen name="logs/[zone]" />
         </Stack.Protected>
         <Stack.Screen name="i/[code]" />
         <Stack.Screen name="auth-callback" />

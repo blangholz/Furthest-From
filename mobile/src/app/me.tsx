@@ -13,7 +13,7 @@ import { shareInvite } from '@/lib/invites';
 import { pendingCount } from '@/lib/offline-queue';
 import { RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
-import { Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small, Title } from '@/ui/kit';
+import { BackTitle, Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
 import { colors, font } from '@/ui/theme';
 
 export default function Me() {
@@ -31,7 +31,7 @@ export default function Me() {
   const states = useMemo(() => (spots ?? []).filter((s) => s.kind === 'state'), [spots]);
   const top100 = useMemo(() => (spots ?? []).filter((s) => s.kind === 'top100'), [spots]);
 
-  if (!status) return <Screen edges={[]}><Loading /></Screen>;
+  if (!status) return <Screen><Loading /></Screen>;
 
   const del = () =>
     Alert.alert('Delete your account?', `This removes your profile, scores, ticks${features.friends ? ' and friends' : ''} for good.`, [
@@ -48,8 +48,8 @@ export default function Me() {
 
   const ticked = states.filter((s) => s.claimed).length;
   return (
-    <Screen edges={[]}>
-      <Title>{status.displayName || 'Me'}</Title>
+    <Screen>
+      <BackTitle label="Back to Home" onBack={() => router.back()}>{status.displayName || 'Me'}</BackTitle>
       {status.username ? <Body muted>@{status.username}</Body> : null}
 
       <Card>

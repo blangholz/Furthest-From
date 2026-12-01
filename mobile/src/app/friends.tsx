@@ -1,11 +1,11 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Share, StyleSheet, TextInput, View } from 'react-native';
 import { api, errorText, type Friend } from '@/lib/api';
 import { config } from '@/lib/config';
 import { formatMiles } from '@/lib/geo';
 import { refreshStatus } from '@/lib/status';
-import { Body, Button, Card, H2, Row, Screen, Small } from '@/ui/kit';
+import { BackTitle, Body, Button, Card, H2, Row, Screen, Small } from '@/ui/kit';
 import { colors, fonts, radius, space } from '@/ui/theme';
 
 export default function Friends() {
@@ -33,7 +33,8 @@ export default function Friends() {
   const friends = list.filter((f) => f.status === 'accepted');
 
   return (
-    <Screen edges={[]}>
+    <Screen>
+      <BackTitle onBack={() => router.back()}>Friends</BackTitle>
       <Card>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <TextInput style={s.input} placeholder="Add by username" autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} />

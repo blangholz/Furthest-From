@@ -156,7 +156,7 @@ export function BackTitle({ children, onBack, label = 'Back' }: { children: Reac
       style={({ pressed }) => [s.backTitle, { opacity: pressed ? 0.6 : 1 }]}>
       <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back_ios' } as never} size={26} weight="regular" tintColor={colors.ink}
         fallback={<Text style={s.title}>‹</Text>} />
-      <Text style={s.title}>{brand(children)}</Text>
+      <Text style={[s.title, s.backTitleText]}>{brand(children)}</Text>
     </Pressable>
   );
 }
@@ -204,6 +204,7 @@ const s = StyleSheet.create({
   title: { ...font.title, color: colors.ink },
   // The chevron centers on the caps, not the line box (DIN Condensed caps sit high).
   backTitle: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', minHeight: 44, marginLeft: -6 },
+  backTitleText: { flexShrink: 1, ...capsNudge(40) }, // centers the caps on the chevron (bug report #12)
   h2: { ...font.h2, color: colors.ink },
   body: { ...font.body, color: colors.ink },
   small: { ...font.small, color: colors.muted },
