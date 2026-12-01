@@ -150,10 +150,10 @@ export default function Home() {
         showFirst ? (
           <Animated.View style={{ opacity: firstGlow, transform: [{ translateY: firstGlow.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
             <Card>
-              <Text style={s.nextTitle}>Your first check-in · closes in</Text>
-              <Text style={s.nextClock}>{countdown(open.closesAt)}</Text>
+              {/* No clock here; the button counts down a minute instead (bug report #73). */}
+              <Text style={s.nextTitle}>Your first check-in</Text>
               <Small>Check in right now to start your streak. Your exact spot is used for the score and then thrown away.</Small>
-              <Button title="Check in now" busy={busy === 'ping'} onPress={() => log('ping')} />
+              <MinuteButton busy={busy === 'ping'} onPress={() => log('ping')} />
             </Card>
           </Animated.View>
         ) : null
@@ -226,3 +226,19 @@ const s = StyleSheet.create({
   friesCell: { flex: 1 },
   friesDivider: { width: stroke, backgroundColor: colors.ink, marginHorizontal: space.md },
 });
+
+/** "Check in now 1:00", ticking down to 0:00 from when it appears: a nudge, not a limit
+ *  (bug report #73). The button keeps working at 0:00. */
+function MinuteButton({ busy, onPress }: { busy: boolean; onPress: () => void }) {
+  const [left, setLeft] = useState(60);
+  useEffect(() => {
+    const start = Date.now();
+    const id = setInterval(() => {
+      const s = Math.max(0, 60 - Math.floor((Date.now() - start) / 1000));
+      setLeft(s);
+      if (s === 0) clearInterval(id);
+    }, 250);
+    return () => clearInterval(id);
+  }, []);
+  return <Button title={`Check in now ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`} busy={busy} onPress={onPress} />;
+}
