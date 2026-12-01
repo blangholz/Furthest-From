@@ -245,7 +245,7 @@ function HomePin({ next }: StepProps) {
       </View>
       <Small>{label ? `Pin: ${label}` : 'Tap the map or drag the pin to fine-tune.'}</Small>
       <Pressable onPress={useHere} hitSlop={8} accessibilityRole="button">
-        <Text style={s.link}>I'm home now: use my current location</Text>
+        <Text style={s.link}>Use my current location</Text>
       </Pressable>
     </StepScreen>
   );

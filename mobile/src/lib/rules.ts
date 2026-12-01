@@ -5,7 +5,7 @@ import { haversineMi, type LatLon } from './geo';
 export const RULES = {
   pingLocalTime: { hour: 13, minute: 20 }, // 1:20 PM in the player's own time zone
   pingWindowMin: 60,
-  homeRadiusMi: 5,
+  homeRadiusMi: 2,
   claimRadiusFt: 150,
   friesPerCredits: 5,
   doubleCreditStreak: 12,

@@ -33,7 +33,7 @@ aliases:
 | 3 | Social model | ~~Friend graph, unlimited mutual friends, no groups~~ deferred by #26 |
 | 4 | Ping timing | ~~One national ping daily, random 10 AM to 6 PM Pacific, 1-hour window~~ superseded by #30 |
 | 5 | Global leaderboard | ~~Shows overall rank; 3+ friends required to appear~~ superseded by #26 |
-| 6 | Home zone | 5-mile radius; home pin locked per season |
+| 6 | Home zone | ~~5-mile radius~~ 2-mile radius (#46); home pin locked per season |
 | 7 | Extra Fries | ~~1 per 7 qualifying pings~~ 1 per 5 (#45); double at 12+ streak; expire after 2 weeks |
 | 8 | Qualifying ping | Outside home zone. Home check-in pauses streak; miss breaks it |
 | 9 | Score permanence | Scores lock at log time, never rescored |
@@ -70,6 +70,7 @@ aliases:
 | 43 | Ticks on Me | Two rows (States n/51, Top 100 n/100) open the Ticks list on that tab; state grid removed |
 | 44 | Back navigation | Chevron beside each screen's title; no native header or back pill anywhere |
 | 45 | Extra Fries rate | 1 per 5 qualifying check-ins (was 7); Home shows Extra Fries count and n/5 progress under the check-in button |
+| 46 | Home zone radius | 2 miles (was 5) |
 
 ---
 
@@ -120,7 +121,7 @@ Topic: Home zone
 Question: How to stop remote-living players from winning by staying home?
 Decision: Each player sets a home pin; logs within 5 miles score zero. The pin locks for the season.
 Rationale: The game rewards exploring, not where you live.
-Status: `decided`
+Status: `decided` (radius superseded by #46: 2 miles)
 Phase decided: Define
 
 **Decision #7**
@@ -423,6 +424,15 @@ Rationale: Ben's call while testing.
 Status: `decided`
 Phase decided: Build
 Note: supersedes the "1 per 7" in #7.
+
+**Decision #46**
+Topic: Home zone radius
+Question: Is 5 miles the right home zone?
+Decision: (2026-11-30) Check-ins within **2** miles of the home pin score zero (was 5). Everything else about the home zone stays: it pauses the streak, only you see the pin, it locks for the season. Earlier home check-ins are not rescored (#9).
+Rationale: Ben's call while testing onboarding (bug report #23).
+Status: `decided`
+Phase decided: Build
+Note: supersedes the 5 miles in #6.
 
 ---
 

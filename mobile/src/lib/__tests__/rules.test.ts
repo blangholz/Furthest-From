@@ -4,9 +4,9 @@ import { countdown } from '../../ui/format';
 const RENO = { lat: 39.5296, lon: -119.8138 };
 
 describe('classify', () => {
-  it('home zone is 5 miles', () => {
-    expect(classify({ lat: 39.58, lon: -119.8 }, RENO, true)).toBe('home');
-    expect(classify({ lat: 39.7, lon: -119.8 }, RENO, true)).toBe('scoring');
+  it('home zone is 2 miles', () => {
+    expect(classify({ lat: 39.55, lon: -119.8 }, RENO, true)).toBe('home'); // ~1.5 mi
+    expect(classify({ lat: 39.58, lon: -119.8 }, RENO, true)).toBe('scoring'); // ~3.6 mi
   });
   it('outside the lower 48 is a Passport stamp', () => expect(classify({ lat: 64.1, lon: -21.9 }, RENO, false)).toBe('passport'));
   it('only scoring logs earn points', () => {

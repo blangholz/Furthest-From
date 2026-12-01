@@ -107,7 +107,7 @@ No admin role in MVP beyond maintaining the McDonald's dataset.
 
 ### 6.1 Accounts and Onboarding
 - Sign in with email magic link, Apple, or Google. Choose a display name. Grant notification and location ("While Using the App") permission.
-- Set a home pin. Home zone = 5-mile radius. The pin locks for the current season and can change only at a season boundary.
+- Set a home pin. Home zone = 2-mile radius (#46). The pin locks for the current season and can change only at a season boundary.
 - Add friends (invite link, username search). Unlimited friends; friendship is mutual.
 - Onboarding flow is subject to a dedicated wireframe and iteration pass during Build.
 

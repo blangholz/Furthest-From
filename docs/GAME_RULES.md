@@ -10,7 +10,7 @@ the daily window is still a `ping` and a submitted check-in is still a `log`.
 - **Daily check-in**: 1:20 PM in each player's current phone time zone (travelers follow
   their phone). Open for 1 hour. A check-in taken in the window can upload up to 24 hours later.
 - **Scoring zone**: the lower 48 and DC. Points = miles, to one decimal.
-- **Home zone**: within 5 miles of your home pin. Scores 0, keeps your streak alive,
+- **Home zone**: within 2 miles of your home pin. Scores 0, keeps your streak alive,
   never shown to other players. Home pin set at onboarding, can move once per season.
 - **Passport**: anywhere outside the lower 48 (Alaska, Hawaii, abroad, at sea).
   Keeps the streak and earns Extra Fries, no leaderboard points.

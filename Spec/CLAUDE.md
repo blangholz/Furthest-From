@@ -22,7 +22,7 @@ A social iOS game (Android later): players get a daily ping and score miles, as 
 ## Game rules
 - Daily ping at 1:20 PM in each player's phone time zone, 1-hour window (#30). Testers can open test pings in dev builds (#35).
 - 1 mile = 1 point. Lower 48 only scores; elsewhere = Passport stamp.
-- Home zone 5 miles: scores zero, pauses streak, earns no Extra Fries.
+- Home zone 2 miles (#46): scores zero, pauses streak, earns no Extra Fries.
 - Extra Fries: 1 per 5 qualifying pings (#45; was 7), double at 12+ streak, expire after 2 weeks.
 - Seasons start Mar 1, Jun 1, Sep 1, Dec 1 Pacific (#31). First release: one global board, no friends (#26).
 - State Extremes and Top 100 Spots (#32): claim within 150 ft, once each, points move with monthly data.
