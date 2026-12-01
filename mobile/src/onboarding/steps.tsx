@@ -251,7 +251,8 @@ function Notifications({ next }: StepProps) {
       <Title>We need to buzz you</Title>
       <BuzzingFries />
       <Body>The game runs on one check-in a day. At 1:20 PM, wherever you are, your phone buzzes and you have an hour to check in.</Body>
-      <Body>To play, McFarthest has to be able to send you that alert. Miss it and you score nothing that day.{features.friends ? " You'll also hear when a friend checks in a big one." : ''}</Body>
+      {/* Fine print in the same small text as the location step's notes (bug report #56). */}
+      <Small>To play, McFarthest has to be able to send you that alert. Miss it and you score nothing that day.{features.friends ? " You'll also hear when a friend checks in a big one." : ''}</Small>
       {primer.element}
     </StepScreen>
   );
