@@ -16,7 +16,8 @@ const RECORD: LatLon = { lat: 37.92599, lon: -116.31842 };
 const RECORD_MI = '119.8 mi';
 // Centered a little southwest of the record so Bishop, Ely, Pahrump and Las Vegas all fit.
 const CENTER: LatLon = { lat: 37.72, lon: -116.63 };
-const SPAN_MI = 240; // miles across; the box is square
+const SPAN_MI = 350; // miles across
+const ASPECT = 0.7; // height / width: wider than tall (bug report #36)
 const GRID_MI = 50;
 
 type Side = 'r' | 'l' | 't';
@@ -24,9 +25,9 @@ type Place = LatLon & { name: string; side: Side };
 // From data/atp. The first three are the record's nearest stores.
 const STORES: Place[] = [
   { name: 'Pahrump', lat: 36.2091, lon: -115.986, side: 'l' },
-  { name: 'Bishop', lat: 37.3652, lon: -118.395, side: 'r' },
+  { name: 'Bishop', lat: 37.3652, lon: -118.395, side: 'l' },
   { name: 'Ely', lat: 39.2433, lon: -114.8695, side: 'l' },
-  { name: 'Las Vegas', lat: 36.2, lon: -115.2, side: 't' },
+  { name: 'Las Vegas', lat: 36.2, lon: -115.2, side: 'r' },
   { name: 'Hawthorne', lat: 38.5329, lon: -118.6241, side: 'r' },
   { name: 'Lone Pine', lat: 36.6023, lon: -118.062, side: 'r' },
 ];
@@ -47,9 +48,9 @@ function label(p: { x: number; y: number }, side: Side, gap: number) {
 
 export function WelcomeMap() {
   const [w, setW] = useState(0);
-  const proj = w > 0 ? nearProjection(CENTER, SPAN_MI, w, 1) : null;
+  const proj = w > 0 ? nearProjection(CENTER, SPAN_MI, w, ASPECT) : null;
   return (
-    <View style={[s.box, { height: (proj?.h ?? 300) + 2 * stroke }]} accessible
+    <View style={[s.box, { height: (proj?.h ?? 240) + 2 * stroke }]} accessible
       accessibilityLabel="Map of central Nevada: the spot near Tonopah that is 119.8 miles from the nearest McDonald's, in Pahrump, Bishop and Ely"
       onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width) - 2 * stroke)}>
       {proj ? <Drawing proj={proj} /> : null}
