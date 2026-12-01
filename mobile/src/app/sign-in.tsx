@@ -51,8 +51,8 @@ export default function SignIn() {
         <Text style={s.name} adjustsFontSizeToFit numberOfLines={1}>{brand('McFarthest')}</Text>
       </View>
       <WelcomeMap />
-      {/* Headline under the map, right above the pitch (bug report #32). */}
-      <H2>How far can you get from the nearest McDonald's?</H2>
+      {/* Headline under the map, right above the pitch (bug reports #32, #33). */}
+      <H2>In the lower 48, the furthest you can be from a McDonald's is 119.8 miles.</H2>
       <Body muted>
         Once a day, at 1:20 PM, see how far you are from the nearest McDonald's. One mile is one point. Get out there and climb the leaderboard.
       </Body>
