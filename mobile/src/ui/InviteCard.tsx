@@ -15,6 +15,7 @@ export function InviteCard() {
 }
 
 const s = StyleSheet.create({
-  wrap: { gap: space.md },
+  // Same break above as the Leaderboard heading gets (screen gap + space.md).
+  wrap: { gap: space.md, marginTop: space.md },
   title: { ...font.h2, color: colors.ink },
 });

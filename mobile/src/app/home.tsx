@@ -165,6 +165,7 @@ export default function Home() {
 
       <Leaderboard refreshKey={boardKey} />
       <InviteCard />
+      <Small center>McFarthest is not affiliated with McDonald's.</Small>
     </Screen>
     <FirstCheckInSheet data={firstCheckIn} onClose={() => setFirstCheckIn(null)} />
     {SHOW_EDGE_COMPASS ? <EdgeCompass stores={edgeStores} escape={escape} heading={heading} /> : null}
