@@ -29,8 +29,9 @@ export const features = {
   // Supabase phone auth, docs/SETUP.md "Text-message sign-in"). Keyed to the app
   // version, not a plain switch, because over-the-air updates reach every build of the
   // same version (runtimeVersion follows appVersion): the 0.1.0 build in App Review
-  // keeps email sign-in whatever ships over the air.
-  phoneSignIn: versionAtLeast(Constants.expoConfig?.version ?? '0.0.0', PHONE_SIGN_IN_FROM),
+  // keeps email sign-in whatever ships over the air. Development builds (__DEV__, run
+  // from `npx expo start`) always ask for a phone number, so it can be tried before 0.2.0.
+  phoneSignIn: __DEV__ || versionAtLeast(Constants.expoConfig?.version ?? '0.0.0', PHONE_SIGN_IN_FROM),
 };
 
 // The App Store reviewer's account (pre-created, confirmed, tester). Reviewers can't
