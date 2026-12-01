@@ -19,6 +19,7 @@ import { storeIndex } from '@/lib/stores';
 import { countdown, resultHeadline } from '@/ui/format';
 import { brand, BurgerMark, Button, Card, IconButton, Label, Row, Rows, Screen, Small, Title } from '@/ui/kit';
 import { FirstCheckInSheet, maybeShowFirstCheckIn, type FirstCheckIn } from '@/ui/FirstCheckInSheet';
+import { CountUpMiles } from '@/ui/CountUpMiles';
 import { InviteCard } from '@/ui/InviteCard';
 import { Leaderboard } from '@/ui/Leaderboard';
 import { MiniMap } from '@/ui/MiniMap';
@@ -116,7 +117,8 @@ export default function Home() {
           (Figma: Combined vicinity and current distance 3). The map is 285pt tall on a
           390pt-wide phone and scales with width. */}
       <View style={s.distance}>
-        <Text style={s.big} adjustsFontSizeToFit numberOfLines={1}>{formatMiles(nearest?.mi)}</Text>
+        {/* Counts up from 0 whenever the app opens, then lands (bug report #57). */}
+        <CountUpMiles mi={nearest?.mi} style={s.big} />
         {error ? <Small>{error}</Small> : null}
         <Label>Miles from the nearest McDonald's</Label>
       </View>
