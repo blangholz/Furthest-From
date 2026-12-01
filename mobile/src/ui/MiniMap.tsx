@@ -75,7 +75,12 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
   const store = proj.project(nearest.store);
   const storeOn = inPad(store);
   const shift = (p: Pt, d: number) => ({ x: p.x + d, y: p.y + d });
-  const clipped = clipSegment(shift(me, pad), shift(store, pad), proj.w + 2 * pad, proj.h + 2 * pad);
+  // The dashed line stops at the ring's edge, not under the fries (bug report #75).
+  const gap = Math.hypot(store.x - me.x, store.y - me.y);
+  const lineEnd = storeOn && gap > RING / 2
+    ? { x: store.x - ((store.x - me.x) / gap) * (RING / 2), y: store.y - ((store.y - me.y) / gap) * (RING / 2) }
+    : store;
+  const clipped = clipSegment(shift(me, pad), shift(lineEnd, pad), proj.w + 2 * pad, proj.h + 2 * pad);
   const line = clipped ? ([shift(clipped[0], -pad), shift(clipped[1], -pad)] as [Pt, Pt]) : null;
   const stepPx = (proj.gridMi * proj.w) / proj.spanMi;
   const grid = (mid: number, size: number) => gridLines(mid + pad, stepPx, size + 2 * pad).map((v) => v - pad);
