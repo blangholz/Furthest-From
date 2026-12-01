@@ -213,7 +213,7 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
         <Button title="Show location-off screen" kind="secondary" onPress={() => previewLocationGate(true)} />
       </Card>
       <Card label="Onboarding">
-        <Small>Run sign-in and onboarding from the beginning. Nothing is emailed: use the code 00000.</Small>
+        <Small>Run sign-in and onboarding from the beginning. Nothing is emailed or texted: use the code 00000.</Small>
         <Button title="Reset onboarding" kind="secondary" busy={busy === 'reset'} onPress={reset} />
       </Card>
     </>
