@@ -37,6 +37,8 @@ export default function SignIn() {
           {/* The map takes whatever height is left (bug report #40). */}
           <View style={s.map}><WelcomeMap /></View>
           <H2>{SLIDES[0]}</H2>
+          {/* Bug report #87. */}
+          <Small>Your location is never shared.</Small>
         </>
       ) : (
         <>
