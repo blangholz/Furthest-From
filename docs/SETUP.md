@@ -232,8 +232,20 @@ happen before this step.
 
 Pages: `index.html`, `invite.html`, `privacy.html`, `sms.html` (text message terms, served at `/sms`).
 
-`web/` is a static site. Deploy it on Vercel (or any static host) at your
-domain. `farfromfries.app` is a placeholder used in `mobile/app.json`
+`web/` is a static site. `index.html` is the getmcfarthest.com splash page (Dec 1);
+the contact address on every page is fries@getmcfarthest.com, which forwards to
+Benjamin's Gmail through Squarespace email forwarding (deploy only once a test mail
+to it arrives).
+
+To host it at getmcfarthest.com (Benjamin):
+1. Vercel: New Project from `blangholz/Furthest-From`, root directory `web`, no build
+   command; production branch `claude/far-from-fries-app` until PR #1 merges.
+2. Vercel > Project > Domains: add `getmcfarthest.com` and `www.getmcfarthest.com`.
+3. Squarespace > getmcfarthest.com > DNS: remove the "Squarespace Defaults" A records
+   and the `www` CNAME, then add the A and CNAME records Vercel shows. Leave the Resend
+   records (`send`, `rsend`, `resend._domainkey`) and the email forwarding records alone.
+
+Deploy it on Vercel (or any static host) at your domain. `farfromfries.app` is a placeholder used in `mobile/app.json`
 (associated domains), `mobile/src/lib/config.ts` (EXPO_PUBLIC_WEB_URL) and
 `web/`. Change all three if you pick another domain.
 
