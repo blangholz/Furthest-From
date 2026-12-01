@@ -11,7 +11,8 @@ the daily window is still a `ping` and a submitted check-in is still a `log`.
   their phone). Open for 1 hour. A check-in taken in the window can upload up to 24 hours later.
 - **First check-in**: the first time a new player lands on Home after onboarding, a check-in
   opens right then, whatever the time (Decision #47). It is that day's daily check-in. After it,
-  check-ins are only at 1:20 PM or with Extra Fries.
+  check-ins are only at 1:20 PM or with Extra Fries. It scores full points and counts toward the
+  streak even inside the home zone (Decision #48); friends aren't notified about it.
 - **Scoring zone**: the lower 48 and DC. Points = miles, to one decimal.
 - **Home zone**: within 2 miles of your home pin. Scores 0, keeps your streak alive,
   never shown to other players. Home pin set at onboarding, can move once per season.

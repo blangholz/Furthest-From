@@ -160,7 +160,10 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
     const nearest = storeIndex().nearest(p);
     if (!nearest) throw new ApiError('no_store_data');
     const inL48 = roughlyLower48(p);
-    const zone = classify(p, s.home, inL48);
+    const firstDue = kind === 'ping' && s.onboarded && !s.pings.some((x) => x.status === 'logged');
+    const classified = classify(p, s.home, inL48);
+    // The first check-in after onboarding scores even at home (Decision #48).
+    const zone = firstDue && classified === 'home' ? 'scoring' : classified;
     const distanceMi = Math.round(nearest.mi * 100) / 100;
     const log: DemoLog = {
       id: s.nextId++, userId: ME, kind, zone, distanceMi,

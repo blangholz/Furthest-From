@@ -72,6 +72,7 @@ aliases:
 | 45 | Extra Fries rate | 1 per 5 qualifying check-ins (was 7); Home shows Extra Fries count and n/5 progress under the check-in button |
 | 46 | Home zone radius | 2 miles (was 5) |
 | 47 | First check-in | Opens on the spot the first time a new player lands on Home; counts as that day's check-in; pop-up then says it's 1:20 PM or Extra Fries from now on |
+| 48 | First check-in at home | Scores full points and counts toward the streak even inside the home zone; no friend notification |
 
 ---
 
@@ -442,6 +443,15 @@ Decision: (2026-11-30) Yes. The first time a player lands on Home after onboardi
 Rationale: Ben's call while testing onboarding.
 Status: `decided`
 Phase decided: Build
+
+**Decision #48**
+Topic: First check-in inside the home zone
+Question: Most players make the first check-in (#47) at home, right after setting the pin, so it would score 0 and not count toward the streak. Exempt it?
+Decision: (2026-11-30) Yes. The first check-in after onboarding scores full points and counts toward the streak and Extra Fries even within the home zone. It is stored as a scoring check-in and sends no friend notification. Every later home check-in follows #6/#46.
+Rationale: Ben's call: a new player should feel a win right away.
+Status: `decided`
+Phase decided: Build
+Note: an exception to the home zone rule in #6.
 
 ---
 
