@@ -18,6 +18,7 @@ import { useStatus, refreshStatus } from '@/lib/status';
 import { storeIndex } from '@/lib/stores';
 import { countdown, resultHeadline } from '@/ui/format';
 import { brand, BurgerMark, Button, Card, IconButton, Label, Row, Rows, Screen, Small, Title } from '@/ui/kit';
+import { FirstCheckInSheet, maybeShowFirstCheckIn, type FirstCheckIn } from '@/ui/FirstCheckInSheet';
 import { InviteCard } from '@/ui/InviteCard';
 import { Leaderboard } from '@/ui/Leaderboard';
 import { MiniMap } from '@/ui/MiniMap';
@@ -41,6 +42,7 @@ export default function Home() {
   const heading = useHeading(pos != null);
   const [busy, setBusy] = useState<'ping' | 'fries' | null>(null);
   const [result, setResult] = useState<LogResult | null>(null);
+  const [firstCheckIn, setFirstCheckIn] = useState<FirstCheckIn | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [boardKey, setBoardKey] = useState(0);
   const { width } = useWindowDimensions();
@@ -65,7 +67,9 @@ export default function Home() {
       const fix = await currentFix();
       const r = await submitOrQueue({ lat: fix.lat, lon: fix.lon, kind });
       setResult(r);
-      await refreshStatus();
+      const st = await refreshStatus();
+      // First scoring check-in ever: a one-time pop-up on points, rank and Extra Fries.
+      maybeShowFirstCheckIn(r, st ? { credits: st.friesCredits, per: st.friesPer } : null).then((d) => d && setFirstCheckIn(d));
     } catch (e) {
       Alert.alert(kind === 'ping' ? 'Check-in failed' : 'Extra Fries not used', errorText(e));
     } finally {
@@ -162,6 +166,7 @@ export default function Home() {
       <Leaderboard refreshKey={boardKey} />
       <InviteCard />
     </Screen>
+    <FirstCheckInSheet data={firstCheckIn} onClose={() => setFirstCheckIn(null)} />
     {SHOW_EDGE_COMPASS ? <EdgeCompass stores={edgeStores} escape={escape} heading={heading} /> : null}
     </View>
   );

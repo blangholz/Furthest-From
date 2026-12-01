@@ -42,3 +42,10 @@ export function resultHeadline(r: LogResult): string {
   if (r.zone === 'passport') return `Passport stamp: ${r.regionName ?? 'abroad'}`;
   return `+${formatMiles(r.points)} points`;
 }
+
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 23 → "23rd". */
+export function ordinal(n: number): string {
+  const t = n % 100;
+  const suffix = t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}

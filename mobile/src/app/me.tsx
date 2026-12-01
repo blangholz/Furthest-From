@@ -14,6 +14,7 @@ import { RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
 import { InviteCard } from '@/ui/InviteCard';
 import { BackTitle, Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
+import { resetFirstCheckIn } from '@/ui/FirstCheckInSheet';
 import { colors, font } from '@/ui/theme';
 
 export default function Me() {
@@ -191,6 +192,10 @@ function DevTools({ onReset }: { onReset: () => Promise<void> }) {
       <Card label="Test check-in">
         <Small>Opens a check-in in 5 seconds. It scores like a real one but never touches your streak.</Small>
         <Button title="Ping me in 5 seconds" kind="secondary" busy={busy === 'ping'} onPress={testPing} />
+        <Button title="Re-arm first check-in pop-up" kind="secondary" onPress={async () => {
+          await resetFirstCheckIn();
+          Alert.alert('Pop-up re-armed', 'The Congratulations pop-up shows after your next check-in that scores.');
+        }} />
       </Card>
       <Card label="Extra Fries">
         <Small>Adds one Extra Fries to your account (lasts 2 weeks) and takes you Home to see the button.</Small>
