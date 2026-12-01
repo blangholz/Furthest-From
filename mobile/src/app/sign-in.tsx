@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { brand, BurgerMark, Button, H2, Screen, Small } from '@/ui/kit';
 import { colors, font, space } from '@/ui/theme';
-import { BuzzingFries } from '@/ui/BuzzingFries';
+import { CheckInDemo } from '@/ui/CheckInDemo';
 import { LeaderboardDemo } from '@/ui/LeaderboardDemo';
 import { WelcomeMap } from '@/ui/WelcomeMap';
 
@@ -40,8 +40,8 @@ export default function SignIn() {
         </>
       ) : (
         <>
-          {/* A picture per slide: friends overtaking on the board, then the 1:20 PM buzz. */}
-          <View style={s.picture}>{i === 1 ? <LeaderboardDemo /> : <BuzzingFries />}</View>
+          {/* A picture per slide: friends overtaking on the board, then a fake check-in. */}
+          <View style={s.picture}>{i === 1 ? <LeaderboardDemo /> : <CheckInDemo />}</View>
           <H2>{SLIDES[i]}</H2>
         </>
       )}
