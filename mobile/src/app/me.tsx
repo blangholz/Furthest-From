@@ -1,5 +1,5 @@
 // Me: your stats, Ticks (Decision #43: States and Top 100 rows into the Ticks list),
-// Extra Fries, logs, home pin and account. Opened from the person icon on Home.
+// logs, home pin and account (Extra Fries live on Home, bug report #17). Opened from the person icon on Home.
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
@@ -72,17 +72,6 @@ export default function Me() {
         </Rows>
       </Card>
 
-      <Card label="Extra Fries">
-        <Body>{status.friesCredits} of {status.friesPer} check-ins toward your next one{status.streak >= RULES.doubleCreditStreak ? ' (double speed on your streak)' : ''}.</Body>
-        {status.extraFries.length === 0 ? <Small>You don't have any right now.</Small> : (
-          <Rows>
-            {status.extraFries.map((f) => (
-              <Row key={f.id} left="Extra Fries" right={`exp. ${new Date(f.expiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`} />
-            ))}
-          </Rows>
-        )}
-        <Small>Earn one every {RULES.friesPerCredits} check-ins away from home. At a {RULES.doubleCreditStreak}-day streak they come twice as fast. Each lasts 2 weeks.</Small>
-      </Card>
 
       <Card>
         <Rows>
