@@ -46,12 +46,14 @@ export function StepScreen({ children, primary, skip, scroll = true }: {
   );
 }
 
-/** Focus a field once the screen has finished sliding in. `autoFocus` alone can fire
- *  mid-transition and leave the keyboard down (bug report #54). */
+/** Focus a field as the screen arrives. Right away, so a keyboard that's already up (coming
+ *  from the code step) hands straight over and never drops (bug report #82); then again once
+ *  the slide-in is done, since a focus mid-transition can be lost (bug report #54). */
 export function useFocusOnEnter(ref: RefObject<ComponentRef<typeof TextInput> | null>, when: unknown = true) {
   useFocusEffect(useCallback(() => {
     if (!when) return;
-    const t = setTimeout(() => ref.current?.focus(), 450);
+    ref.current?.focus();
+    const t = setTimeout(() => { if (!ref.current?.isFocused()) ref.current?.focus(); }, 450);
     return () => clearTimeout(t);
   }, [ref, when]));
 }
