@@ -146,10 +146,11 @@ email sign-in whatever ships over the air.
    values into Twilio Account SID, Twilio Auth Token and Twilio Verify Service SID,
    save. This setting is project-wide on the shared project, but PackUp never asks
    for a text code, so PackUp is unchanged.
-3. **App Review number.** Same Phone page, "Test Phone Numbers and OTPs": add a
-   number for Apple, for example `15555550100=123456`. No text is sent to it; that
-   code always works. Put the number and code in App Store Connect > App Review
-   Information for the 0.2.0 build (they replace the appreview@ email login).
+3. **App Review number (done Dec 1 2026).** Same Phone page, "Test Phone Numbers and
+   OTPs": `15555550100=123456`, valid until June 1 2027 (extend it there if review
+   runs later). No text is sent to it; that code always works. Put "(555) 555-0100,
+   code 123456" in App Store Connect > App Review Information for the 0.2.0 build
+   (it replaces the appreview@ email login).
 4. **Rate limit.** Dashboard > Authentication > Rate Limits: check "SMS sent per
    hour". Each text costs money, so keep it low (the default is fine to start).
 5. **Ship it as 0.2.0.** Set `"version": "0.2.0"` in `mobile/app.json`, build and
@@ -159,8 +160,8 @@ email sign-in whatever ships over the air.
 6. **Check it.** Sign in with your own number on the 0.2.0 build. A phone sign-in
    makes a new account, separate from any email one, so McFarthest scores from email
    accounts don't carry over.
-7. **Fresh leaderboard.** Apply `supabase/migrations/20261201000001_board_since.sql`
-   any time (it changes nothing by itself). The day 0.2.0 goes out, run
+7. **Fresh leaderboard.** `supabase/migrations/20261201000001_board_since.sql` was
+   applied Dec 1 2026 (it changes nothing by itself). The day 0.2.0 goes out, run
    `update fff.game_settings set board_since = now();` in the SQL editor: the board
    then counts only check-ins from that moment on. Nothing is deleted; setting it
    back to null shows the old board.
