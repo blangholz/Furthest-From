@@ -1,21 +1,21 @@
 // A pretend friends leaderboard for the sign-in pitch's "compete with your friends" slide
-// (#42 follow-up): Riley checks in a big one, the points count up, and Riley's row slides
-// past Sam's. Loops. Drawn like Home's leaderboard card (ruled rows, label, pts on the right).
+// (#42 follow-up): you check in a big one, your points light up and count, and your row
+// slides past Sam's (bug report #48). Loops. Drawn like Home's leaderboard card (ruled rows, label, pts on the right).
 // Later: use the inviter's name when the app was opened from an invite link.
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { seasonName } from '@/lib/rules';
 import { Card } from './kit';
-import { colors, font, fonts, space } from './theme';
+import { colors, font, space } from './theme';
 
 type Player = { name: string; pts: number; gain?: number };
 const PLAYERS: Player[] = [
   { name: 'Maya', pts: 412.6 },
   { name: 'Sam', pts: 398.4 },
-  { name: 'Riley', pts: 371.9, gain: 33.2 },
+  { name: 'You', pts: 371.9, gain: 33.2 },
   { name: 'Jo', pts: 288.0 },
 ];
-const MOVER = 2; // Riley
+const MOVER = 2; // You
 const PASSED = 1; // Sam
 const ROW_H = 46;
 const WAIT_MS = 1200;
@@ -24,7 +24,7 @@ const SWAP_MS = 600;
 const HOLD_MS = 2400;
 
 export function LeaderboardDemo() {
-  const [gained, setGained] = useState(0); // 0..1 of Riley's gain shown
+  const [gained, setGained] = useState(0); // 0..1 of your gain shown
   const [swapped, setSwapped] = useState(false);
   const moverY = useRef(new Animated.Value(MOVER * ROW_H)).current;
   const passedY = useRef(new Animated.Value(PASSED * ROW_H)).current;
@@ -78,7 +78,7 @@ export function LeaderboardDemo() {
   return (
     <Card label={`Season · ${seasonName(new Date())}`}>
       <Animated.View style={[s.board, { opacity: fade }]} accessible
-        accessibilityLabel="A friends leaderboard: Riley checks in 33 miles out and passes Sam for second place">
+        accessibilityLabel="A leaderboard: you check in 33 miles out and pass Sam for second place">
         {PLAYERS.slice(1).map((_, i) => <View key={i} style={[s.rule, { top: (i + 1) * ROW_H }]} />)}
         {PLAYERS.map((p, i) => {
           const pts = p.pts + (p.gain ?? 0) * (i === MOVER ? gained : 0);
@@ -86,9 +86,8 @@ export function LeaderboardDemo() {
           return (
             <Animated.View key={p.name} style={[s.row, { transform: [{ translateY: y }] }]}>
               <Text style={s.name}>{rank(i)}. {p.name}</Text>
-              {i === MOVER && gained > 0 ? <Text style={s.gain}>+{((p.gain ?? 0) * gained).toFixed(1)}</Text> : null}
               <View style={{ flex: 1 }} />
-              <Text style={s.pts}>{pts.toFixed(1)} pts</Text>
+              <Text style={[s.pts, i === MOVER && gained > 0 && s.ptsLit]}>{pts.toFixed(1)} pts</Text>
             </Animated.View>
           );
         })}
@@ -100,9 +99,10 @@ export function LeaderboardDemo() {
 const s = StyleSheet.create({
   board: { height: PLAYERS.length * ROW_H },
   rule: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.ink },
-  // Opaque, inset 1pt so the rules show between rows; Riley (drawn last) slides over Sam.
+  // Opaque, inset 1pt so the rules show between rows; you (drawn last) slide over Sam.
   row: { position: 'absolute', left: 0, right: 0, top: 1, height: ROW_H - 1, backgroundColor: colors.bg, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   name: { ...font.body, color: colors.ink },
-  gain: { ...fonts.condensed, fontSize: 14, color: colors.bg, backgroundColor: colors.ink, paddingHorizontal: 4, paddingTop: 2, overflow: 'hidden', fontVariant: ['tabular-nums'] },
-  pts: { ...font.value, color: colors.ink, marginTop: 5, fontVariant: ['tabular-nums'] },
+  pts: { ...font.value, color: colors.ink, marginTop: 5, paddingHorizontal: 4, paddingTop: 1, fontVariant: ['tabular-nums'] },
+  // Your points, lit up in reverse ink while they count (bug report #48).
+  ptsLit: { backgroundColor: colors.ink, color: colors.bg },
 });
