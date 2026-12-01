@@ -12,7 +12,7 @@ import { WelcomeMap } from '@/ui/WelcomeMap';
 // Every slide fits one screen with the button in the same spot (#40).
 const SLIDES = [
   "In the lower 48, the furthest you can get from a McDonald's is 119.8 miles.",
-  "Compete with your friends to see who spends the most time far away from McDonald's.",
+  "Compete with your friends to see who spends the most time furthest from McDonald's.",
   "Once a day at 1:20 PM, report your location and earn points per mile for how far you are from a McDonald's.",
 ];
 
