@@ -4,12 +4,8 @@ import { AppState } from 'react-native';
 import type { LatLon } from './geo';
 
 // "While Using the App" only. No background location, ever.
-export async function ensureForegroundPermission(): Promise<boolean> {
-  const cur = await Location.getForegroundPermissionsAsync();
-  if (cur.granted) return true;
-  if (!cur.canAskAgain) return false;
-  return (await Location.requestForegroundPermissionsAsync()).granted;
-}
+// Nothing in here asks for permission. The iOS alert only ever comes from a button the
+// player taps: "Share location" in onboarding or on the location gate.
 
 /**
  * Where location stands for McFarthest:
@@ -67,7 +63,9 @@ export function useLiveLocation(enabled: boolean) {
     let sub: Location.LocationSubscription | null = null;
     let cancelled = false;
     (async () => {
-      if (!(await ensureForegroundPermission())) {
+      // Never ask from here: the alert would pop over the location gate before the player
+      // has read it. The gate asks on its button; coming back from the alert re-runs this.
+      if (!(await Location.getForegroundPermissionsAsync()).granted) {
         setError('Location is off for McFarthest. Turn it on in Settings to see your distance.');
         return;
       }
