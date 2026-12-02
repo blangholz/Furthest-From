@@ -18,16 +18,28 @@ export function Leaderboard({ refreshKey = 0 }: { refreshKey?: number }) {
   const { status } = useStatus();
   // With friends off there is only the global board.
   const [scope, setScope] = useState<'friends' | 'global'>(features.friends ? 'friends' : 'global');
-  const [rows, setRows] = useState<LeaderRow[] | null>(null);
+  // 'failed': the load errored even after retries. Shown as such, never as an empty board.
+  const [rows, setRows] = useState<LeaderRow[] | 'failed' | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
 
   useFocusEffect(useCallback(() => {
     let live = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     setRows(null);
-    api.leaderboard(scope, 'season')
-      .then((r) => { if (live) setRows(r); })
-      .catch(() => { if (live) setRows([]); });
-    return () => { live = false; };
+    // A failed load used to show "No scores yet" (the board looked wiped). Retry a couple of
+    // times (a first request can race the session coming back), then say it didn't load.
+    const load = (attempt: number) => {
+      api.leaderboard(scope, 'season')
+        .then((r) => { if (live) setRows(r); })
+        .catch((e) => {
+          if (!live) return;
+          console.warn('leaderboard load failed', attempt, e);
+          if (attempt < 3) retry = setTimeout(() => load(attempt + 1), attempt * 2000);
+          else setRows('failed');
+        });
+    };
+    load(1);
+    return () => { live = false; clearTimeout(retry); };
   }, [scope, refreshKey]));
 
   // Background reloads keep the current rows on screen (no spinner) and keep them on an error.
@@ -69,7 +81,8 @@ export function Leaderboard({ refreshKey = 0 }: { refreshKey?: number }) {
       ) : null}
       {!rows ? <Loading /> : (
         <Card label={status?.season.name ? `Season · ${status.season.name}` : 'This season'}>
-          {rows.length === 0 ? <Body muted>No scores yet this season.</Body> : (
+          {rows === 'failed' ? <Body muted>Couldn't load the leaderboard. Pull down to try again.</Body>
+            : rows.length === 0 ? <Body muted>No scores yet this season.</Body> : (
             <Rows>
               {rows.map((r) => (
                 <Row key={r.userId} highlight={r.isMe}
