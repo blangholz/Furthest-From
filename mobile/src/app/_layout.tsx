@@ -14,7 +14,7 @@ import { colors, fonts } from '@/ui/theme';
 import { BugReporter } from '@/ui/BugReporter';
 import { LocationGate } from '@/ui/LocationGate';
 import { demoMode } from '@/lib/config';
-import { startUpdateChecks } from '@/lib/build-info';
+import { setSafeToReload, startUpdateChecks } from '@/lib/build-info';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 startUpdateChecks();
@@ -23,6 +23,11 @@ function Root() {
   const { ready, signedIn, signOut, rehearsing } = useAuth();
   const { status, error } = useStatus();
   const [retrying, setRetrying] = useState(false);
+
+  // Signed out (fresh install on the intro slides): a downloaded update can restart the app now.
+  useEffect(() => {
+    setSafeToReload(ready && !signedIn && !rehearsing);
+  }, [ready, signedIn, rehearsing]);
 
   // On sign-in and every return to the app: report the time zone (the 1:20 PM ping
   // follows it), upload any logs saved while offline, and refresh the status.

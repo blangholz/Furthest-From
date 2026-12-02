@@ -39,24 +39,42 @@ export function buildLabel(b: BuildInfo = buildInfo()): string {
 
 // Download new over-the-air updates at launch and whenever the app comes back to the front.
 // They apply on the next cold start, or right away from "Restart to update" in DEV.
-// Never reloads on its own: that could drop someone mid check-in.
+// Never reloads under a signed-in player: that could drop someone mid check-in. Signed out
+// (a fresh install on the intro slides) it restarts into the update straight away, or a new
+// tester signs up on the code baked into the TestFlight build and misses every fix since.
 let started = false;
+let safeToReload = false;
+let pending = false;
+const reloadNow = () => { Updates.reloadAsync().catch(() => {}); };
+/** The root layout says when nobody is signed in, so an update can apply immediately. */
+export function setSafeToReload(safe: boolean) {
+  safeToReload = safe;
+  if (safe && pending) reloadNow();
+}
 export function startUpdateChecks() {
   if (started || !Updates.isEnabled || __DEV__) return;
   started = true;
   let running = false;
-  const check = async () => {
+  const check = async (atLaunch = false) => {
     if (running) return;
     running = true;
     try {
       const r = await Updates.checkForUpdateAsync();
-      if (r.isAvailable) await Updates.fetchUpdateAsync();
+      if (r.isAvailable) {
+        const f = await Updates.fetchUpdateAsync();
+        // Only the launch check restarts the app: later checks run on return from another app,
+        // which could be Messages mid sign-in, and a restart there would wipe the code screen.
+        if (f.isNew && atLaunch) {
+          pending = true;
+          if (safeToReload) reloadNow();
+        }
+      }
     } catch {
       // Offline or the update server is down: try again next time.
     } finally {
       running = false;
     }
   };
-  check();
+  check(true);
   AppState.addEventListener('change', (s) => { if (s === 'active') check(); });
 }
