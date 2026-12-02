@@ -1,5 +1,6 @@
 // Shake to report (Decision #42): the tester-only setting, the shake detector and a
 // trigger the DEV section can fire by hand. The UI lives in src/ui/BugReporter.tsx.
+// Reports are handled on the Mac (/bug-desk) or by a cloud agent (Decision #53, docs/cloud-bug-desk.md).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
