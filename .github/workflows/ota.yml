@@ -1,14 +1,21 @@
 name: Ship bug report fixes over the air
 
-# Decision #53: a cloud bug desk (Duet) commits "(bug report #N)" fixes and pushes. This job
-# checks them (tsc + jest), publishes the mobile JS to the EAS production channel, then marks
-# those reports fixed. Pushes without a "(bug report #N)" commit don't ship: Ben still runs
+# Decision #53: the cloud bug desk (the hourly bug-inbox Action, or Duet) commits
+# "(bug report #N)" fixes and pushes. This job checks them (tsc + jest), publishes the mobile JS
+# to the EAS production channel, then marks those reports fixed. The hourly desk pushes with the
+# workflow token, which can't start this workflow by push, so it starts it by hand with the
+# report ids. Pushes without a "(bug report #N)" commit don't ship: Ben still runs
 # `node scripts/ota.mjs` for his own work. The update ships HEAD, like ota.mjs.
 on:
   push:
     branches: [claude/far-from-fries-app]
     paths: ["mobile/**"]
   workflow_dispatch:
+    inputs:
+      ids:
+        description: "Bug report ids to mark fixed after shipping (space separated). The hourly bug desk fills this in."
+        required: false
+        default: ""
 
 concurrency:
   group: ota
@@ -28,7 +35,13 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           EVENT: ${{ github.event_name }}
+          IDS: ${{ inputs.ids }}
         run: |
+          if [ -n "$IDS" ]; then
+            ids=$(echo "$IDS" | grep -oE '[0-9]+' | sort -un | tr '\n' ' ')
+            echo "ids=$ids" >> "$GITHUB_OUTPUT"; echo "ship=yes" >> "$GITHUB_OUTPUT"
+            echo "Bug reports from the desk: $ids"; exit 0
+          fi
           if [ "$EVENT" = "workflow_dispatch" ]; then
             range="HEAD~1..HEAD"
           elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then

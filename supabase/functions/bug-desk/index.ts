@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
 
   const userIds = [...new Set(rows.map((r) => r.user_id))];
   const people = userIds.length
-    ? (await db.from('profiles').select('id, display_name, username').in('id', userIds)).data ?? []
+    ? (await db.from('profiles').select('id, display_name, username, is_tester').in('id', userIds)).data ?? []
     : [];
   const byId = Object.fromEntries(people.map((p) => [p.id, p]));
 
@@ -69,6 +69,7 @@ Deno.serve(async (req) => {
     return {
       id: r.id, created_at: r.created_at, note: r.note, context: r.context,
       who: p?.display_name || p?.username || String(r.user_id).slice(0, 8),
+      tester: p?.is_tester === true,
       screenshot_ext: r.screenshot_path ? r.screenshot_path.split('.').pop() : null,
       screenshot_url,
     };

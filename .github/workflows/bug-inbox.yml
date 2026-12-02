@@ -1,10 +1,11 @@
 name: Bug inbox (hourly)
 
 # Decision #53, cloud version: every hour, claim new phone bug reports through the bug-desk Edge
-# Function and file them in the PRIVATE inbox repo, where the hourly Duet routine picks them up.
-# Also applies the status requests the routine leaves in the inbox. This repo is public, so
-# reports never land here. Schedules only run from the default branch, so this file lives on
-# main too; the scripts always come from the app branch.
+# Function and file them in the PRIVATE inbox repo, then let Claude work the desk: fix tester
+# reports on the app branch, and open an inbox issue for anything Ben has to approve or answer.
+# This repo is public, so reports never land here. Schedules only run from the default branch,
+# so this file lives on main too (keep both copies the same); the scripts and the desk prompt
+# (.github/bug-desk-prompt.md) always come from the app branch.
 on:
   schedule:
     - cron: "7 * * * *"
@@ -15,16 +16,22 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write # push "(bug report #N)" fixes to the app branch
+  actions: write # start the over-the-air workflow after a fix
+
+env:
+  BUG_INBOX_REPO: ${{ vars.BUG_INBOX_REPO || 'blangholz/mcfarthest-bug-inbox' }}
+  APP_BRANCH: claude/far-from-fries-app
+  HAS_ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
 
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: claude/far-from-fries-app
+          ref: ${{ env.APP_BRANCH }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -35,10 +42,10 @@ jobs:
         id: inbox
         env:
           BUG_INBOX_TOKEN: ${{ secrets.BUG_INBOX_TOKEN }}
-          BUG_INBOX_REPO: ${{ vars.BUG_INBOX_REPO || 'blangholz/mcfarthest-bug-inbox' }}
         run: |
           if [ -z "$BUG_INBOX_TOKEN" ]; then echo "::error::BUG_INBOX_TOKEN secret is not set"; exit 1; fi
           git clone --quiet "https://x-access-token:${BUG_INBOX_TOKEN}@github.com/${BUG_INBOX_REPO}.git" inbox
+          echo "inbox/" >> .git/info/exclude
           cd inbox
           git checkout -B main --quiet
           git config user.name "McFarthest bug inbox"
@@ -63,3 +70,54 @@ jobs:
             sleep $((i * 5)); git pull --quiet --rebase origin main || true
           done
           echo "::error::Could not push the inbox"; exit 1
+
+      # Claude only runs (and only costs anything) when a report is waiting or Ben has labeled
+      # or answered one of the desk's issues.
+      - name: Anything for the desk?
+        id: desk
+        if: env.HAS_ANTHROPIC_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.BUG_INBOX_TOKEN }}
+          GH_REPO: ${{ env.BUG_INBOX_REPO }}
+        run: |
+          waiting=$(find inbox/reports -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
+          answered=$(gh issue list --label bug-report --state open --limit 100 --json labels,comments \
+            --jq '[.[] | select((.labels | map(.name) | index("approved") or index("declined"))
+                   or ((.comments | length) > 0 and ((.comments | last | .body) | startswith("🤖 Bug desk:") | not)))] | length' \
+            2>/dev/null || echo 0)
+          echo "Reports waiting: $waiting. Issues Ben has answered: $answered."
+          if [ "$waiting" -gt 0 ] || [ "$answered" -gt 0 ]; then echo "run=yes" >> "$GITHUB_OUTPUT"; fi
+          echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          {
+            echo 'prompt<<BUG_DESK_PROMPT_END'
+            cat .github/bug-desk-prompt.md
+            echo 'BUG_DESK_PROMPT_END'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Work the desk
+        if: steps.desk.outputs.run == 'yes'
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.BUG_INBOX_TOKEN }}
+          GH_REPO: ${{ env.BUG_INBOX_REPO }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: ${{ steps.desk.outputs.prompt }}
+          claude_args: >-
+            --max-turns 80
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git:*),Bash(gh issue:*),Bash(gh label:*),Bash(cd:*),Bash(ls:*),Bash(cat:*),Bash(find:*),Bash(mkdir:*),Bash(npm ci),Bash(npx tsc:*),Bash(npx jest:*),Bash(date:*)"
+
+      # Pushes made with the workflow token don't start other workflows, so start the
+      # over-the-air one here, telling it which reports to mark fixed after it ships.
+      - name: Ship fixes over the air
+        if: always() && steps.desk.outputs.run == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ steps.desk.outputs.before }}
+        run: |
+          git fetch --quiet origin "$APP_BRANCH"
+          ids=$(git log --format=%s "$BEFORE..origin/$APP_BRANCH" | grep -oE 'bug report #[0-9]+' | grep -oE '[0-9]+' | sort -un | tr '\n' ' ')
+          if [ -z "$ids" ]; then echo "No fixes pushed."; exit 0; fi
+          echo "Shipping fixes for: $ids"
+          gh workflow run ota.yml --repo "$GITHUB_REPOSITORY" --ref "$APP_BRANCH" -f ids="$ids"
