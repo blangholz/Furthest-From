@@ -1,13 +1,15 @@
 // The leaderboard, shown as a section at the bottom of Home (scroll down past the check-in).
-// Current season only for now (no all-time view). Reloads when Home gains focus and on
-// pull-to-refresh (Home bumps refreshKey).
+// Current season only for now (no all-time view). Reloads when Home gains focus, on
+// pull-to-refresh (Home bumps refreshKey), when the app comes back to the foreground, and
+// live whenever anyone checks in (the "fff-board" broadcast), so a friend who just joined
+// shows up without a restart.
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type LeaderRow } from '@/lib/api';
 import { features } from '@/lib/config';
 import { formatMiles } from '@/lib/geo';
 import { useStatus } from '@/lib/status';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { Body, Card, H2, IconButton, InfoGlyph, Loading, Row, Rows, Segmented } from '@/ui/kit';
 import { RulesSheet } from '@/ui/RulesSheet';
 import { space } from '@/ui/theme';
@@ -27,6 +29,26 @@ export function Leaderboard({ refreshKey = 0 }: { refreshKey?: number }) {
       .catch(() => { if (live) setRows([]); });
     return () => { live = false; };
   }, [scope, refreshKey]));
+
+  // Background reloads keep the current rows on screen (no spinner) and keep them on an error.
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const quietReload = () => {
+      const sc = scopeRef.current;
+      api.leaderboard(sc, 'season').then((r) => { if (scopeRef.current === sc) setRows(r); }).catch(() => {});
+    };
+    // At 1:20 PM many check-ins land close together: wait a random 1-4 s and fold any
+    // broadcasts in that window into one reload, so phones don't all ask at once.
+    const soon = () => {
+      if (timer) return;
+      timer = setTimeout(() => { timer = null; quietReload(); }, 1000 + Math.random() * 3000);
+    };
+    const unsubscribe = api.onBoardChange(soon);
+    const app = AppState.addEventListener('change', (st) => { if (st === 'active') quietReload(); });
+    return () => { unsubscribe(); app.remove(); if (timer) clearTimeout(timer); };
+  }, []);
 
   const needFriends = features.friends && scope === 'global' && status && status.friendCount < status.globalMinFriends;
   return (

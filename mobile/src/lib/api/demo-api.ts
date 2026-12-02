@@ -287,6 +287,9 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
         };
       });
   },
+  onBoardChange() {
+    return () => {}; // demo mode has no other players checking in
+  },
   async leaderboard(scope, period) {
     const s = await load();
     const season = seasonName(new Date());

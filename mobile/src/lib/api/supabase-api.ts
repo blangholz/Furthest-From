@@ -133,6 +133,11 @@ export function supabaseApi(db: NonNullable<typeof supabase>): Api {
         rank: num(r.rank), userId: r.user_id, displayName: r.display_name, points: num(r.points), logs: num(r.logs), isMe: r.is_me,
       } satisfies LeaderRow));
     },
+    onBoardChange(cb) {
+      // The board_changed trigger on fff.logs broadcasts an empty "changed" on this channel.
+      const ch = db.channel('fff-board').on('broadcast', { event: 'changed' }, () => cb()).subscribe();
+      return () => { db.removeChannel(ch); };
+    },
     async spots() {
       const rows = await rpc<any[]>('spots');
       return rows.map((r) => ({

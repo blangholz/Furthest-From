@@ -138,6 +138,8 @@ export interface Api {
   acceptInvite(code: string): Promise<{ status: string; friend?: string }>;
   feed(before?: string): Promise<FeedItem[]>;
   leaderboard(scope: 'friends' | 'global', period: 'season' | 'all'): Promise<LeaderRow[]>;
+  /** Calls `cb` whenever anyone's check-in changes the board (a new player, new points). Returns the unsubscribe. */
+  onBoardChange(cb: () => void): () => void;
   spots(): Promise<Spot[]>;
   myLogs(zone: 'passport' | 'home'): Promise<MyLog[]>;
   /** Opens the one-time first check-in right now. Only while firstCheckInDue; safe to repeat. */
