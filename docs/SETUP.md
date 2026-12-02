@@ -155,7 +155,10 @@ email sign-in whatever ships over the air.
    OTPs": `15555550100=123456`, valid until June 1 2027 (extend it there if review
    runs later). No text is sent to it; that code always works. Put "(555) 555-0100,
    code 123456" in App Store Connect > App Review Information for the 0.2.0 build
-   (it replaces the appreview@ email login).
+   (it replaces the appreview@ email login). Done Dec 1 2026 for build 5: the phone user
+   (id 30659363-…) exists with `fff.profiles.is_tester = true` so review sees the DEV tools.
+   The service role can't write `fff.profiles`; use `supabase db query --linked` (from a
+   scratch workdir if the CLI rejects `db.major_version` in config.toml).
 4. **Rate limit.** Dashboard > Authentication > Rate Limits: check "SMS sent per
    hour". Each text costs money, so keep it low (the default is fine to start).
 5. **Ship it as 0.2.0.** Set `"version": "0.2.0"` in `mobile/app.json`, build and
