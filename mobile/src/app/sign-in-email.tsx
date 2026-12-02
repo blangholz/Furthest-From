@@ -153,11 +153,11 @@ export default function SignInEmail() {
           autoComplete="tel"
           keyboardType="phone-pad"
           textContentType="telephoneNumber"
-          returnKeyType="send"
+          // No returnKeyType: on the phone pad iOS draws it as a floating "Send"
+          // pill over the Text me a code button. That button is the only submit.
           autoFocus
           value={phone}
           onChangeText={(t) => setPhone(phoneEntry(t))}
-          onSubmitEditing={() => { if (e164) sendText(); }}
         />
         {/* Wording kept in step with web/sms.html (what the App Store and carriers read). */}
         <Small>We'll text you a 6-digit sign-in code. One text each time you ask. Msg & data rates may apply.</Small>
