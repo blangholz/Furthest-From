@@ -59,10 +59,16 @@ export function supabaseApi(db: NonNullable<typeof supabase>): Api {
       } satisfies Status;
     },
 
-    async submitLog({ lat, lon, kind, loggedAt, extremeId }) {
-      const r = await rpc<Record<string, any>>('submit_log', {
-        p_lat: lat, p_lon: lon, p_kind: kind, p_logged_at: loggedAt ?? null, p_extreme_id: extremeId ?? null,
-      });
+    async submitLog({ lat, lon, kind, loggedAt, extremeId, clientId, timeZone }) {
+      const args = { p_lat: lat, p_lon: lon, p_kind: kind, p_logged_at: loggedAt ?? null, p_extreme_id: extremeId ?? null };
+      let r: Record<string, any>;
+      try {
+        r = await rpc<Record<string, any>>('submit_log', { ...args, p_client_id: clientId ?? null, p_time_zone: timeZone ?? null });
+      } catch (e) {
+        // A server without the offline update (20261202000002) has no p_client_id: send the old call.
+        if (!(e instanceof ApiError && e.code === 'unknown' && /p_client_id|Could not find the function/i.test(e.message))) throw e;
+        r = await rpc<Record<string, any>>('submit_log', args);
+      }
       return {
         logId: r.log_id, kind: r.kind, zone: r.zone, distanceMi: num(r.distance_mi), points: num(r.points),
         regionName: r.region_name, season: r.season, streak: r.streak, extraFriesEarned: r.extra_fries_earned,

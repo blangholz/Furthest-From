@@ -11,9 +11,9 @@ import { Alert, Animated, LayoutAnimation, RefreshControl, StyleSheet, Text, use
 import { api, errorText, type LogResult } from '@/lib/api';
 import { demoMode } from '@/lib/config';
 import { bearingDeg, escapeBearing, formatMiles, haversineMi } from '@/lib/geo';
-import { nextCheckInOpensAt } from '@/lib/rules';
+import { nextCheckInOpensAt, todaysPingWindow } from '@/lib/rules';
 import { currentFix, useHeading, useLiveLocation } from '@/lib/location';
-import { submitOrQueue } from '@/lib/offline-queue';
+import { submitOrQueue, usePending, type Pending } from '@/lib/offline-queue';
 import { useStatus, refreshStatus, statusSnapshot } from '@/lib/status';
 import { storeIndex } from '@/lib/stores';
 import { countdown, resultHeadline } from '@/ui/format';
@@ -43,6 +43,9 @@ export default function Home() {
   const heading = useHeading(pos != null);
   const [busy, setBusy] = useState<'ping' | 'fries' | null>(null);
   const [result, setResult] = useState<LogResult | null>(null);
+  // A check-in made with no service: saved on the phone, sent when service returns.
+  const [saved, setSaved] = useState<Pending | null>(null);
+  const pending = usePending();
   const [firstCheckIn, setFirstCheckIn] = useState<FirstCheckIn | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [boardKey, setBoardKey] = useState(0);
@@ -67,7 +70,12 @@ export default function Home() {
     const wasFirst = kind === 'ping' && (statusSnapshot().status?.firstCheckInDue ?? false);
     try {
       const fix = await currentFix();
-      const r = await submitOrQueue({ lat: fix.lat, lon: fix.lon, kind });
+      const out = await submitOrQueue({ lat: fix.lat, lon: fix.lon, kind });
+      if (out.queued) {
+        setSaved(out.item);
+        return;
+      }
+      const r = out.result;
       setResult(r);
       const st = await refreshStatus();
       setBoardKey((k) => k + 1); // the new points show on the leaderboard right away (bug report #28)
@@ -86,9 +94,19 @@ export default function Home() {
       { text: 'Use it', onPress: () => log('extra_fries') },
     ]);
 
-  const open = status?.openPing && new Date(status.openPing.closesAt).getTime() > Date.now() ? status.openPing : null;
-  const fries = status?.extraFries.length ?? 0;
-  const nextOpens = nextCheckInOpensAt(new Date(), status?.todayLogged ?? false);
+  // No service: the status is the last one saved (cachedAt), so today's window comes from
+  // the phone's clock, and a check-in saved today counts as done.
+  const offline = !!status?.cachedAt;
+  const today = new Date().toDateString();
+  const savedToday = pending.some((p) => p.kind === 'ping' && new Date(p.loggedAt).toDateString() === today);
+  const checkedInToday = savedToday || (!!status?.todayLogged && (!offline || new Date(status.cachedAt!).toDateString() === today));
+  const win = todaysPingWindow(new Date());
+  const localOpen = Date.now() >= win.opensAt.getTime() && Date.now() < win.closesAt.getTime();
+  const serverOpen = status?.openPing && new Date(status.openPing.closesAt).getTime() > Date.now() ? status.openPing : null;
+  const open = savedToday ? null
+    : serverOpen ?? (offline && localOpen && !checkedInToday ? { id: 0, opensAt: win.opensAt.toISOString(), closesAt: win.closesAt.toISOString() } : null);
+  const fries = Math.max(0, (status?.extraFries.length ?? 0) - pending.filter((p) => p.kind === 'extra_fries').length);
+  const nextOpens = nextCheckInOpensAt(new Date(), checkedInToday);
 
   // First visit after onboarding (Decisions #47, #50): open a one-minute extra check-in right now,
   // whatever the time. It's apart from the daily 1:20 PM one, which still comes either way.
@@ -124,7 +142,7 @@ export default function Home() {
     const t = setTimeout(revealCheckIn, 4000);
     return () => clearTimeout(t);
   }, [revealCheckIn]);
-  const showCard = !result && !!open && introDone;
+  const showCard = !result && !saved && !!open && introDone;
   const showFirst = firstDue && !!firstOpen && showCard;
   useEffect(() => {
     if (showCard) Animated.timing(firstGlow, { toValue: 1, duration: 450, delay: 200, useNativeDriver: true }).start();
@@ -165,7 +183,7 @@ export default function Home() {
       </View>
       <MiniMap pos={pos} nearest={nearest} heading={heading} height={Math.round((width - 2 * space.lg) * 0.796)} />
 
-      {!result && open && firstDue ? (
+      {!result && !saved && open && firstDue ? (
         showFirst ? (
           <Animated.View style={{ opacity: firstGlow, transform: [{ translateY: firstGlow.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
             <Card>
@@ -186,14 +204,14 @@ export default function Home() {
         </Animated.View>
       ) : null}
       {/* Between check-ins: a disabled button that counts down to the next one (bug report #3). */}
-      {!result && !open && !firstDue ? (
+      {!result && !saved && !open && !firstDue ? (
         <>
           <Button title={`Next check-in ${nextOpens ? countdown(nextOpens) : '…'}`} disabled onPress={() => {}} />
           {demoMode ? <Small>Demo mode: open a practice check-in from Me.</Small> : null}
         </>
       ) : null}
       {/* Extra Fries in hand, and progress toward the next one (every RULES.friesPerCredits check-ins). */}
-      {!result && status ? (
+      {!result && !saved && status ? (
         <Card style={s.friesCard}>
           <View style={s.friesCell}><Row left="Streak" right={`${status.friesCredits}/${status.friesPer}`} /></View>
           <View style={s.friesDivider} />
@@ -201,7 +219,17 @@ export default function Home() {
         </Card>
       ) : null}
 
-      {result ? (
+      {saved ? (
+        <Card label="Saved · no service">
+          <Title>Saved on your phone</Title>
+          <Rows>
+            <Row left="Time" right={new Date(saved.loggedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} />
+            {saved.estimateMi != null ? <Row left="Distance" right={`${formatMiles(saved.estimateMi)} mi`} /> : null}
+          </Rows>
+          <Small>No service here. It goes in when you're back in service, scored for the time you checked in. Keep McFarthest on this phone until then.</Small>
+          <Button title="Done" onPress={() => setSaved(null)} />
+        </Card>
+      ) : result ? (
         <Card label={`Signed · ${new Date().toLocaleDateString(undefined, { month: '2-digit', day: '2-digit', year: '2-digit' })}`}>
           <Title>{resultHeadline(result)}</Title>
           <Rows>
@@ -219,6 +247,9 @@ export default function Home() {
         <Button title="Check in now with Extra Fries" kind="secondary" busy={busy === 'fries'} onPress={useFries} />
       ) : null}
 
+      {pending.length && !saved ? (
+        <Small center>{pending.length === 1 ? '1 check-in is' : `${pending.length} check-ins are`} saved on your phone, waiting for service.</Small>
+      ) : offline ? <Small center>No service. Check-ins still work and go in when you're back.</Small> : null}
       <Leaderboard refreshKey={boardKey} />
       <InviteCard />
       <Small center>McFarthest is not affiliated with McDonald's.</Small>

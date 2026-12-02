@@ -26,6 +26,8 @@ export type Status = {
   season: { name: string; endsAt: string };
   seasonPoints: number;
   allTimePoints: number;
+  /** Set when this is the last saved status because the server couldn't be reached. */
+  cachedAt?: string;
   /** Others see you on the leaderboard: you checked in within the last week (boardInactiveDays). */
   onBoard: boolean;
 };
@@ -122,7 +124,11 @@ export class ApiError extends Error {
 export interface Api {
   readonly mode: 'supabase' | 'demo';
   status(): Promise<Status>;
-  submitLog(p: { lat: number; lon: number; kind: LogKind; loggedAt?: string; extremeId?: number }): Promise<LogResult>;
+  /**
+   * clientId: the phone's id for this check-in; sending it again returns the first result
+   * (a retry after a lost answer). timeZone: the phone's zone when it was made (offline).
+   */
+  submitLog(p: { lat: number; lon: number; kind: LogKind; loggedAt?: string; extremeId?: number; clientId?: string; timeZone?: string }): Promise<LogResult>;
   updateProfile(p: { username?: string; displayName?: string }): Promise<void>;
   /** Makes this player's profile the first time they open the app. Safe to repeat. */
   ensureProfile(): Promise<void>;
@@ -171,7 +177,7 @@ export function errorText(e: unknown): string {
     case 'cannot_friend_self': return "That's you!";
     case 'bad_invite': return "That invite link doesn't work.";
     case 'too_late': return 'That check-in is too old to upload.';
-    case 'network': return "Couldn't reach the server. Your check-in is saved and will upload when you're back online.";
+    case 'network': return "Couldn't reach the server. Check your connection and try again.";
     default: return e instanceof Error ? e.message : 'Something went wrong.';
   }
 }

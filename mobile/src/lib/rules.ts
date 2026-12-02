@@ -12,6 +12,7 @@ export const RULES = {
   friesTtlDays: 14,
   globalMinFriends: 0, // 3 when friends return (game_settings.global_min_friends)
   mapRadiusMi: 25,
+  lateUploadDays: 7, // a check-in saved with no service still counts if it's sent within this (game_settings.late_upload_grace)
   boardInactiveDays: 7, // no check-in for this long and you drop off the leaderboard (game_settings.board_inactive_days)
 } as const;
 

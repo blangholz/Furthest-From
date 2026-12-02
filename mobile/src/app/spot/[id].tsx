@@ -7,6 +7,7 @@ import { features } from '@/lib/config';
 import { openDirections } from '@/lib/directions';
 import { formatFeet, formatMiles, haversineMi, miToFt } from '@/lib/geo';
 import { currentFix, useLiveLocation } from '@/lib/location';
+import { submitOrQueue, usePending } from '@/lib/offline-queue';
 import { RULES } from '@/lib/rules';
 import { refreshStatus } from '@/lib/status';
 import { BackTitle, Body, Button, Card, H2, Label, Loading, Pill, Screen, Small, Title } from '@/ui/kit';
@@ -18,8 +19,10 @@ export default function SpotScreen() {
   const [spot, setSpot] = useState<Spot | null>(null);
   const [busy, setBusy] = useState(false);
   const { pos } = useLiveLocation(true);
+  const pending = usePending();
 
-  const load = () => api.spots().then((l) => setSpot(l.find((s) => String(s.id) === id) ?? null));
+  // Offline, api.spots() answers with the last list saved on this phone.
+  const load = () => api.spots().then((l) => setSpot(l.find((s) => String(s.id) === id) ?? null)).catch(() => {});
   useEffect(() => {
     load();
   }, [id]);
@@ -28,12 +31,19 @@ export default function SpotScreen() {
   const ft = pos ? miToFt(haversineMi(pos, spot)) : null;
   const inRange = ft != null && ft <= RULES.claimRadiusFt;
   const name = spot.kind === 'top100' ? `Top 100 #${spot.rank}` : spot.stateName;
+  // Ticked here with no service: saved on the phone until it can be sent.
+  const waiting = pending.find((p) => p.kind === 'extreme' && p.extremeId === spot.id);
 
   const claim = async () => {
     setBusy(true);
     try {
       const fix = await currentFix();
-      const r = await api.submitLog({ lat: fix.lat, lon: fix.lon, kind: 'extreme', extremeId: spot.id });
+      const out = await submitOrQueue({ lat: fix.lat, lon: fix.lon, kind: 'extreme', extremeId: spot.id });
+      if (out.queued) {
+        Alert.alert('Tick saved', `No service here, so ${name} is saved on your phone with the time and place. It goes in when you're back in service. Keep McFarthest on this phone until then.`);
+        return;
+      }
+      const r = out.result;
       Alert.alert('Ticked!', `${name}: ${formatMiles(r.distanceMi)} miles from the nearest McDonald's.${features.friends ? ' Your friends have been told.' : ''}`);
       await Promise.all([load(), refreshStatus()]);
     } catch (e) {
@@ -47,7 +57,8 @@ export default function SpotScreen() {
     <Screen>
       <BackTitle onBack={() => router.back()}>{name}</BackTitle>
       {spot.kind === 'top100' ? <Body muted>{spot.stateName}</Body> : null}
-      {spot.claimed ? <Pill text={`Ticked ${new Date(spot.claimedAt!).toLocaleDateString()}`} /> : null}
+      {spot.claimed ? <Pill text={`Ticked ${new Date(spot.claimedAt!).toLocaleDateString()}`} />
+        : waiting ? <Pill text={`Ticked ${new Date(waiting.loggedAt).toLocaleDateString()} · waiting for service`} /> : null}
       <Card label="Miles from the nearest McDonald's">
         <H2>{formatMiles(spot.distanceMi)} mi</H2>
         {spot.land ? <Small>On {spot.land.replace(/ \((\w+), OA\)$/, ' ($1)')}</Small> : null}
@@ -62,9 +73,9 @@ export default function SpotScreen() {
         </MapView>
       </View>
       <Body>{ft == null ? 'Finding you…' : inRange ? "You're here. Tick it." : `You're ${formatFeet(ft)} away. Get within ${RULES.claimRadiusFt} ft to tick it.`}</Body>
-      {!spot.claimed ? <Button title="Tick it" busy={busy} disabled={!inRange} onPress={claim} /> : null}
+      {!spot.claimed && !waiting ? <Button title="Tick it" busy={busy} disabled={!inRange} onPress={claim} /> : null}
       <Button title="Directions" kind="secondary" onPress={() => openDirections(spot, name)} />
-      <Small>Remote spots can be far from roads, water and cell service. Check access, weather and land rules before you go, and carry what you need.</Small>
+      <Small>Remote spots can be far from roads, water and cell service. You can tick a spot with no service: it's saved on your phone and goes in when you're back. Check access, weather and land rules before you go, and carry what you need.</Small>
     </Screen>
   );
 }

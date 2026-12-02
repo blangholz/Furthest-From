@@ -2,9 +2,9 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { Alert, AppState, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { flushQueue } from '@/lib/offline-queue';
+import { describeFlush, flushQueue, onFlushed, pendingCount, startRetrying } from '@/lib/offline-queue';
 import { deviceTimeZone } from '@/lib/rules';
 import { api, errorText } from '@/lib/api';
 import { Body, Button, Screen, Title } from '@/ui/kit';
@@ -36,15 +36,26 @@ function Root() {
     // may survive into the signed-in app and flash the error screen.
     clearStatus();
     if (!signedIn) return;
+    // With no service these fail or hang; don't let them hold up the (saved) status.
+    const soon = <T,>(p: Promise<T>) => Promise.race([p, new Promise((r) => setTimeout(r, 8000))]).catch(() => {});
     const sync = async () => {
-      await api.ensureProfile().catch(() => {});
-      await api.setTimeZone(deviceTimeZone()).catch(() => {});
+      await soon(api.ensureProfile());
+      await soon(api.setTimeZone(deviceTimeZone()));
       await flushQueue().catch(() => {});
       await refreshStatus();
+      if (await pendingCount()) startRetrying();
+      // Keep the tick spots saved on the phone, so a spot can be ticked with no service.
+      soon(api.spots());
     };
     sync().then(() => registerForPush().catch(() => {}));
     const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
-    return () => sub.remove();
+    // Check-ins saved with no service just went through (or were refused): say so, and refresh.
+    const unFlushed = onFlushed((r) => {
+      refreshStatus();
+      const msg = describeFlush(r);
+      if (msg) Alert.alert(msg.title, msg.body);
+    });
+    return () => { sub.remove(); unFlushed(); };
   }, [signedIn]);
 
   // Signed in but the status couldn't load (server error, no connection, timeout):
