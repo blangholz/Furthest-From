@@ -26,24 +26,9 @@ import { Body, Button, Card, Small, Title } from '@/ui/kit';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
 import { StepScreen, useFocusOnEnter, type Primary } from '@/ui/Steps';
 import { LocationOffBody, locationOffPrimary } from '@/ui/LocationGate';
-import { PermissionPrimer, primerSupported, type PrimerKind } from './PermissionPrimer';
 
 export type StepProps = { next: () => void };
 export type Step = { key: string; Component: (p: StepProps) => React.ReactElement };
-
-/** Runs the iOS look-alike first (see PermissionPrimer), then the real prompt. */
-function usePrimer(kind: PrimerKind, request: () => Promise<boolean>, after: (granted: boolean) => void) {
-  const [visible, setVisible] = useState(false);
-  const start = async () => {
-    if (primerSupported) setVisible(true);
-    else after(await request().catch(() => false));
-  };
-  const element = (
-    <PermissionPrimer kind={kind} visible={visible} request={() => request().catch(() => false)}
-      onDone={(g) => { setVisible(false); after(g); }} />
-  );
-  return { start, element };
-}
 
 // Name only. Usernames come back when friends ship (Decision #26): friends find
 // each other by username, and nothing else uses it yet.
@@ -108,11 +93,13 @@ function LocationStep({ next }: StepProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
 
-  const primer = usePrimer('location', requestLocation, async (granted) => {
+  // No look-alike preview first: the button goes straight to the real iOS alert.
+  const ask = async () => {
+    const granted = await requestLocation().catch(() => false);
     const now = await readLocationAccess().catch(() => (granted ? 'granted' as const : 'blocked' as const));
     setState(now);
     if (now === 'granted') go();
-  });
+  };
 
   if (state === 'blocked' || state === 'services-off') {
     return (
@@ -123,7 +110,7 @@ function LocationStep({ next }: StepProps) {
   }
 
   const primary: Primary = state === 'granted' ? { title: 'Share location', onPress: go }
-    : { title: 'Share location', disabled: state === 'checking', onPress: primer.start };
+    : { title: 'Share location', disabled: state === 'checking', onPress: ask };
 
   return (
     <StepScreen primary={primary}>
@@ -134,7 +121,6 @@ function LocationStep({ next }: StepProps) {
       <Body>Friends don't see your location, just how far you are from a McDonald's.</Body>
       <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
       <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
-      {primer.element}
     </StepScreen>
   );
 }
