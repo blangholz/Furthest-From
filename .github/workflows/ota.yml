@@ -1,0 +1,78 @@
+name: Ship bug report fixes over the air
+
+# Decision #53: a cloud bug desk (Duet) commits "(bug report #N)" fixes and pushes. This job
+# checks them (tsc + jest), publishes the mobile JS to the EAS production channel, then marks
+# those reports fixed. Pushes without a "(bug report #N)" commit don't ship: Ben still runs
+# `node scripts/ota.mjs` for his own work. The update ships HEAD, like ota.mjs.
+on:
+  push:
+    branches: [claude/far-from-fries-app]
+    paths: ["mobile/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ota
+  cancel-in-progress: false
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find bug report fixes in this push
+        id: reports
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            range="HEAD~1..HEAD"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
+            range="HEAD~1..HEAD"
+          else
+            range="$BEFORE..HEAD"
+          fi
+          ids=$(git log --format=%s "$range" | grep -oE 'bug report #[0-9]+' | grep -oE '[0-9]+' | sort -un | tr '\n' ' ')
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          if [ -n "$ids" ] || [ "$EVENT" = "workflow_dispatch" ]; then echo "ship=yes" >> "$GITHUB_OUTPUT"; fi
+          echo "Bug reports in $range: ${ids:-none}"
+
+      - uses: actions/setup-node@v4
+        if: steps.reports.outputs.ship == 'yes'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install
+        if: steps.reports.outputs.ship == 'yes'
+        working-directory: mobile
+        run: npm ci
+
+      - name: Typecheck and test
+        if: steps.reports.outputs.ship == 'yes'
+        working-directory: mobile
+        run: |
+          npx tsc --noEmit
+          npx jest --silent
+
+      - name: Publish to the production channel
+        if: steps.reports.outputs.ship == 'yes'
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          sha=$(git rev-parse --short=7 HEAD)
+          subject=$(git log -1 --pretty=%s | tr '"' "'")
+          npx eas-cli update --channel production --environment production --non-interactive --message "$sha $subject"
+
+      - name: Mark the reports fixed
+        if: steps.reports.outputs.ship == 'yes' && steps.reports.outputs.ids != ''
+        env:
+          BUG_DESK_URL: ${{ secrets.BUG_DESK_URL }}
+          BUG_DESK_TOKEN: ${{ secrets.BUG_DESK_TOKEN }}
+        run: node scripts/bug-desk-cloud.mjs mark fixed ${{ steps.reports.outputs.ids }}
