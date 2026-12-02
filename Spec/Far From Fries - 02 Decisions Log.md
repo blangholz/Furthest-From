@@ -78,7 +78,8 @@ aliases:
 | 51 | Launch sign-in | Phone number + SMS code (Twilio Verify) only, from app version 0.2.0; 0.1.0 keeps email; fresh leaderboard at 0.2.0 (supersedes #23) |
 | 52 | Sign-in phone numbers | US (+1) numbers only; no country-code entry (refines #51) |
 | 53 | Cloud bug desk | A cloud agent can handle phone bug reports with only repo push access and a narrow BUG_DESK_TOKEN (bug-desk Edge Function); a GitHub Action ships "(bug report #N)" fixes over the air and marks them fixed (refines #42) |
-| 54 | Location primer, iOS 26 look | The location step shows a full-size look-alike of the iOS 26 alert (fake street map, real button labels, 👉 at Allow While Using App) before the real prompt; notifications stay direct (refines #29) |
+| 54 | Location primer, iOS 26 look | The location step shows a full-size look-alike of the iOS 26 alert (fake street map, real button labels, 👉 at Allow While Using App) before the real prompt; notifications got the same treatment in #55 (refines #29) |
+| 55 | Notifications primer, iOS 26 look | The notifications step shows a full-size look-alike of the iOS 26 notifications alert, 👉 at Allow, before the real prompt (refines #29, matches #54) |
 
 ---
 
@@ -514,8 +515,18 @@ Phase decided: Build
 **Decision #54**
 Topic: Location primer, iOS 26 look
 Question: Should the location step show a preview of the iOS alert before the real one, after it was dropped earlier on Dec 1?
-Decision: (2026-12-01) Yes, for location only. Tapping Share location opens a full-size look-alike of the iOS 26 location alert in the same spot as the real one: blue location icon, left-aligned title, the real usage string, a made-up street map with a blue dot and "Precise: On", and pill buttons with the real labels. A 👉 points at Allow While Using App. Allow While Using App and Allow Once open the real prompt; Don't Allow closes the preview. The "iOS will ask next" caption stays above the card. The "Your score is the distance..." paragraph is gone from the step. Refines #29 (whose primer buttons said "Continue"). Notifications still go straight to the real prompt.
+Decision: (2026-12-01) Yes, for location only. Tapping Share location opens a full-size look-alike of the iOS 26 location alert in the same spot as the real one: blue location icon, left-aligned title, the real usage string, a made-up street map with a blue dot and "Precise: On", and pill buttons with the real labels. A 👉 points at Allow While Using App. Allow While Using App and Allow Once open the real prompt; Don't Allow closes the preview. The "iOS will ask next" caption stays above the card. The "Your score is the distance..." paragraph is gone from the step. Refines #29 (whose primer buttons said "Continue"). Notifications followed the same day (#55).
 Rationale: Ben wants the player's thumb already on the right button when the real alert appears. The caption is the guard against App Review's rule about primers impersonating the system alert.
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #55**
+Topic: Notifications primer, iOS 26 look
+Question: Should the notifications step get the same preview as location (#54)?
+Decision: (2026-12-01) Yes. Turn on notifications opens a full-size look-alike of the iOS 26 notifications alert: title, the standard message, and pill buttons Allow (grey), Allow in Scheduled Summary, and Don't Allow (blue), with a 👉 at Allow. Both allow buttons open the real prompt; Don't Allow closes the preview. Same "iOS will ask next" caption. Android goes straight to the real prompt. Refines #29.
+Rationale: Same as #54: the player's thumb is already on Allow when the real alert appears.
 Status: `decided`
 Phase decided: Build
 

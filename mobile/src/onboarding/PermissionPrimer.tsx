@@ -1,10 +1,11 @@
-// A full-size look-alike of the iOS 26 location alert, shown just before the
-// real one (Decision #29). It sits where iOS draws the real alert, a finger
-// points at "Allow While Using App", and tapping that (or "Allow Once") opens
-// the real alert in the same spot, so the player's thumb is already on the
-// right button. "Don't Allow" just closes the preview.
+// Full-size look-alikes of the iOS 26 location and notifications alerts, shown
+// just before the real ones (Decisions #29, #54, #55). Each sits where iOS draws
+// the real alert, a finger points at the button to tap ("Allow While Using App"
+// / "Allow"), and tapping an allow button opens the real alert in the same
+// spot, so the player's thumb is already on the right button. "Don't Allow"
+// just closes the preview.
 //
-// The map is a made-up neighbourhood: we don't have their location yet.
+// The location map is a made-up neighbourhood: we don't have their location yet.
 // iOS only: Android's dialogs look different, so there we go straight to the
 // real prompt. The small caption above the card keeps it clear this is a
 // preview (App Review rejects primers that pass themselves off as the system
@@ -21,12 +22,15 @@ const LOCATION_REASON =
 
 export const primerSupported = Platform.OS === 'ios';
 
+export type PrimerKind = 'location' | 'notifications';
+
 /**
  * Shows the preview. "Allow While Using App" / "Allow Once" call `request`
  * (which opens the real system alert on top), wait for it, then `onDone`.
  * "Don't Allow" calls `onCancel` without asking iOS.
  */
-export function PermissionPrimer({ visible, request, onDone, onCancel }: {
+export function PermissionPrimer({ kind, visible, request, onDone, onCancel }: {
+  kind: PrimerKind;
   visible: boolean;
   request: () => Promise<boolean>;
   onDone: (granted: boolean) => void;
@@ -71,34 +75,56 @@ export function PermissionPrimer({ visible, request, onDone, onCancel }: {
       <Animated.View style={[StyleSheet.absoluteFill, s.dim, { opacity: fade }]}>
         <View style={s.center}>
           <Text style={s.caption}>iOS will ask next</Text>
-          <View style={[s.card, { width: cardW }]}>
-            <View style={s.head}>
-              <LocationIcon />
-              <Text style={s.title}>Allow “{APP}” to use your location?</Text>
-              <Text style={s.msg}>{LOCATION_REASON}</Text>
-            </View>
-            <FakeMap width={cardW - 32} />
-            <View style={s.buttons}>
-              <Pressable onPress={allow} style={({ pressed }) => [s.btn, pressed && s.pressed]}
-                accessibilityRole="button" accessibilityLabel="Allow Once">
-                <Text style={s.btnText}>Allow Once</Text>
-              </Pressable>
-              <View>
-                <Pressable onPress={allow} style={({ pressed }) => [s.btn, pressed && s.pressed]}
-                  accessibilityRole="button" accessibilityLabel="Allow While Using App">
-                  <Text style={s.btnText}>Allow While Using App</Text>
-                </Pressable>
-                <Animated.Text pointerEvents="none" style={[s.finger, finger]}>👉</Animated.Text>
+          {kind === 'location' ? (
+            <View style={[s.card, { width: cardW }]}>
+              <View style={s.head}>
+                <LocationIcon />
+                <Text style={[s.title, { marginTop: 22 }]}>Allow “{APP}” to use your location?</Text>
+                <Text style={s.msg}>{LOCATION_REASON}</Text>
               </View>
-              <Pressable onPress={onCancel} style={({ pressed }) => [s.btn, s.btnDont, pressed && s.pressed]}
-                accessibilityRole="button" accessibilityLabel="Don't Allow">
-                <Text style={s.btnText}>Don’t Allow</Text>
-              </Pressable>
+              <FakeMap width={cardW - 32} />
+              <View style={s.buttons}>
+                <AlertButton label="Allow Once" onPress={allow} />
+                <AlertButton label="Allow While Using App" onPress={allow} finger={finger} />
+                <AlertButton label="Don’t Allow" onPress={onCancel} style={s.btnDont} />
+              </View>
             </View>
-          </View>
+          ) : (
+            <View style={[s.card, { width: cardW }]}>
+              <View style={s.head}>
+                <Text style={s.title}>“{APP}” Would Like to Send You Notifications</Text>
+                <Text style={s.msg}>Notifications may include alerts, sounds, and icon badges. These can be configured in Settings.</Text>
+              </View>
+              <View style={s.buttons}>
+                <AlertButton label="Allow" onPress={allow} finger={finger} style={s.btnGrey} />
+                <AlertButton label="Allow in Scheduled Summary" onPress={allow} />
+                <AlertButton label="Don’t Allow" onPress={onCancel} style={s.btnBlue} textStyle={s.btnBlueText} />
+              </View>
+            </View>
+          )}
         </View>
       </Animated.View>
     </Modal>
+  );
+}
+
+type FingerStyle = { transform: { translateX: Animated.AnimatedInterpolation<number> }[] };
+
+function AlertButton({ label, onPress, finger, style, textStyle }: {
+  label: string;
+  onPress: () => void;
+  finger?: FingerStyle;
+  style?: object;
+  textStyle?: object;
+}) {
+  return (
+    <View>
+      <Pressable onPress={onPress} style={({ pressed }) => [s.btn, style, pressed && s.pressed]}
+        accessibilityRole="button" accessibilityLabel={label}>
+        <Text style={[s.btnText, textStyle]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+      </Pressable>
+      {finger ? <Animated.Text pointerEvents="none" style={[s.finger, finger]}>👉</Animated.Text> : null}
+    </View>
   );
 }
 
@@ -183,9 +209,9 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.7)',
     shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 10 },
   },
-  head: { paddingHorizontal: 26, paddingTop: 22 },
+  head: { paddingHorizontal: 26, paddingTop: 26 },
   // System font on purpose: it has to match the real alert (Decision #29/#46).
-  title: { marginTop: 22, fontSize: 21, fontWeight: '600', color: '#000', lineHeight: 26 },
+  title: { fontSize: 21, fontWeight: '600', color: '#000', lineHeight: 26 },
   msg: { marginTop: 10, fontSize: 17, color: 'rgba(70,64,30,0.62)', lineHeight: 23 },
   map: { marginTop: 22, alignSelf: 'center', borderRadius: 22, overflow: 'hidden' },
   precise: {
@@ -194,8 +220,11 @@ const s = StyleSheet.create({
   },
   preciseText: { fontSize: 15, color: '#1F7AF0', fontWeight: '600' },
   buttons: { marginTop: 24, paddingHorizontal: 16, gap: 9 },
-  btn: { height: 48, borderRadius: 24, backgroundColor: 'rgba(120,100,0,0.13)', alignItems: 'center', justifyContent: 'center' },
+  btn: { height: 48, borderRadius: 24, paddingHorizontal: 14, backgroundColor: 'rgba(120,100,0,0.13)', alignItems: 'center', justifyContent: 'center' },
   btnDont: { backgroundColor: 'rgba(60,56,30,0.42)' },
+  btnGrey: { backgroundColor: 'rgba(90,85,60,0.28)' },
+  btnBlue: { backgroundColor: '#3A84EE' },
+  btnBlueText: { color: '#fff' },
   pressed: { opacity: 0.6 },
   btnText: { fontSize: 19, color: '#000', fontWeight: '500' },
   finger: { position: 'absolute', left: -44, top: 4, fontSize: 34 },

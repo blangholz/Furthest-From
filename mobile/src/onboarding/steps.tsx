@@ -127,7 +127,7 @@ function LocationStep({ next }: StepProps) {
       <Body>Friends don't see your location, just how far you are from a McDonald's.</Body>
       <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
       <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
-      <PermissionPrimer visible={primer} request={() => requestLocation().catch(() => false)}
+      <PermissionPrimer kind="location" visible={primer} request={() => requestLocation().catch(() => false)}
         onDone={after} onCancel={() => setPrimer(false)} />
     </StepScreen>
   );
@@ -251,10 +251,13 @@ function Notifications({ next }: StepProps) {
     if (granted) await registerForPush().catch(() => {});
     next();
   };
-  // No look-alike preview first: the button goes straight to the real iOS alert.
+  // On iOS a full-size look-alike of the alert comes first (PermissionPrimer);
+  // its "Allow" opens the real one in the same spot.
+  const [primer, setPrimer] = useState(false);
   const start = async () => {
     const cur = await Notifications_.getPermissionsAsync();
     if (cur.granted || !cur.canAskAgain) finish(cur.granted);
+    else if (primerSupported) setPrimer(true);
     else finish(await requestNotifications().catch(() => false));
   };
   return (
@@ -264,6 +267,8 @@ function Notifications({ next }: StepProps) {
       <Body>The game runs on one check-in a day. At 1:20 PM, wherever you are, your phone buzzes and you have an hour to check in.</Body>
       {/* Fine print in the same small text as the location step's notes (bug report #56). */}
       <Small>To play, McFarthest has to be able to send you that alert. Miss it and you score nothing that day.{features.friends ? " You'll also hear when a friend checks in a big one." : ''}</Small>
+      <PermissionPrimer kind="notifications" visible={primer} request={() => requestNotifications().catch(() => false)}
+        onDone={(g) => { setPrimer(false); finish(g); }} onCancel={() => setPrimer(false)} />
     </StepScreen>
   );
 }
