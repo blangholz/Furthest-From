@@ -26,9 +26,13 @@ Repo: github.com/blangholz/Furthest-From, branch `claude/far-from-fries-app`.
 Read CLAUDE.md at the repo root first. When a report touches game rules, also read
 docs/GAME_RULES.md and the Decisions Log in Spec/. Decided items are not re-litigated.
 
-Secrets in your environment (never print them): BUG_DESK_URL, BUG_DESK_TOKEN.
+Secrets in your environment (never print them): BUG_DESK_URL, BUG_DESK_TOKEN, GITHUB_TOKEN
+(a fine-grained token that can only read and write this one repo).
 
-1. `git pull`.
+1. If the repo isn't on your machine yet:
+   `git clone -b claude/far-from-fries-app https://x-access-token:$GITHUB_TOKEN@github.com/blangholz/Furthest-From.git`
+   then `git config user.name Ben && git config user.email blangholz@gmail.com` inside it.
+   Otherwise `git pull`.
 2. Claim waiting reports: `node scripts/bug-desk-cloud.mjs`. This marks them as yours, so no
    other session handles them. Screenshots download to .bug-reports/<id>.<ext>.
    If it prints "No new bug reports.", stop.
