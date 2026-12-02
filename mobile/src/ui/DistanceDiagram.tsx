@@ -1,35 +1,43 @@
-// A one-line diagram of what the game measures, for the Location onboarding step (bug report #22):
-// the vicinity map's crosshair (you) on the left, its dashed line, and fries (the nearest
-// McDonald's) on the right. No box, no grid: just the iconography, abstracted.
+// What the game measures, drawn the same way as on the splash page (web/index.html, svg.diagram):
+// a solid dot labeled YOU on the left, a dashed line, and the McFarthest burger mark labeled
+// McDONALD'S on the right. Used on the Location onboarding step and the "Location is off" screen.
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { dashes } from '@/lib/minimap';
-import { Crosshair } from './MiniMap';
-import { colors } from './theme';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
+import { brand } from './kit';
+import { colors, fonts } from './theme';
 
-const HEIGHT = 60;
-const EMOJI = 36;
-const SCALE = 1.6; // the map's crosshair, drawn bigger
-const CROSS = 14; // MiniMap's crosshair half-width
-const INSET = 40; // both ends sit in from the edges (bug report #25)
+const HEIGHT = 76;
+const LINE_Y = 24;
+const DOT_R = 11;
+const DOT_X = 24;
+// The splash page's burger mark paths, in their own units (bounding box x 26-598, y 23-480).
+const BURGER_W = 572;
+const BURGER_CX = 312;
+const BURGER_CY = 251.5;
+const SCALE = 0.077; // about 44pt wide
+const BURGER_INSET = 44; // burger centre, in from the right edge
 
 export function DistanceDiagram() {
   const [w, setW] = useState(0);
-  const y = HEIGHT / 2;
-  const me = { x: INSET, y };
-  const fries = { x: w - INSET, y };
+  const burgerX = w - BURGER_INSET;
   return (
-    <View style={s.wrap} accessible accessibilityLabel="Diagram: a line from you to the nearest McDonald's"
+    <View style={s.wrap} accessible accessibilityLabel="Diagram: a dashed line from you to the nearest McDonald's"
       onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width))}>
       {w > 0 ? (
         <>
-          {dashes({ x: me.x + CROSS * SCALE + 6, y }, { x: fries.x - EMOJI / 2 - 8, y }, 8, 6).map((d, i) => (
-            <View key={i} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.75, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
-          ))}
-          <View style={[s.cross, { left: me.x - CROSS, top: y - CROSS }]}>
-            <Crosshair p={{ x: CROSS, y: CROSS }} />
-          </View>
-          <Text style={[s.fries, { left: fries.x - (EMOJI + 6) / 2, top: y - (EMOJI + 6) / 2 }]}>🍟</Text>
+          <Svg width={w} height={HEIGHT}>
+            <Line x1={DOT_X} y1={LINE_Y} x2={burgerX - (BURGER_W * SCALE) / 2 - 6} y2={LINE_Y}
+              stroke={colors.ink} strokeWidth={2} strokeDasharray="8 8" />
+            <Circle cx={DOT_X} cy={LINE_Y} r={DOT_R} fill={colors.ink} />
+            <G transform={`translate(${burgerX - BURGER_CX * SCALE} ${LINE_Y - BURGER_CY * SCALE}) scale(${SCALE})`}>
+              <Path fill={colors.ink} d="M55 223a257 200 0 0 1 515 0z" />
+              <Rect x={26} y={266} width={572} height={85} rx={42.5} fill={colors.ink} />
+              <Path fill={colors.ink} d="M55 395h515v30a55 55 0 0 1-55 55H110a55 55 0 0 1-55-55z" />
+            </G>
+          </Svg>
+          <Text style={[s.label, { left: DOT_X - 50 }]}>You</Text>
+          <Text style={[s.label, { left: burgerX - 50 }]}>{brand("McDonald's")}</Text>
         </>
       ) : null}
     </View>
@@ -38,7 +46,5 @@ export function DistanceDiagram() {
 
 const s = StyleSheet.create({
   wrap: { height: HEIGHT },
-  dash: { position: 'absolute', height: 1.5, backgroundColor: colors.ink },
-  cross: { position: 'absolute', width: CROSS * 2, height: CROSS * 2, transform: [{ scale: SCALE }] },
-  fries: { position: 'absolute', width: EMOJI + 6, fontSize: EMOJI, lineHeight: EMOJI + 6, textAlign: 'center' },
+  label: { ...fonts.condensed, fontSize: 16, letterSpacing: 1, position: 'absolute', top: LINE_Y + 24, width: 100, textAlign: 'center', color: colors.ink },
 });

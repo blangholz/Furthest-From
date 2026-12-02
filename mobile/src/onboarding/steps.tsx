@@ -22,7 +22,8 @@ import { notificationPermission, registerForPush } from '@/lib/notifications';
 import { RULES } from '@/lib/rules';
 import { BuzzingFries } from '@/ui/BuzzingFries';
 import { DistanceDiagram } from '@/ui/DistanceDiagram';
-import { Body, Button, Card, Small, Title } from '@/ui/kit';
+import { AllowWhileUsingHint } from '@/ui/AllowWhileUsingHint';
+import { Body, brand, Button, Card, Small, Title } from '@/ui/kit';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
 import { StepScreen, useFocusOnEnter, type Primary } from '@/ui/Steps';
 import { LocationOffBody, locationOffPrimary } from '@/ui/LocationGate';
@@ -116,11 +117,9 @@ function LocationStep({ next }: StepProps) {
     <StepScreen primary={primary}>
       <Title>Location is how you play</Title>
       <DistanceDiagram />
-      <Body>Your score is the distance from where you are to the nearest McDonald's, so McFarthest needs your location to work. It isn't optional: without it there's no game.</Body>
-      {/* Bug report #86. */}
-      <Body>Friends don't see your location, just how far you are from a McDonald's.</Body>
-      <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
-      <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
+      {/* Bug report #86: the one line that matters most, so it's the only text here (Ben, Dec 1). */}
+      <Text style={s.lead}>{brand("Friends don't see your location, just how far you are from a McDonald's.")}</Text>
+      <AllowWhileUsingHint />
     </StepScreen>
   );
 }
@@ -305,5 +304,6 @@ const s = StyleSheet.create({
   searchBtn: { backgroundColor: colors.ink, paddingHorizontal: space.lg, justifyContent: 'center', minWidth: 64, alignItems: 'center' },
   searchBtnText: { ...fonts.condensed, color: colors.bg, fontSize: 21, letterSpacing: 1, ...capsNudge(21) },
   map: { height: 300, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.ink },
+  lead: { ...font.h2, color: colors.ink },
   link: { ...font.body, color: colors.ink, textDecorationLine: 'underline', paddingVertical: space.xs },
 });
