@@ -39,7 +39,6 @@ ol,ul{list-style:none;margin:0;padding:0}
 .rules dd{margin:0;color:var(--muted)}
 .box h2{margin:0 0 8px}
 .box p{margin:8px 0 0}
-.note{margin-top:16px}
 .cta{display:block;background:var(--ink);color:var(--bg);text-align:center;padding:18px 16px 14px;font-size:24px;letter-spacing:.08em;text-decoration:none}
 .pitch{margin-top:56px;display:flex;flex-direction:column;gap:20px}
 h2.big{font-size:clamp(32px,8vw,44px);line-height:1;margin:0;letter-spacing:.04em;text-wrap:balance}
@@ -90,7 +89,6 @@ footer a{color:var(--ink)}
   <g transform="translate(540 26) scale(.07)"><path fill="#1A1A14" d="M55 223a257 200 0 0 1 515 0z"/><rect x="26" y="266" width="572" height="85" rx="42.5" fill="#1A1A14"/><path fill="#1A1A14" d="M55 395h515v30a55 55 0 0 1-55 55H110a55 55 0 0 1-55-55z"/></g>
   <text x="562" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">McDonalds</text>
 </svg>
-<p class="label note">Your location is never shared. Only your distance from a McDonalds.</p>
 
 <section class="pitch" aria-label="Compete with your friends">
   <h2 class="cond big">Compete with your friends to see who spends the most time furthest from McDonald&#39;s.</h2>
@@ -108,7 +106,8 @@ footer a{color:var(--ink)}
 </section>
 
 <section class="pitch" aria-label="Once a day at 1:20 PM">
-  <h2 class="cond big">Once a day at 1:20 PM, report your location and earn points per mile for how far you are from a McDonald&#39;s.</h2>
+  <h2 class="cond big">Once a day at 1:20 PM, report where you are and earn points per mile for how far you are from a McDonald&#39;s.</h2>
+  <p class="label">Your location is never shared. Only your distance from a McDonalds.</p>
   <div class="map demo" id="pdmap" role="img" aria-label="A pin drops at 39.52320° N 119.83350° W in Idlewild Park, Reno, then the map pulls back to the five nearest McDonald&#39;s; the closest is 0.5 miles away"></div>
 </section>
 
