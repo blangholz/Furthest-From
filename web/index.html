@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>McFarthest: how far from fries can you get?</title>
-<meta name="description" content="A daily game for you and your friends. At 1:20 PM your phone buzzes; check in and score a point for every mile you are from the nearest McDonald's.">
+<title>McFarthest</title>
+<meta name="description" content="Compete with your friends to see who spends the most time furthest from McDonald's.">
 <meta property="og:title" content="McFarthest">
-<meta property="og:description" content="How far from fries can you get? A daily game for you and your friends.">
+<meta property="og:description" content="In the lower 48, the furthest you can get from a McDonald's is 119.8 miles.">
 <meta property="og:image" content="/icon.png">
 <meta name="theme-color" content="#EED202">
 <link rel="icon" href="/favicon.png">
@@ -24,28 +24,26 @@ main{max-width:640px;margin:0 auto;padding:28px 16px 48px}
 header{display:flex;align-items:center;gap:10px}
 header svg{width:34px;height:34px}
 header span{font-size:26px;padding-top:4px}
-h1{font-size:clamp(48px,14vw,84px);line-height:.92;margin:36px 0 16px;font-weight:700}
-.lede{font-size:18px;max-width:34em;margin:0}
+h1{font-size:clamp(34px,9vw,52px);line-height:.98;margin:8px 0 16px;font-weight:700;text-wrap:balance}
+.lede{font-size:18px;max-width:34em;margin:16px 0 0}
 .box{border:1px solid var(--ink);padding:16px;margin-top:24px}
 .label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin:0}
-.stat{font-size:clamp(64px,20vw,112px);line-height:1;margin:8px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat{font-size:clamp(64px,20vw,112px);line-height:1;margin:32px 0 0;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .stat small{font-size:.4em;letter-spacing:.04em}
 svg.diagram{display:block;width:100%;height:auto;margin-top:8px}
 h2{font-size:30px;margin:40px 0 0;font-weight:700}
 ol,ul{list-style:none;margin:0;padding:0}
-.steps{display:grid;gap:12px;margin-top:16px}
-.steps li{border:1px solid var(--ink);padding:14px 16px;display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:baseline}
-.steps b{font-size:34px;line-height:1}
-.steps h3{font-size:22px;margin:0;font-weight:700}
-.steps p{margin:4px 0 0;color:var(--muted)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.grid li{border:1px solid var(--ink);padding:14px}
-.grid h3{font-size:20px;margin:0;font-weight:700}
-.grid p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.rules{margin:16px 0 0;border-top:1px solid var(--ink)}
+.rules div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--ink)}
+.rules dt{font-size:20px;line-height:1.1}
+.rules dd{margin:0;color:var(--muted)}
+.box h2{margin:0 0 8px}
+.box p{margin:8px 0 0}
+.note{margin-top:16px}
 .cta{display:block;background:var(--ink);color:var(--bg);text-align:center;padding:18px 16px 14px;font-size:24px;margin-top:40px;text-decoration:none}
 footer{margin-top:40px;border-top:1px solid var(--ink);padding-top:16px;font-size:13px;color:var(--muted)}
 footer a{color:var(--ink)}
-@media (max-width:420px){.grid{grid-template-columns:1fr}}
+@media (max-width:420px){.rules div{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -55,42 +53,41 @@ footer a{color:var(--ink)}
   <span class="cond">McFarthest</span>
 </header>
 
-<h1 class="cond">How far from fries can you get?</h1>
-<p class="lede">A daily game for you and your friends. Every day at 1:20 PM your phone buzzes. Check in from wherever you are and score a point for every mile between you and the nearest McDonald&#39;s.</p>
+<p class="stat cond">119.8 <small>mi</small></p>
+<h1 class="cond">In the lower 48, the furthest you can get from a McDonald&#39;s is 119.8 miles.</h1>
+<svg class="diagram" viewBox="0 0 600 90" role="img" aria-label="A dashed line from you to the nearest McDonald&#39;s">
+  <line x1="40" y1="48" x2="548" y2="48" stroke="#1A1A14" stroke-width="2" stroke-dasharray="8 8"/>
+  <circle cx="32" cy="48" r="12" fill="#1A1A14"/>
+  <text x="32" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">You</text>
+  <g transform="translate(540 26) scale(.07)"><path fill="#1A1A14" d="M55 223a257 200 0 0 1 515 0z"/><rect x="26" y="266" width="572" height="85" rx="42.5" fill="#1A1A14"/><path fill="#1A1A14" d="M55 395h515v30a55 55 0 0 1-55 55H110a55 55 0 0 1-55-55z"/></g>
+  <text x="562" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">Fries</text>
+</svg>
+<p class="lede">Compete with your friends to see who spends the most time furthest from McDonald&#39;s.</p>
+<p class="lede">Once a day at 1:20 PM, report your location and earn points per mile for how far you are from a McDonald&#39;s.</p>
+<p class="label note">Your location is never shared.</p>
 
-<section class="box" aria-label="The record to beat">
-  <p class="label">The record to beat</p>
-  <p class="stat cond">119.8 <small>mi</small></p>
-  <p class="label">The furthest you can get in the lower 48, on public land in Nevada</p>
-  <svg class="diagram" viewBox="0 0 600 90" role="img" aria-label="A dashed line from you to the nearest fries">
-    <line x1="40" y1="48" x2="548" y2="48" stroke="#1A1A14" stroke-width="2" stroke-dasharray="8 8"/>
-    <circle cx="32" cy="48" r="12" fill="#1A1A14"/>
-    <text x="32" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">You</text>
-    <g transform="translate(540 26) scale(.07)"><path fill="#1A1A14" d="M55 223a257 200 0 0 1 515 0z"/><rect x="26" y="266" width="572" height="85" rx="42.5" fill="#1A1A14"/><path fill="#1A1A14" d="M55 395h515v30a55 55 0 0 1-55 55H110a55 55 0 0 1-55-55z"/></g>
-    <text x="562" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">Fries</text>
-  </svg>
+<h2 class="cond">How scoring works</h2>
+<dl class="rules">
+  <div><dt class="cond">Check-in</dt><dd>Once a day at 1:20 PM, your time. You have 60 minutes to check in.</dd></div>
+  <div><dt class="cond">Points</dt><dd>One point per mile, as the crow flies, from where you are to the nearest McDonald&#39;s.</dd></div>
+  <div><dt class="cond">Where it counts</dt><dd>Only check-ins in the lower 48 score on the leaderboard.</dd></div>
+  <div><dt class="cond">Home zone</dt><dd>Within 2 miles of your home pin scores zero and pauses your streak without breaking it.</dd></div>
+  <div><dt class="cond">Passport</dt><dd>Outside the lower 48: no points, but it keeps your streak going and earns Extra Fries.</dd></div>
+  <div><dt class="cond">Extra Fries</dt><dd>A bonus check-in you can use any time. Earn one every 5 check-ins away from home, twice as fast on a 12-day streak. Each lasts 2 weeks.</dd></div>
+  <div><dt class="cond">Seasons</dt><dd>The board resets on Mar 1, Jun 1, Sep 1 and Dec 1.</dd></div>
+</dl>
+
+<section class="box" aria-label="Location is how you play">
+  <h2 class="cond">Location is how you play</h2>
+  <p>Friends don&#39;t see your location, just how far you are from a McDonald&#39;s.</p>
+  <p>Your exact spot is used to work out the distance and then thrown away. It&#39;s never saved or shown to anyone.</p>
 </section>
-
-<h2 class="cond">How it works</h2>
-<ol class="steps">
-  <li><b class="cond">1</b><div><h3 class="cond">1:20 PM, every day</h3><p>Everyone gets the same nudge at 1:20 PM their time.</p></div></li>
-  <li><b class="cond">2</b><div><h3 class="cond">Check in within the hour</h3><p>One tap. Your score is the miles to the nearest McDonald&#39;s. Your exact spot stays private.</p></div></li>
-  <li><b class="cond">3</b><div><h3 class="cond">Climb the board</h3><p>Points add up over the season. Beat your friends, then everyone else.</p></div></li>
-</ol>
-
-<h2 class="cond">Go further</h2>
-<ul class="grid">
-  <li><h3 class="cond">Streaks</h3><p>Check in day after day to keep it alive.</p></li>
-  <li><h3 class="cond">Extra Fries</h3><p>Earn a bonus check-in to spend anywhere, even abroad.</p></li>
-  <li><h3 class="cond">State extremes</h3><p>Reach the furthest point in a state and claim it.</p></li>
-  <li><h3 class="cond">Top 100</h3><p>The hundred most remote spots in the country, waiting for you.</p></li>
-</ul>
 
 <!-- TODO: swap for the App Store or public TestFlight link once one exists -->
 <p class="cta cond">Coming soon to iPhone</p>
 
 <footer>
-  <p>McFarthest is not affiliated with or endorsed by McDonald&#39;s.</p>
+  <p>Not affiliated with or endorsed by McDonald&#39;s. Store locations are used only to measure distance.</p>
   <p><a href="/privacy">Privacy</a> &middot; <a href="/sms">Text message terms</a> &middot; <a href="mailto:fries@getmcfarthest.com">fries@getmcfarthest.com</a></p>
 </footer>
 </main>
