@@ -10,8 +10,9 @@ export const config = {
   webUrl: process.env.EXPO_PUBLIC_WEB_URL ?? 'https://farfromfries.app',
   googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '',
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
-  // Public TestFlight link. Invite a friend shares this while friends are off (v1).
-  testflightUrl: 'https://testflight.apple.com/join/dKdWp6s5',
+  // Invite a friend shares this while friends are off (v1). It redirects to the public
+  // TestFlight link, but message apps get our own preview card (web/beta.html, web/vercel.json).
+  betaUrl: 'https://getmcfarthest.com/beta',
 };
 
 export const demoMode = !config.supabaseUrl || !config.supabaseAnonKey;

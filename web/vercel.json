@@ -1,5 +1,19 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/beta",
+      "destination": "https://testflight.apple.com/join/dKdWp6s5",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(facebookexternalhit|facebot|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|skypeuripreview|applebot|googlebot|bingbot|pinterest|redditbot|embedly|iframely|signal).*"
+        }
+      ]
+    }
+  ],
   "rewrites": [{ "source": "/i/:code", "destination": "/invite" }],
   "headers": [
     {
