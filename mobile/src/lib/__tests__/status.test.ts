@@ -41,3 +41,19 @@ it('gives up on a request that never answers', async () => {
   expect(String(statusSnapshot().error)).toContain("Couldn't reach");
   jest.useRealTimers();
 });
+
+it('drops a signed-out failure that lands after the status was cleared', async () => {
+  // App opens signed out: the first load fails with not_signed_in, but only after
+  // clearStatus ran. Signing in must not find that error waiting (no error flash).
+  let fail!: (e: Error) => void;
+  mockStatus.mockReturnValueOnce(new Promise((_, rej) => { fail = rej; }));
+  const stale = refreshStatus();
+  clearStatus();
+  fail(new Error('not_signed_in'));
+  await stale;
+  expect(statusSnapshot().error).toBeNull();
+  // A fresh load after sign-in is not blocked by the stale one.
+  mockStatus.mockResolvedValue({ onboarded: false });
+  await refreshStatus();
+  expect(statusSnapshot().status).toEqual({ onboarded: false });
+});

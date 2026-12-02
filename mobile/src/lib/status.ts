@@ -9,6 +9,10 @@ const TIMEOUT_MS = 15_000;
 type Snapshot = { status: Status | null; error: unknown };
 let snap: Snapshot = { status: null, error: null };
 let inflight: Promise<Status | null> | null = null;
+// Bumped by clearStatus (sign-out, and the signed-out start). A request started before
+// that is stale: its answer (usually "not signed in") must not land after you sign in,
+// or the "Couldn't load your game" screen flashes up right after the code is accepted.
+let generation = 0;
 const listeners = new Set<() => void>();
 const set = (next: Snapshot) => {
   snap = next; // a new object, so useSyncExternalStore re-renders on errors too
@@ -24,24 +28,30 @@ function withTimeout<T>(p: Promise<T>): Promise<T> {
 
 export function refreshStatus(): Promise<Status | null> {
   if (!inflight) {
-    inflight = withTimeout(api.status())
+    const mine = generation;
+    const p: Promise<Status | null> = withTimeout(api.status())
       .then((s) => {
+        if (mine !== generation) return null;
         set({ status: s, error: null });
         return s;
       })
       .catch((e) => {
+        if (mine !== generation) return null;
         // Keep the last good status (screens keep working); only surface the error.
         set({ status: snap.status, error: e });
         return null;
       })
       .finally(() => {
-        inflight = null;
+        if (inflight === p) inflight = null;
       });
+    inflight = p;
   }
   return inflight;
 }
 
 export function clearStatus() {
+  generation += 1;
+  inflight = null;
   set({ status: null, error: null });
 }
 
