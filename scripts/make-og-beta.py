@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds web/og-beta.png, the link preview for getmcfarthest.com/beta (the Invite a friend link).
 
-Field Notes look (Decision #27), centered: the 119.8 MI stat, the splash page header's
+Field Notes look (Decision #27), centered: the splash page header's
 You --- dashed line --- burger diagram, and the "compete" line. Renders with headless Chrome.
 Run: python3 scripts/make-og-beta.py
 """
@@ -22,11 +22,10 @@ html,body{{margin:0;width:1200px;height:630px;background:#EED202;color:#1A1A14;o
 .page{{position:absolute;inset:36px;border:2px solid #1A1A14;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}}
 .stat{{font-size:190px;line-height:.85;margin:0;letter-spacing:-.01em;padding-top:18px}}
 .stat small{{font-size:70px;letter-spacing:.04em}}
-svg{{display:block;margin:26px 0 30px}}
-h1{{font-size:58px;line-height:1.02;margin:0;max-width:920px;text-wrap:balance}}
+svg{{display:block;margin:0 0 44px}}
+h1{{font-size:92px;line-height:.98;margin:0;max-width:1040px;text-wrap:balance;padding-top:10px}}
 </style></head><body><div class="page">
-<p class="stat cond">{miles} <small>mi</small></p>
-<svg width="820" height="106" viewBox="-20 0 640 82">
+<svg width="1000" height="128" viewBox="-20 0 640 82">
   <line x1="40" y1="34" x2="540" y2="34" stroke="#1A1A14" stroke-width="2" stroke-dasharray="8 8"/>
   <circle cx="32" cy="34" r="12" fill="#1A1A14"/>
   <text x="32" y="76" text-anchor="middle" class="cond" font-size="20" fill="#1A1A14">You</text>
