@@ -80,6 +80,7 @@ aliases:
 | 53 | Cloud bug desk | A cloud agent can handle phone bug reports with only repo push access and a narrow BUG_DESK_TOKEN (bug-desk Edge Function); a GitHub Action ships "(bug report #N)" fixes over the air and marks them fixed (refines #42) |
 | 54 | Location primer, iOS 26 look | The location step shows a full-size look-alike of the iOS 26 alert (fake street map, real button labels, 👉 at Allow While Using App) before the real prompt; notifications got the same treatment in #55 (refines #29) |
 | 55 | Notifications primer, iOS 26 look | The notifications step shows a full-size look-alike of the iOS 26 notifications alert, 👉 at Allow, before the real prompt (refines #29, matches #54) |
+| 56 | Primers in McFarthest style | Both permission primers drop the iOS look for our own (yellow, ink outline, DIN caps, "Heads up · Not the real one"); the pointed-at button sits exactly where iOS draws it (supersedes the look in #54/#55) |
 
 ---
 
@@ -512,7 +513,7 @@ Phase decided: Build
 
 ---
 
-**Decision #54**
+**Decision #54** (look superseded by #56)
 Topic: Location primer, iOS 26 look
 Question: Should the location step show a preview of the iOS alert before the real one, after it was dropped earlier on Dec 1?
 Decision: (2026-12-01) Yes, for location only. Tapping Share location opens a full-size look-alike of the iOS 26 location alert in the same spot as the real one: blue location icon, left-aligned title, the real usage string, a made-up street map with a blue dot and "Precise: On", and pill buttons with the real labels. A 👉 points at Allow While Using App. Allow While Using App and Allow Once open the real prompt; Don't Allow closes the preview. The "iOS will ask next" caption stays above the card. The "Your score is the distance..." paragraph is gone from the step. Refines #29 (whose primer buttons said "Continue"). Notifications followed the same day (#55).
@@ -522,11 +523,21 @@ Phase decided: Build
 
 ---
 
-**Decision #55**
+**Decision #55** (look superseded by #56)
 Topic: Notifications primer, iOS 26 look
 Question: Should the notifications step get the same preview as location (#54)?
 Decision: (2026-12-01) Yes. Turn on notifications opens a full-size look-alike of the iOS 26 notifications alert: title, the standard message, and pill buttons Allow (grey), Allow in Scheduled Summary, and Don't Allow (blue), with a 👉 at Allow. Both allow buttons open the real prompt; Don't Allow closes the preview. Same "iOS will ask next" caption. Android goes straight to the real prompt. Refines #29.
 Rationale: Same as #54: the player's thumb is already on Allow when the real alert appears.
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #56**
+Topic: Primers in McFarthest style
+Question: A tester couldn't tell the iOS look-alike primers (#54, #55) from the real alerts. How should they look?
+Decision: (2026-12-01) In McFarthest's own style: yellow card, 2pt ink outline, sharp corners, DIN caps, a "Heads up · Not the real one" tag, a title saying iOS asks next, and one line naming the button to tap. The location card keeps a made-up map, redrawn in ink with the crosshair marker. Buttons keep the iOS labels and order; the one to tap is solid ink with a 👉. The card is placed so that button's centre lands where iOS 26 draws the real one (269pt below screen centre for Allow While Using App, 56pt for Allow, measured on a 402 x 874pt iPhone), at the same width, so the thumb is already there when the real alert appears. Supersedes the iOS look in #54 and #55; their flow (allow opens the real prompt, Don't Allow closes) stays.
+Rationale: The primer exists to get the thumb onto the right button, not to imitate iOS. Looking like iOS confused a tester and is what App Review objects to.
 Status: `decided`
 Phase decided: Build
 

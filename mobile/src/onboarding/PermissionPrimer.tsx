@@ -1,33 +1,40 @@
-// Full-size look-alikes of the iOS 26 location and notifications alerts, shown
-// just before the real ones (Decisions #29, #54, #55). Each sits where iOS draws
-// the real alert, a finger points at the button to tap ("Allow While Using App"
-// / "Allow"), and tapping an allow button opens the real alert in the same
-// spot, so the player's thumb is already on the right button. "Don't Allow"
-// just closes the preview.
+// A heads-up card shown just before the iOS location and notifications alerts
+// (Decisions #29, #54, #55, #56). It's in McFarthest's own style (yellow, ink
+// outline, DIN caps) and says outright that iOS asks next, so nobody mistakes it
+// for the real alert (a tester did with the iOS look-alike).
+//
+// Its buttons keep the iOS labels and order, and the card is placed so the
+// button the finger points at sits exactly where iOS draws that button
+// ("Allow While Using App" / "Allow"). Tapping an allow button opens the real
+// alert, and the player's thumb is already on the right spot. "Don't Allow"
+// just closes the card.
 //
 // The location map is a made-up neighbourhood: we don't have their location yet.
 // iOS only: Android's dialogs look different, so there we go straight to the
-// real prompt. The small caption above the card keeps it clear this is a
-// preview (App Review rejects primers that pass themselves off as the system
-// alert).
+// real prompt.
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { fonts } from '@/ui/theme';
-
-const APP = 'McFarthest';
-// Same text as NSLocationWhenInUseUsageDescription in app.json.
-const LOCATION_REASON =
-  "McFarthest uses your location to measure how far you are from the nearest McDonald's. Your exact location is never shown to anyone.";
+import { Animated, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import Svg, { G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { brand } from '@/ui/kit';
+import { capsNudge, colors, fonts } from '@/ui/theme';
 
 export const primerSupported = Platform.OS === 'ios';
 
 export type PrimerKind = 'location' | 'notifications';
 
+// Where iOS 26 draws the button we point at, as the distance of its centre
+// below the screen's centre. Measured on an iPhone 17 Pro (402 x 874pt) from
+// screenshots of the real alerts: "Allow While Using App" centre at 706pt,
+// "Allow" (notifications) at 493pt. iOS centres its alerts, so the offset
+// carries over to other screen heights.
+const TARGET_BELOW_CENTER: Record<PrimerKind, number> = { location: 269, notifications: 56 };
+// The real alert is 80% of the screen width (max 340), with buttons 16pt in.
+const cardWidth = (w: number) => Math.min(Math.round(w * 0.8), 340);
+const PAD = 16;
+
 /**
- * Shows the preview. "Allow While Using App" / "Allow Once" call `request`
- * (which opens the real system alert on top), wait for it, then `onDone`.
- * "Don't Allow" calls `onCancel` without asking iOS.
+ * Shows the card. The allow buttons call `request` (which opens the real
+ * system alert), wait for it, then `onDone`. "Don't Allow" calls `onCancel`.
  */
 export function PermissionPrimer({ kind, visible, request, onDone, onCancel }: {
   kind: PrimerKind;
@@ -36,11 +43,15 @@ export function PermissionPrimer({ kind, visible, request, onDone, onCancel }: {
   onDone: (granted: boolean) => void;
   onCancel: () => void;
 }) {
-  const { width: W } = useWindowDimensions();
-  const cardW = Math.min(Math.round(W * 0.8), 340);
+  const { width: W, height: H } = useWindowDimensions();
+  const cardW = cardWidth(W);
   const [asking, setAsking] = useState(false);
   const fade = useRef(new Animated.Value(0)).current;
   const nudge = useRef(new Animated.Value(0)).current;
+  // Where the target button sits inside the card, so the card can be moved to
+  // put it on top of the real one.
+  const [btnsY, setBtnsY] = useState<number | null>(null);
+  const [target, setTarget] = useState<{ y: number; h: number } | null>(null);
 
   useEffect(() => {
     if (!visible) return;
@@ -68,164 +79,112 @@ export function PermissionPrimer({ kind, visible, request, onDone, onCancel }: {
     }
   };
 
+  const measured = btnsY != null && target != null;
+  const targetCenter = H / 2 + TARGET_BELOW_CENTER[kind];
+  const top = measured ? Math.max(48, targetCenter - (btnsY + target.y + target.h / 2)) : 0;
+
   const finger = { transform: [{ translateX: nudge.interpolate({ inputRange: [0, 1], outputRange: [-6, 2] }) }] };
+  const onTarget = (e: LayoutChangeEvent) => setTarget({ y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height });
+  const pointer = <Animated.Text pointerEvents="none" style={[s.finger, finger]}>👉</Animated.Text>;
 
   return (
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={onCancel}>
       <Animated.View style={[StyleSheet.absoluteFill, s.dim, { opacity: fade }]}>
-        <View style={s.center}>
-          <Text style={s.caption}>iOS will ask next</Text>
+        <View style={[s.card, { width: cardW, left: (W - cardW) / 2, top, opacity: measured ? 1 : 0 }]}>
+          <View style={s.tag}>
+            <Text style={s.tagText}>Heads up</Text>
+            <Text style={s.tagText}>Not the real one</Text>
+          </View>
           {kind === 'location' ? (
-            <View style={[s.card, { width: cardW }]}>
-              <View style={s.head}>
-                <LocationIcon />
-                <Text style={[s.title, { marginTop: 22 }]}>Allow “{APP}” to use your location?</Text>
-                <Text style={s.msg}>{LOCATION_REASON}</Text>
-              </View>
-              <FakeMap width={cardW - 32} />
-              <View style={s.buttons}>
-                <AlertButton label="Allow Once" onPress={allow} />
-                <AlertButton label="Allow While Using App" onPress={allow} finger={finger} />
-                <AlertButton label="Don’t Allow" onPress={onCancel} style={s.btnDont} />
-              </View>
-            </View>
+            <>
+              <Text style={s.title}>iOS will ask for your location next</Text>
+              <Text style={s.body}>When it pops up, tap <Text style={s.u}>Allow While Using App</Text>. Your exact spot is never saved or shown to anyone.</Text>
+              <FakeMap width={cardW - PAD * 2} />
+            </>
           ) : (
-            <View style={[s.card, { width: cardW }]}>
-              <View style={s.head}>
-                <Text style={s.title}>“{APP}” Would Like to Send You Notifications</Text>
-                <Text style={s.msg}>Notifications may include alerts, sounds, and icon badges. These can be configured in Settings.</Text>
-              </View>
-              <View style={s.buttons}>
-                <AlertButton label="Allow" onPress={allow} finger={finger} style={s.btnGrey} />
-                <AlertButton label="Allow in Scheduled Summary" onPress={allow} />
-                <AlertButton label="Don’t Allow" onPress={onCancel} style={s.btnBlue} textStyle={s.btnBlueText} />
-              </View>
-            </View>
+            <>
+              <Text style={s.title}>iOS will ask to send you notifications next</Text>
+              <Text style={s.body}>When it pops up, tap <Text style={s.u}>Allow</Text>. That's how the daily buzz reaches you.</Text>
+            </>
           )}
+          <View style={s.buttons} onLayout={(e) => setBtnsY(e.nativeEvent.layout.y)}>
+            {kind === 'location' ? (
+              <>
+                <PrimerButton label="Allow once" onPress={allow} />
+                <View onLayout={onTarget}><PrimerButton label="Allow while using app" onPress={allow} solid />{pointer}</View>
+              </>
+            ) : (
+              <>
+                <View onLayout={onTarget}><PrimerButton label="Allow" onPress={allow} solid />{pointer}</View>
+                <PrimerButton label="Allow in scheduled summary" onPress={allow} />
+              </>
+            )}
+            <PrimerButton label="Don't allow" onPress={onCancel} quiet />
+          </View>
         </View>
       </Animated.View>
     </Modal>
   );
 }
 
-type FingerStyle = { transform: { translateX: Animated.AnimatedInterpolation<number> }[] };
-
-function AlertButton({ label, onPress, finger, style, textStyle }: {
-  label: string;
-  onPress: () => void;
-  finger?: FingerStyle;
-  style?: object;
-  textStyle?: object;
-}) {
+function PrimerButton({ label, onPress, solid, quiet }: { label: string; onPress: () => void; solid?: boolean; quiet?: boolean }) {
   return (
-    <View>
-      <Pressable onPress={onPress} style={({ pressed }) => [s.btn, style, pressed && s.pressed]}
-        accessibilityRole="button" accessibilityLabel={label}>
-        <Text style={[s.btnText, textStyle]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
-      </Pressable>
-      {finger ? <Animated.Text pointerEvents="none" style={[s.finger, finger]}>👉</Animated.Text> : null}
-    </View>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed }) => [s.btn, solid && s.btnSolid, quiet && s.btnQuiet, pressed && { opacity: 0.7 }]}>
+      <Text style={[s.btnText, solid && { color: colors.bg }, quiet && s.btnQuietText]} numberOfLines={1} adjustsFontSizeToFit>
+        {brand(label)}
+      </Text>
+    </Pressable>
   );
 }
 
-// Blue rounded square with the location arrow and a small "hand" badge, like
-// the icon iOS 26 puts on its location alert.
-function LocationIcon() {
-  return (
-    <Svg width={74} height={70} viewBox="0 0 74 70">
-      <Rect x={0} y={0} width={64} height={64} rx={16} fill="#3D8EF7" />
-      <Path d="M48 15 L17 29 L31 33 L35 47 Z" fill="#fff" strokeLinejoin="round" stroke="#fff" strokeWidth={2} />
-      <Rect x={42} y={38} width={32} height={32} rx={9} fill="#2F7FEA" stroke="#F2E36C" strokeWidth={2.5} />
-      <G fill="#fff">
-        <Rect x={50} y={45} width={3.2} height={12} rx={1.6} />
-        <Rect x={54.2} y={43} width={3.2} height={14} rx={1.6} />
-        <Rect x={58.4} y={44} width={3.2} height={13} rx={1.6} />
-        <Rect x={62.6} y={46.5} width={3.2} height={11} rx={1.6} />
-        <Rect x={50} y={53} width={15.8} height={10} rx={4.5} />
-        <Rect x={45.5} y={52} width={3.2} height={8} rx={1.6} transform="rotate(-35 47 56)" />
-      </G>
-    </Svg>
-  );
-}
-
-// A made-up street grid with a blue "you are here" dot. Not their real
+// A made-up street grid in ink, with the crosshair marker. Not their real
 // surroundings: we don't have a location until they say yes.
 function FakeMap({ width }: { width: number }) {
-  const h = 180;
-  const label = { fill: '#6B6B6B', fontSize: 11, fontWeight: '600' as const, letterSpacing: 1 };
+  const h = 150;
+  const label = { fill: colors.muted, fontSize: 9, fontWeight: '700' as const, letterSpacing: 1, fontFamily: 'DIN Alternate' };
   return (
     <View style={[s.map, { width, height: h }]}>
-      <Svg width={width} height={h} viewBox={`0 0 300 ${h}`} preserveAspectRatio="xMidYMid slice">
-        <Rect x={0} y={0} width={300} height={h} fill="#EFECE3" />
-        {/* Blocks with a hint of buildings. */}
-        <Rect x={8} y={60} width={70} height={42} fill="#E7E3D8" />
-        <Rect x={200} y={20} width={60} height={50} fill="#E7E3D8" />
-        <Rect x={95} y={120} width={58} height={50} fill="#E7E3D8" />
-        <Rect x={232} y={150} width={16} height={12} fill="#CFE3C4" />
-        <G stroke="#FFFFFF" strokeLinecap="round">
-          {/* Main streets. */}
-          <Line x1={-10} y1={52} x2={310} y2={52} strokeWidth={9} />
-          <Line x1={-10} y1={112} x2={160} y2={112} strokeWidth={7} />
-          <Line x1={86} y1={-10} x2={86} y2={190} strokeWidth={7} />
-          <Line x1={268} y1={-10} x2={268} y2={190} strokeWidth={8} />
-          <Line x1={130} y1={40} x2={240} y2={190} strokeWidth={9} />
-          {/* Side streets. */}
-          <Line x1={30} y1={52} x2={30} y2={190} strokeWidth={4} />
-          <Line x1={190} y1={-10} x2={190} y2={52} strokeWidth={4} />
-          <Line x1={230} y1={-10} x2={230} y2={190} strokeWidth={4} />
-          <Line x1={86} y1={150} x2={160} y2={150} strokeWidth={4} />
-          <Line x1={230} y1={92} x2={310} y2={92} strokeWidth={4} />
+      <Svg width={width - 2} height={h - 2} viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
+        <G fill={colors.ink} opacity={0.08}>
+          <Rect x={6} y={54} width={66} height={36} />
+          <Rect x={190} y={10} width={26} height={28} />
+          <Rect x={92} y={108} width={50} height={14} />
         </G>
-        <SvgText x={100} y={46} {...label}>MAPLE AVE</SvgText>
-        <SvgText x={40} y={107} {...label}>CEDAR ST</SvgText>
-        <SvgText {...label} x={0} y={0} transform="translate(178 100) rotate(54)">ORCHARD DR</SvgText>
-        <SvgText {...label} x={0} y={0} transform="translate(276 120) rotate(90)">ELM AVE</SvgText>
-        <SvgText {...label} x={0} y={0} transform="translate(22 170) rotate(-90)">BIRCH LN</SvgText>
-        {/* You are here. */}
-        <Circle cx={160} cy={82} r={26} fill="#3D8EF7" opacity={0.15} />
-        <Circle cx={160} cy={82} r={10} fill="#fff" />
-        <Circle cx={160} cy={82} r={7.5} fill="#2F7FEA" />
+        <G stroke={colors.ink} fill="none">
+          <Path d="M-5 44H305M-5 98H150M80 -5V155M262 -5V155M120 34L220 160" strokeWidth={2.5} />
+          <Path d="M28 44V155M180 -5V44M222 -5V155M80 128H150M222 80H305" strokeWidth={1} />
+        </G>
+        <SvgText x={94} y={39} {...label}>MAPLE AVE</SvgText>
+        <SvgText x={34} y={93} {...label}>CEDAR ST</SvgText>
+        <SvgText {...label} x={0} y={0} transform="translate(170 86) rotate(52)">ORCHARD DR</SvgText>
+        <SvgText {...label} x={0} y={0} transform="translate(268 100) rotate(90)">ELM AVE</SvgText>
+        <G stroke={colors.ink} strokeWidth={2}>
+          <Line x1={150} y1={56} x2={150} y2={96} />
+          <Line x1={130} y1={76} x2={170} y2={76} />
+        </G>
+        <Rect x={144} y={70} width={12} height={12} fill={colors.bg} stroke={colors.ink} strokeWidth={2} />
+        <SvgText x={160} y={68} fill={colors.ink} fontSize={13} fontWeight="700" letterSpacing={1} fontFamily="DIN Condensed">YOU</SvgText>
       </Svg>
-      <View style={s.precise}>
-        <Svg width={13} height={13} viewBox="0 0 24 24">
-          <Path d="M21 3 L3 10.5 L11 13 L13.5 21 Z" fill="#1F7AF0" />
-        </Svg>
-        <Text style={s.preciseText}>Precise: On</Text>
-      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  dim: { backgroundColor: 'rgba(40,34,0,0.22)' },
-  // iOS centres its alerts on the screen, so the preview does too.
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  caption: {
-    position: 'absolute', top: 58, left: 24, right: 24, textAlign: 'center',
-    color: 'rgba(20,18,10,0.7)', fontSize: 13, ...fonts.alternate, letterSpacing: 1, textTransform: 'uppercase',
-  },
-  card: {
-    backgroundColor: '#F2E36C', borderRadius: 36, paddingBottom: 16,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.7)',
-    shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 10 },
-  },
-  head: { paddingHorizontal: 26, paddingTop: 26 },
-  // System font on purpose: it has to match the real alert (Decision #29/#46).
-  title: { fontSize: 21, fontWeight: '600', color: '#000', lineHeight: 26 },
-  msg: { marginTop: 10, fontSize: 17, color: 'rgba(70,64,30,0.62)', lineHeight: 23 },
-  map: { marginTop: 22, alignSelf: 'center', borderRadius: 22, overflow: 'hidden' },
-  precise: {
-    position: 'absolute', top: 10, left: 10, flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: '#fff', borderRadius: 16, paddingHorizontal: 11, paddingVertical: 6,
-  },
-  preciseText: { fontSize: 15, color: '#1F7AF0', fontWeight: '600' },
-  buttons: { marginTop: 24, paddingHorizontal: 16, gap: 9 },
-  btn: { height: 48, borderRadius: 24, paddingHorizontal: 14, backgroundColor: 'rgba(120,100,0,0.13)', alignItems: 'center', justifyContent: 'center' },
-  btnDont: { backgroundColor: 'rgba(60,56,30,0.42)' },
-  btnGrey: { backgroundColor: 'rgba(90,85,60,0.28)' },
-  btnBlue: { backgroundColor: '#3A84EE' },
-  btnBlueText: { color: '#fff' },
-  pressed: { opacity: 0.6 },
-  btnText: { fontSize: 19, color: '#000', fontWeight: '500' },
-  finger: { position: 'absolute', left: -44, top: 4, fontSize: 34 },
+  dim: { backgroundColor: 'rgba(26,26,20,0.55)' },
+  card: { position: 'absolute', backgroundColor: colors.bg, borderWidth: 2, borderColor: colors.ink, padding: PAD },
+  tag: { flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 8, borderBottomWidth: 1, borderColor: colors.ink },
+  tagText: { ...fonts.alternate, fontSize: 12, letterSpacing: 1.5, color: colors.muted },
+  title: { ...fonts.condensed, fontSize: 30, lineHeight: 31, letterSpacing: 1, color: colors.ink, marginTop: 14 },
+  body: { ...fonts.alternate, fontSize: 14, lineHeight: 19, letterSpacing: 0.4, color: colors.ink, marginTop: 10 },
+  u: { textDecorationLine: 'underline' },
+  map: { marginTop: 14, borderWidth: 1, borderColor: colors.ink, overflow: 'hidden' },
+  // Same height and gap as the iOS 26 alert's buttons, so the target lines up.
+  buttons: { marginTop: 16, gap: 9 },
+  btn: { height: 48, borderWidth: 1, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  btnSolid: { backgroundColor: colors.ink },
+  btnQuiet: { borderColor: 'transparent', height: 38 },
+  btnText: { ...fonts.condensed, fontSize: 19, letterSpacing: 1.5, color: colors.ink, ...capsNudge(19) },
+  btnQuietText: { color: colors.muted, fontSize: 16 },
+  finger: { position: 'absolute', left: -46, top: 5, fontSize: 32 },
 });
