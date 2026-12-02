@@ -178,11 +178,10 @@ export default function Home() {
         ) : null
       ) : showCard && open ? (
         <Animated.View style={{ opacity: firstGlow, transform: [{ translateY: firstGlow.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
-          <Card>
-            <Text style={s.nextTitle}>Check-in open · closes in</Text>
-            <Text style={s.nextClock}>{countdown(open.closesAt)}</Text>
-            <Small>Your exact spot is used for the score and then thrown away.</Small>
-            <Button title="Check in" busy={busy === 'ping'} onPress={() => log('ping')} />
+          {/* No border or sub line; the closing clock rides in the button. */}
+          <Card style={s.openCard}>
+            <Text style={s.nextTitle}>Check-in now</Text>
+            <Button title={`Check in ${countdown(open.closesAt)}`} busy={busy === 'ping'} onPress={() => log('ping')} />
           </Card>
         </Animated.View>
       ) : null}
@@ -241,7 +240,7 @@ const s = StyleSheet.create({
   big: { ...font.huge, lineHeight: 104, marginBottom: -6, color: colors.ink },
   nextTitle: { ...font.h2, color: colors.ink },
   // Countdown in clock digits (think the TV show 24): fixed-width so it doesn't jitter.
-  nextClock: { ...font.value, fontSize: 22, color: colors.ink },
+  openCard: { borderWidth: 0, paddingHorizontal: 0 },
   // One ruled strip, two leaderboard-style cells side by side.
   friesCard: { flexDirection: 'row', paddingVertical: 0, gap: 0 },
   friesCell: { flex: 1 },
