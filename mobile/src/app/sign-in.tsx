@@ -37,14 +37,14 @@ export default function SignIn() {
           {/* The map takes whatever height is left (bug report #40). */}
           <View style={s.map}><WelcomeMap /></View>
           <H2>{SLIDES[0]}</H2>
-          {/* Bug report #87. */}
-          <Small>Your location is never shared.</Small>
         </>
       ) : (
         <>
           {/* A picture per slide: friends overtaking on the board, then a pin dropping on the record spot (bug report #49). */}
           <View style={s.picture}>{i === 1 ? <LeaderboardDemo /> : <PinDropDemo />}</View>
           <H2>{SLIDES[i]}</H2>
+          {/* Under the check-in slide, where location comes up (bug reports #87, #92). */}
+          {last ? <Small>Your location is never shared.</Small> : null}
         </>
       )}
       {/* Extra room above the button, like Home's (bug report #40). */}
