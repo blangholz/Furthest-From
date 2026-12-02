@@ -38,6 +38,11 @@ shared sign-in.
 5. Deploy the push sender (`brew install supabase/tap/supabase`, `supabase login`,
    `supabase link --project-ref <project-ref>`):
    `supabase functions deploy push-dispatch --no-verify-jwt`.
+   Cloud bug desk (Decision #53, optional): `BUG_DESK_TOKEN=$(openssl rand -hex 32)`, put it and
+   `BUG_DESK_URL=https://<ref>.supabase.co/functions/v1/bug-desk` in `.env.local`, then
+   `supabase secrets set BUG_DESK_TOKEN=...` and `supabase functions deploy bug-desk --no-verify-jwt`.
+   GitHub secrets for `.github/workflows/ota.yml`: `EXPO_TOKEN`, `BUG_DESK_URL`, `BUG_DESK_TOKEN`
+   (`gh secret set NAME`). See `docs/cloud-bug-desk.md`.
 6. Load the stores, spots and state/country shapes (first time with `--regions`):
    ```bash
    python3 pipeline/fff_data.py sql --regions > /tmp/load.sql

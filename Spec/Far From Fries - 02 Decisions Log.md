@@ -77,6 +77,7 @@ aliases:
 | 50 | First check-in window | Its own 1-minute window, apart from 1:20 PM; counts fully (points, streak, Extra Fries); missing it costs nothing; the 1:20 PM check-in still comes either way (supersedes the "that day's check-in" part of #47) |
 | 51 | Launch sign-in | Phone number + SMS code (Twilio Verify) only, from app version 0.2.0; 0.1.0 keeps email; fresh leaderboard at 0.2.0 (supersedes #23) |
 | 52 | Sign-in phone numbers | US (+1) numbers only; no country-code entry (refines #51) |
+| 53 | Cloud bug desk | A cloud agent can handle phone bug reports with only repo push access and a narrow BUG_DESK_TOKEN (bug-desk Edge Function); a GitHub Action ships "(bug report #N)" fixes over the air and marks them fixed (refines #42) |
 
 ---
 
@@ -494,6 +495,16 @@ Topic: Sign-in phone numbers
 Question: Can players sign in with a phone number from outside the US? (bug report #88)
 Decision: (2026-12-01) No. The phone step takes US (+1) numbers only: ten digit boxes, a pasted or autofilled +1 is dropped, and the "Outside the US, start with +" line is gone. Refines #51. Play abroad still works as in #2 for players who signed up with a US number.
 Rationale: Ben's call: "We're US only."
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #53**
+Topic: Cloud bug desk
+Question: Can bug reports be handled while Ben is away from his Mac, without giving a cloud agent the Supabase service role key or the Expo login?
+Decision: (2026-12-01) Yes. The `bug-desk` Edge Function lists, claims (atomic new -> seen) and re-marks bug reports for anyone holding `BUG_DESK_TOKEN`, and hands back screenshots as 1-hour signed links. It reaches nothing else. Cloud agents (Duet) use `scripts/bug-desk-cloud.mjs`, commit one fix per report with `(bug report #N)` and push. `.github/workflows/ota.yml` ships pushes that contain such commits (tsc + jest, EAS Update to `production`) and then marks those reports fixed. Pushes without a bug report commit don't ship, so Ben's own OTA stays manual. The Mac `/bug-desk` window still works, and both can run at once. Reports are not GitHub issues because the repo is public. Refines #42. Prompt: `docs/cloud-bug-desk.md`.
+Rationale: Ben wants the phone -> Claude -> phone loop to keep going when he is away from the computer, and the service role key opens a Supabase project other apps share.
 Status: `decided`
 Phase decided: Build
 

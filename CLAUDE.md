@@ -42,6 +42,9 @@ and stays silent, except that with reports waiting and no desk open it asks for 
 to `/bug-desk`. Never start a watcher in a working window. Listing claims reports (new -> seen in one UPDATE);
 `--peek` lists without claiming, `--mark new <ids>` releases one, `--mark fixed <ids>` when done, `--desk` shows the desk.
 The script needs `SUPABASE_SERVICE_ROLE_KEY` in the gitignored `.env.local`.
+Away from the Mac (Decision #53): a cloud agent (Duet) runs `docs/cloud-bug-desk.md` with only repo push access and
+`BUG_DESK_TOKEN`, through the `bug-desk` Edge Function and `scripts/bug-desk-cloud.mjs`. `.github/workflows/ota.yml` ships
+pushes that contain `(bug report #N)` commits and marks those reports fixed. Other pushes don't ship.
 Each report carries `context.build` (git SHA, dev/build/ota); the script prints how many mobile
 commits behind HEAD it is, so check `git log <sha>..HEAD -- mobile` before chasing a stale bug.
 Ship JS-only fixes over the air: commit, then `node scripts/ota.mjs` (tsc + jest, then EAS Update
