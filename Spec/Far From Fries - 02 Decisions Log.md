@@ -78,6 +78,7 @@ aliases:
 | 51 | Launch sign-in | Phone number + SMS code (Twilio Verify) only, from app version 0.2.0; 0.1.0 keeps email; fresh leaderboard at 0.2.0 (supersedes #23) |
 | 52 | Sign-in phone numbers | US (+1) numbers only; no country-code entry (refines #51) |
 | 53 | Cloud bug desk | A cloud agent can handle phone bug reports with only repo push access and a narrow BUG_DESK_TOKEN (bug-desk Edge Function); a GitHub Action ships "(bug report #N)" fixes over the air and marks them fixed (refines #42) |
+| 54 | Location primer, iOS 26 look | The location step shows a full-size look-alike of the iOS 26 alert (fake street map, real button labels, 👉 at Allow While Using App) before the real prompt; notifications stay direct (refines #29) |
 
 ---
 
@@ -505,6 +506,16 @@ Topic: Cloud bug desk
 Question: Can bug reports be handled while Ben is away from his Mac, without giving a cloud agent the Supabase service role key or the Expo login?
 Decision: (2026-12-01) Yes. The `bug-desk` Edge Function lists, claims (atomic new -> seen) and re-marks bug reports for anyone holding `BUG_DESK_TOKEN`, and hands back screenshots as 1-hour signed links. It reaches nothing else. Cloud agents (Duet) use `scripts/bug-desk-cloud.mjs`, commit one fix per report with `(bug report #N)` and push. `.github/workflows/ota.yml` ships pushes that contain such commits (tsc + jest, EAS Update to `production`) and then marks those reports fixed. Pushes without a bug report commit don't ship, so Ben's own OTA stays manual. The Mac `/bug-desk` window still works, and both can run at once. Reports are not GitHub issues because the repo is public. Refines #42. Prompt: `docs/cloud-bug-desk.md`.
 Rationale: Ben wants the phone -> Claude -> phone loop to keep going when he is away from the computer, and the service role key opens a Supabase project other apps share.
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #54**
+Topic: Location primer, iOS 26 look
+Question: Should the location step show a preview of the iOS alert before the real one, after it was dropped earlier on Dec 1?
+Decision: (2026-12-01) Yes, for location only. Tapping Share location opens a full-size look-alike of the iOS 26 location alert in the same spot as the real one: blue location icon, left-aligned title, the real usage string, a made-up street map with a blue dot and "Precise: On", and pill buttons with the real labels. A 👉 points at Allow While Using App. Allow While Using App and Allow Once open the real prompt; Don't Allow closes the preview. The "iOS will ask next" caption stays above the card. The "Your score is the distance..." paragraph is gone from the step. Refines #29 (whose primer buttons said "Continue"). Notifications still go straight to the real prompt.
+Rationale: Ben wants the player's thumb already on the right button when the real alert appears. The caption is the guard against App Review's rule about primers impersonating the system alert.
 Status: `decided`
 Phase decided: Build
 

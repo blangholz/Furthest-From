@@ -26,6 +26,7 @@ import { Body, Button, Card, Small, Title } from '@/ui/kit';
 import { capsNudge, colors, font, fonts, radius, space } from '@/ui/theme';
 import { StepScreen, useFocusOnEnter, type Primary } from '@/ui/Steps';
 import { LocationOffBody, locationOffPrimary } from '@/ui/LocationGate';
+import { PermissionPrimer, primerSupported } from './PermissionPrimer';
 
 export type StepProps = { next: () => void };
 export type Step = { key: string; Component: (p: StepProps) => React.ReactElement };
@@ -93,12 +94,18 @@ function LocationStep({ next }: StepProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
 
-  // No look-alike preview first: the button goes straight to the real iOS alert.
-  const ask = async () => {
-    const granted = await requestLocation().catch(() => false);
+  // On iOS a full-size look-alike of the alert comes first (PermissionPrimer);
+  // its "Allow While Using App" opens the real one in the same spot.
+  const [primer, setPrimer] = useState(false);
+  const after = async (granted: boolean) => {
+    setPrimer(false);
     const now = await readLocationAccess().catch(() => (granted ? 'granted' as const : 'blocked' as const));
     setState(now);
     if (now === 'granted') go();
+  };
+  const ask = async () => {
+    if (primerSupported) setPrimer(true);
+    else after(await requestLocation().catch(() => false));
   };
 
   if (state === 'blocked' || state === 'services-off') {
@@ -116,11 +123,12 @@ function LocationStep({ next }: StepProps) {
     <StepScreen primary={primary}>
       <Title>Location is how you play</Title>
       <DistanceDiagram />
-      <Body>Your score is the distance from where you are to the nearest McDonald's, so McFarthest needs your location to work. It isn't optional: without it there's no game.</Body>
       {/* Bug report #86. */}
       <Body>Friends don't see your location, just how far you are from a McDonald's.</Body>
       <Small>It's only read while the app is open: to show your live distance, check in, or claim a spot. No background tracking.</Small>
       <Small>Your exact spot is used to work out the distance and then thrown away. It's never saved or shown to anyone.</Small>
+      <PermissionPrimer visible={primer} request={() => requestLocation().catch(() => false)}
+        onDone={after} onCancel={() => setPrimer(false)} />
     </StepScreen>
   );
 }
