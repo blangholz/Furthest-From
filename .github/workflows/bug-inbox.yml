@@ -1,0 +1,65 @@
+name: Bug inbox (hourly)
+
+# Decision #53, cloud version: every hour, claim new phone bug reports through the bug-desk Edge
+# Function and file them in the PRIVATE inbox repo, where the hourly Duet routine picks them up.
+# Also applies the status requests the routine leaves in the inbox. This repo is public, so
+# reports never land here. Schedules only run from the default branch, so this file lives on
+# main too; the scripts always come from the app branch.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: bug-inbox
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/far-from-fries-app
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check out the inbox
+        id: inbox
+        env:
+          BUG_INBOX_TOKEN: ${{ secrets.BUG_INBOX_TOKEN }}
+          BUG_INBOX_REPO: ${{ vars.BUG_INBOX_REPO || 'blangholz/mcfarthest-bug-inbox' }}
+        run: |
+          if [ -z "$BUG_INBOX_TOKEN" ]; then echo "::error::BUG_INBOX_TOKEN secret is not set"; exit 1; fi
+          git clone --quiet "https://x-access-token:${BUG_INBOX_TOKEN}@github.com/${BUG_INBOX_REPO}.git" inbox
+          cd inbox
+          git checkout -B main --quiet
+          git config user.name "McFarthest bug inbox"
+          git config user.email "bug-inbox@users.noreply.github.com"
+
+      - name: Claim reports and apply requests
+        env:
+          BUG_DESK_URL: ${{ secrets.BUG_DESK_URL }}
+          BUG_DESK_TOKEN: ${{ secrets.BUG_DESK_TOKEN }}
+        run: node scripts/bug-inbox-sync.mjs inbox
+
+      # Runs even if the sync step failed partway, so reports it already claimed are not lost.
+      - name: Save the inbox
+        if: always() && steps.inbox.outcome == 'success'
+        working-directory: inbox
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Inbox unchanged."; exit 0; fi
+          git commit --quiet -m "Bug inbox sync $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do
+            git push --quiet origin HEAD:main && exit 0
+            sleep $((i * 5)); git pull --quiet --rebase origin main || true
+          done
+          echo "::error::Could not push the inbox"; exit 1

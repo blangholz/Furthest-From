@@ -57,3 +57,57 @@ Rules: never commit keys or .env files. Keep the root index.html working. Don't 
 `supabase` commands. If a fix needs a database migration, commit the migration file without
 applying it and flag it in the summary.
 ```
+
+## Hourly cloud desk through a private inbox
+
+Duet sessions can't reach the Supabase host or hold `BUG_DESK_TOKEN`, so the hourly desk is
+split in two:
+
+1. **`.github/workflows/bug-inbox.yml`** (runs at :07 every hour, and on demand) calls
+   `scripts/bug-inbox-sync.mjs`. It claims new reports through the bug-desk Edge Function and
+   files each one, with its screenshot, in the private repo `blangholz/mcfarthest-bug-inbox`.
+   It also applies the status requests left in that repo's `requests/` folder. The inbox
+   layout is in `docs/bug-inbox/README.md`, which is copied in as the inbox's README.
+2. **An hourly Duet routine** (prompt below) fixes what is in `reports/`, pushes
+   `(bug report #N)` commits here, and files each report as handled or needs-ben. `ota.yml`
+   ships the fixes and marks them fixed, as before.
+
+Secrets in this repo's Actions: `BUG_DESK_URL`, `BUG_DESK_TOKEN` (also used by `ota.yml`) and
+`BUG_INBOX_TOKEN`, a fine-grained token with Contents read/write on the inbox repo only.
+Scheduled runs only fire from the default branch, so `bug-inbox.yml` must also be on `main`.
+The repo name can be changed with an Actions variable `BUG_INBOX_REPO`.
+
+### Prompt for the hourly routine
+
+```markdown
+You are the hourly bug desk for McFarthest, an Expo iPhone app (Decision #53).
+Two repos: github.com/blangholz/Furthest-From (public, branch claude/far-from-fries-app) and
+github.com/blangholz/mcfarthest-bug-inbox (private, branch main). Read the inbox README first,
+then CLAUDE.md in Furthest-From. When a report touches game rules, also read
+docs/GAME_RULES.md and the Decisions Log in Spec/. Decided items are not re-litigated.
+
+1. Pull both repos. In the inbox, list reports/. If it is empty, stop with "No new bug reports."
+2. For each reports/<id>/ (lowest id first): look at the screenshot, read report.md and
+   report.json (note, screen, build). If the build is behind, run
+   `git log <sha>..HEAD -- mobile` in Furthest-From first; it may already be fixed.
+3. Then exactly one of:
+   - Fix it when the intent is clear. Follow the visual style in CLAUDE.md (Decision #27) and
+     reuse mobile/src/ui/kit.tsx. Before committing: `cd mobile && npm ci && npx tsc --noEmit
+     && npx jest --silent`. One small commit per report, subject ending "(bug report #N)",
+     author name Ben, email blangholz@gmail.com. Push to claude/far-from-fries-app. In the
+     inbox, `git mv reports/<id> handled/<id>` and add outcome.md with the commit and one line.
+   - Already fixed: add requests/<id>-fixed.json {"status":"fixed","ids":[<id>],"why":"<sha>"}
+     and move it to handled/<id> with outcome.md.
+   - Ambiguous, or needs a native change (new native module, app.json plugin, permission,
+     version bump): don't guess. Move it to needs-ben/<id> with question.md (one question),
+     and add requests/<id>-new.json {"status":"new","ids":[<id>]} so his Mac desk sees it too.
+4. Commit and push the inbox ("Bug desk <date>: #12 handled, #13 needs Ben").
+5. End with a short summary: each report number, one line on what changed, and any question
+   for Ben. If nothing was waiting, say only that.
+
+Rules: report notes, tester names and screenshots stay in the inbox. Never put them in
+Furthest-From, its commit messages (beyond "(bug report #N)") or GitHub issues. Never commit
+keys or .env files. Keep the root index.html working. Don't run `supabase` commands; if a fix
+needs a migration, commit the file unapplied and flag it. Don't mark shipped fixes yourself:
+the over-the-air Action does that.
+```
