@@ -1,5 +1,5 @@
 begin;
-select plan(52);
+select plan(58);
 
 -- ids
 \set ana '''00000000-0000-0000-0000-00000000000a'''
@@ -79,6 +79,26 @@ select is((select count(*)::int from fff.leaderboard('global', 'all') where disp
 select is((select count(*)::int from fff.leaderboard('global', 'season') where is_me), 1, 'you still see yourself after a fresh start');
 select t_admin();
 update fff.game_settings set board_since = null;
+-- A week with no check-in drops you off the board (others can't see you); points are kept.
+update fff.logs set logged_at = logged_at - interval '6 days' where user_id = :ana;
+select t_as(:cy);
+select is((select count(*)::int from fff.leaderboard('global', 'season') where display_name = 'Ana'), 1, 'six days quiet: still on the board');
+select t_admin();
+update fff.logs set logged_at = logged_at - interval '2 days' where user_id = :ana;
+select t_as(:cy);
+select is((select count(*)::int from fff.leaderboard('global', 'season') where display_name = 'Ana'), 0, 'eight days quiet: off the board');
+select t_as(:ana);
+select is((select count(*)::int from fff.leaderboard('global', 'season') where is_me and points > 0), 1, 'you still see yourself, points kept');
+select is((fff.my_status() ->> 'on_board')::boolean, false, 'my_status says you are off the board');
+select t_admin();
+update fff.game_settings set board_inactive_days = null;
+select t_as(:cy);
+select is((select count(*)::int from fff.leaderboard('global', 'season') where display_name = 'Ana'), 1, 'null board_inactive_days turns the rule off');
+select t_as(:ana);
+select is((fff.my_status() ->> 'on_board')::boolean, true, 'on_board is true with the rule off');
+select t_admin();
+update fff.game_settings set board_inactive_days = 7;
+update fff.logs set logged_at = logged_at + interval '8 days' where user_id = :ana;
 select t_admin();
 
 -- Extra Fries: earn at 5 credits, spend for a Passport log in Iceland

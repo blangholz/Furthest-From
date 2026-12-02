@@ -2,7 +2,8 @@
 // Current season only for now (no all-time view). Reloads when Home gains focus, on
 // pull-to-refresh (Home bumps refreshKey), when the app comes back to the foreground, and
 // live whenever anyone checks in (the "fff-board" broadcast), so a friend who just joined
-// shows up without a restart.
+// shows up without a restart. Anyone without a check-in in the last week is left off
+// (fff_private.on_board); you always see your own row, with a note when others can't.
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type LeaderRow } from '@/lib/api';
@@ -91,6 +92,9 @@ export function Leaderboard({ refreshKey = 0 }: { refreshKey?: number }) {
               ))}
             </Rows>
           )}
+          {status && !status.onBoard && rows !== 'failed' ? (
+            <Body muted>Only you can see your row. Check in to get back on the board; your points are kept.</Body>
+          ) : null}
         </Card>
       )}
       <RulesSheet visible={rulesOpen} onClose={() => setRulesOpen(false)} />

@@ -55,6 +55,7 @@ export function supabaseApi(db: NonNullable<typeof supabase>): Api {
         season: { name: s.season?.name, endsAt: s.season?.ends_at },
         seasonPoints: num(s.season_points),
         allTimePoints: num(s.all_time_points),
+        onBoard: s.on_board !== false, // older servers don't send it: treat as on the board
       } satisfies Status;
     },
 

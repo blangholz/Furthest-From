@@ -26,6 +26,8 @@ export type Status = {
   season: { name: string; endsAt: string };
   seasonPoints: number;
   allTimePoints: number;
+  /** Others see you on the leaderboard: you checked in within the last week (boardInactiveDays). */
+  onBoard: boolean;
 };
 
 export type LogResult = {

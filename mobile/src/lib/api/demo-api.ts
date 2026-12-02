@@ -78,6 +78,12 @@ function tickPings(s: DemoState, now = new Date()) {
 }
 
 /** Not offered yet (and nothing logged), or its one-minute window is open right now. */
+/** Like fff_private.on_board: any check-in within the last RULES.boardInactiveDays days. */
+function onBoard(s: DemoState, userId: string, now: Date) {
+  const cutoff = now.getTime() - RULES.boardInactiveDays * 86_400_000;
+  return s.logs.some((l) => l.userId === userId && new Date(l.loggedAt).getTime() > cutoff);
+}
+
 function firstDue(s: DemoState, now: Date) {
   if (!s.onboarded) return false;
   const first = s.pings.find((p) => p.date.startsWith('first-'));
@@ -141,6 +147,7 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
       season: { name: season, endsAt: '' },
       seasonPoints: sum(mine.filter((l) => seasonName(new Date(l.loggedAt)) === season)),
       allTimePoints: sum(mine),
+      onBoard: onBoard(s, ME, now),
     };
   },
 
@@ -298,7 +305,8 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
     const rows = ids.map((id) => {
       const ls = s.logs.filter((l) => l.userId === id && l.zone === 'scoring' && (period === 'all' || seasonName(new Date(l.loggedAt)) === season));
       return { userId: id, displayName: nameOf(s, id), points: ls.reduce((a, l) => a + l.distanceMi, 0), logs: ls.length, isMe: id === ME };
-    }).filter((r) => scope !== 'global' || r.logs > 0 || r.isMe); // like the server: global lists players who have scored
+    }).filter((r) => (scope !== 'global' || r.logs > 0 || r.isMe) // like the server: global lists players who have scored
+      && (r.isMe || onBoard(s, r.userId, new Date()))); // and drops anyone quiet for a week
     rows.sort((a, b) => b.points - a.points);
     return rows.map((r, i): LeaderRow => ({ ...r, rank: i + 1 }));
   },

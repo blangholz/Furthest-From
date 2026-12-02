@@ -12,6 +12,7 @@ export const RULES = {
   friesTtlDays: 14,
   globalMinFriends: 0, // 3 when friends return (game_settings.global_min_friends)
   mapRadiusMi: 25,
+  boardInactiveDays: 7, // no check-in for this long and you drop off the leaderboard (game_settings.board_inactive_days)
 } as const;
 
 export type Zone = 'scoring' | 'home' | 'passport';
