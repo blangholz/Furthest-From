@@ -27,10 +27,10 @@ function Root() {
   // On sign-in and every return to the app: report the time zone (the 1:20 PM ping
   // follows it), upload any logs saved while offline, and refresh the status.
   useEffect(() => {
-    if (!signedIn) {
-      clearStatus();
-      return;
-    }
+    // Cleared on both sides of sign-in: nothing loaded while signed out (an error, say)
+    // may survive into the signed-in app and flash the error screen.
+    clearStatus();
+    if (!signedIn) return;
     const sync = async () => {
       await api.ensureProfile().catch(() => {});
       await api.setTimeZone(deviceTimeZone()).catch(() => {});

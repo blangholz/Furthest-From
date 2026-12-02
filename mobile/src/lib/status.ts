@@ -1,5 +1,5 @@
 // The player's status (streak, open ping, Extra Fries...), shared by every screen.
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { api, type Status } from './api';
 
 // Give up on a status request after this long, so a dead connection shows an error
@@ -63,10 +63,10 @@ export function subscribeStatus(l: () => void) {
 }
 export const statusSnapshot = () => snap;
 
+// Reading only: no load on mount. The root layout loads the status once you're signed in
+// (and on every return to the app). A load fired on mount while signed out fails with
+// not_signed_in, and that error flashed "Couldn't load your game" right after sign-in.
 export function useStatus() {
   const s = useSyncExternalStore(subscribeStatus, statusSnapshot);
-  useEffect(() => {
-    if (!snap.status) refreshStatus();
-  }, []);
   return { status: s.status, error: s.error, refresh: refreshStatus };
 }
