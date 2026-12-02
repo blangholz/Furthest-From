@@ -40,7 +40,38 @@ ol,ul{list-style:none;margin:0;padding:0}
 .box h2{margin:0 0 8px}
 .box p{margin:8px 0 0}
 .note{margin-top:16px}
-.cta{display:block;background:var(--ink);color:var(--bg);text-align:center;padding:18px 16px 14px;font-size:24px;margin-top:40px;text-decoration:none}
+.cta{display:block;background:var(--ink);color:var(--bg);text-align:center;padding:18px 16px 14px;font-size:24px;letter-spacing:.08em;text-decoration:none}
+.pitch{margin-top:56px;display:flex;flex-direction:column;gap:20px}
+h2.big{font-size:clamp(32px,8vw,44px);line-height:1;margin:0;letter-spacing:.04em;text-wrap:balance}
+.soon{font-size:clamp(56px,15vw,88px);line-height:.92;margin:0;letter-spacing:.02em;text-wrap:balance}
+.demo{max-width:440px;width:100%}
+.up{text-transform:uppercase}
+.card{border:1px solid var(--ink);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.cardlabel{margin:0;font-size:12px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase}
+.board{position:relative;height:184px;transition:opacity .3s ease}
+.board i{position:absolute;left:0;right:0;height:1px;background:var(--ink)}
+.lb{position:absolute;left:0;right:0;top:1px;height:45px;background:var(--bg);display:flex;align-items:center;gap:8px;transition:transform .6s cubic-bezier(.65,0,.35,1)}
+.lb.snap{transition:none}
+.lb .nm{font-size:15px;line-height:21px;letter-spacing:.4px;text-transform:uppercase}
+.lb.you>.nm{text-shadow:.7px 0 0 var(--ink)}
+.lb .sp{flex:1}
+.lb .pt{font-size:20px;letter-spacing:1px;padding:5px 4px 0;font-variant-numeric:tabular-nums}
+.lit{position:absolute;inset:0 -8px;padding:0 8px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s ease-in-out;pointer-events:none}
+.lit .nm{text-shadow:.7px 0 0 var(--bg)}
+.stage{height:290px;display:flex;flex-direction:column;justify-content:center}
+.ph{transition:opacity .35s cubic-bezier(.33,1,.68,1),transform .35s cubic-bezier(.33,1,.68,1)}
+.ph.off{transition:none;opacity:0}
+.banner{background:var(--ink);color:var(--bg);padding:12px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:21px}
+.btop{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.ct{font-size:24px}.clock{font-size:22px;font-variant-numeric:tabular-nums}
+.small{font-size:12px;line-height:16px}
+.btn{background:var(--ink);color:var(--bg);min-height:56px;display:flex;align-items:center;justify-content:center;font-size:22px;letter-spacing:2px;padding-top:4px;transition:opacity .15s,transform .15s}
+.btn.tap{opacity:.6;transform:scale(.97)}
+.pts{font-size:40px;font-variant-numeric:tabular-nums}
+.rrow{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 0;border-top:1px solid var(--ink)}
+.rrow:first-of-type{border-top:0}
+.rrow span:first-child{flex:1;font-size:15px}
+.rrow .cond{font-size:20px;padding-top:5px;font-variant-numeric:tabular-nums}
 footer{margin-top:40px;border-top:1px solid var(--ink);padding-top:16px;font-size:13px;color:var(--muted)}
 footer a{color:var(--ink)}
 @media (max-width:420px){.rules div{grid-template-columns:1fr;gap:2px}}
@@ -54,17 +85,44 @@ footer a{color:var(--ink)}
 </header>
 
 <p class="stat cond">119.8 <small>mi</small></p>
-<h1 class="cond">In the lower 48, the furthest you can get from a McDonald&#39;s is 119.8 miles.</h1>
+<h1 class="cond">Is the furthest you can get from a McDonald&#39;s in the lower 48.</h1>
 <svg class="diagram" viewBox="0 0 600 90" role="img" aria-label="A dashed line from you to the nearest McDonald&#39;s">
   <line x1="40" y1="48" x2="548" y2="48" stroke="#1A1A14" stroke-width="2" stroke-dasharray="8 8"/>
   <circle cx="32" cy="48" r="12" fill="#1A1A14"/>
   <text x="32" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">You</text>
   <g transform="translate(540 26) scale(.07)"><path fill="#1A1A14" d="M55 223a257 200 0 0 1 515 0z"/><rect x="26" y="266" width="572" height="85" rx="42.5" fill="#1A1A14"/><path fill="#1A1A14" d="M55 395h515v30a55 55 0 0 1-55 55H110a55 55 0 0 1-55-55z"/></g>
-  <text x="562" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">Fries</text>
+  <text x="562" y="84" text-anchor="middle" class="cond" font-size="15" fill="#1A1A14">McDonalds</text>
 </svg>
-<p class="lede">Compete with your friends to see who spends the most time furthest from McDonald&#39;s.</p>
-<p class="lede">Once a day at 1:20 PM, report your location and earn points per mile for how far you are from a McDonald&#39;s.</p>
-<p class="label note">Your location is never shared.</p>
+<p class="label note">Your location is never shared. Only your distance from a McDonalds.</p>
+
+<section class="pitch" aria-label="Compete with your friends">
+  <h2 class="cond big">Compete with your friends to see who spends the most time furthest from McDonald&#39;s.</h2>
+  <div class="card demo">
+    <p class="cardlabel" id="season">Season</p>
+    <div class="board" id="board" role="img" aria-label="A leaderboard: you check in 33 miles out and pass Sam for second place">
+      <i style="top:46px"></i><i style="top:92px"></i><i style="top:138px"></i>
+      <div class="lb" data-i="0"><span class="nm"></span><span class="sp"></span><span class="pt cond"></span></div>
+      <div class="lb" data-i="1"><span class="nm"></span><span class="sp"></span><span class="pt cond"></span></div>
+      <div class="lb" data-i="3"><span class="nm"></span><span class="sp"></span><span class="pt cond"></span></div>
+      <div class="lb you" data-i="2"><span class="nm"></span><span class="sp"></span><span class="pt cond"></span>
+        <div class="lit"><span class="nm"></span><span class="sp"></span><span class="pt cond"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pitch" aria-label="Once a day at 1:20 PM">
+  <h2 class="cond big">Once a day at 1:20 PM, report your location and earn points per mile for how far you are from a McDonald&#39;s.</h2>
+  <div class="stage demo" role="img" aria-label="A check-in: at 1:20 PM the phone buzzes, you check in from Black Rock Desert, NV, 47.3 miles from the nearest McDonald&#39;s, and score 47.3 points">
+    <div class="ph" id="ci">
+      <div data-ph="notify" class="banner"><div class="btop"><span class="cond">McFarthest</span><span class="cond">1:20 PM</span></div><span class="up">Check-in is open. You have an hour. How far out are you?</span></div>
+      <div data-ph="card" class="card" hidden><span class="cond ct">Check-in open · closes in</span><span class="cond clock">59:46</span><span class="up small">Your exact spot is used for the score and then thrown away.</span><div class="btn cond" id="cibtn">Check in</div></div>
+      <div data-ph="result" class="card" hidden><span class="cardlabel">Signed · 1:20 PM</span><span class="cond pts" id="cipts">+0.0 points</span>
+        <div class="rrow"><span class="up">Place</span><span class="cond">Black Rock Desert, NV</span></div>
+        <div class="rrow"><span class="up">Distance</span><span class="cond" id="cimi">0.0 mi</span></div>
+        <div class="rrow"><span class="up">Streak</span><span class="cond" id="cistreak">5</span></div></div>
+    </div>
+  </div>
+</section>
 
 <h2 class="cond">How scoring works</h2>
 <dl class="rules">
@@ -84,12 +142,95 @@ footer a{color:var(--ink)}
 </section>
 
 <!-- TODO: swap for the App Store or public TestFlight link once one exists -->
-<p class="cta cond">Coming soon to iPhone</p>
+<section class="pitch" aria-label="Coming soon">
+  <p class="cond soon">Coming soon to iPhone</p>
+  <a class="cta cond" href="mailto:fries@getmcfarthest.com">Contact us</a>
+</section>
 
 <footer>
   <p>Not affiliated with or endorsed by McDonald&#39;s. Store locations are used only to measure distance.</p>
   <p><a href="/privacy">Privacy</a> &middot; <a href="/sms">Text message terms</a> &middot; <a href="mailto:fries@getmcfarthest.com">fries@getmcfarthest.com</a></p>
 </footer>
 </main>
+<script>
+// The app's two sign-in demos (mobile/src/ui/LeaderboardDemo.tsx and CheckInDemo.tsx), same timings.
+(function () {
+  var reduce = false;
+  try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var ease = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var tween = function (ms, set, done) {
+    var t0 = 0;
+    var step = function (now) { if (!t0) t0 = now; var x = Math.min(1, (now - t0) / ms); set(ease(x)); if (x < 1) requestAnimationFrame(step); else if (done) done(); };
+    requestAnimationFrame(step);
+  };
+  // Season label, named like the app's board.
+  var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric' }).formatToParts(new Date());
+  var m = +parts.find(function (p) { return p.type === 'month'; }).value, y = +parts.find(function (p) { return p.type === 'year'; }).value;
+  var name = m >= 3 && m <= 5 ? 'Spring ' + y : m >= 6 && m <= 8 ? 'Summer ' + y : m >= 9 && m <= 11 ? 'Fall ' + y : (function (s) { return 'Winter ' + s + '-' + String(s + 1).slice(2); })(m === 12 ? y : y - 1);
+  document.getElementById('season').textContent = 'Season · ' + name;
+
+  // Leaderboard: you score 33.2 and pass Sam.
+  var P = [{ n: 'Maya', p: 412.6 }, { n: 'Sam', p: 398.4 }, { n: 'You', p: 371.9, g: 33.2 }, { n: 'Jo', p: 288.0 }];
+  var board = document.getElementById('board');
+  var rows = {}; board.querySelectorAll('.lb').forEach(function (el) { rows[el.dataset.i] = el; });
+  var st = { g: 0, sw: false };
+  var draw = function () {
+    [0, 1, 2, 3].forEach(function (i) {
+      var rank = i === 2 ? (st.sw ? 2 : 3) : i === 1 ? (st.sw ? 3 : 2) : i + 1;
+      var slot = i === 2 ? (st.sw ? 1 : 2) : i === 1 ? (st.sw ? 2 : 1) : i;
+      var pts = (P[i].p + (i === 2 ? P[i].g * st.g : 0)).toFixed(1) + ' pts';
+      var el = rows[i];
+      el.style.transform = 'translateY(' + slot * 46 + 'px)';
+      el.querySelectorAll('.nm').forEach(function (n) { n.textContent = rank + '. ' + P[i].n; });
+      el.querySelectorAll('.pt').forEach(function (n) { n.textContent = pts; });
+    });
+  };
+  var lit = rows[2].querySelector('.lit');
+  var lb = function () {
+    setTimeout(function () {
+      lit.style.opacity = 1;
+      tween(1400, function (g) { st.g = g; draw(); }, function () {
+        st.sw = true; draw();
+        setTimeout(function () { lit.style.opacity = 0; }, 750);
+        setTimeout(function () {
+          board.style.opacity = 0;
+          setTimeout(function () {
+            board.querySelectorAll('.lb').forEach(function (el) { el.classList.add('snap'); });
+            st.g = 0; st.sw = false; draw();
+            setTimeout(function () {
+              board.querySelectorAll('.lb').forEach(function (el) { el.classList.remove('snap'); });
+              board.style.opacity = 1; setTimeout(lb, 300);
+            }, 60);
+          }, 300);
+        }, 3000);
+      });
+    }, 1200);
+  };
+
+  // Check-in: the 1:20 PM buzz, the card, the tap, the signed result counting up.
+  var ci = document.getElementById('ci'), btn = document.getElementById('cibtn');
+  var panes = {}; ci.querySelectorAll('[data-ph]').forEach(function (el) { panes[el.dataset.ph] = el; });
+  var setK = function (k) {
+    document.getElementById('cipts').textContent = '+' + (47.3 * k).toFixed(1) + ' points';
+    document.getElementById('cimi').textContent = (47.3 * k).toFixed(1) + ' mi';
+    document.getElementById('cistreak').textContent = k >= 1 ? '6' : '5';
+  };
+  var show = function (pane, from) {
+    Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== pane; });
+    ci.classList.add('off'); ci.style.transform = 'translateY(' + from + 'px)';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ci.classList.remove('off'); ci.style.transform = 'none'; }); });
+  };
+  var run = function () {
+    btn.classList.remove('tap'); setK(0); show('notify', -40);
+    setTimeout(function () { show('card', 12); }, 1800);
+    setTimeout(function () { btn.classList.add('tap'); }, 2900);
+    setTimeout(function () { show('result', 12); tween(1300, setK); }, 3400);
+    setTimeout(run, 7000);
+  };
+
+  if (reduce) { st.g = 1; st.sw = true; draw(); Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== 'result'; }); setK(1); }
+  else { draw(); lb(); run(); }
+})();
+</script>
 </body>
 </html>
