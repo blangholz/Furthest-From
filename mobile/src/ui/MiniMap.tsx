@@ -116,8 +116,8 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
           <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: live }, { rotate }] }]}>
             {paths ? (
               <Svg pointerEvents="none" width={proj.w + 2 * pad} height={proj.h + 2 * pad} style={{ position: 'absolute', left: -pad, top: -pad }}>
-                <Path d={paths.minor} stroke={colors.ink} strokeOpacity={0.3} strokeWidth={0.75} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                <Path d={paths.major} stroke={colors.ink} strokeOpacity={0.5} strokeWidth={1.25} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <Path d={paths.minor} stroke={colors.ink} strokeOpacity={0.15} strokeWidth={0.75} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <Path d={paths.major} stroke={colors.ink} strokeOpacity={0.25} strokeWidth={1.25} fill="none" strokeLinecap="round" strokeLinejoin="round" />
               </Svg>
             ) : null}
             {grid(me.x, proj.w).map((x) => <View key={`x${x}`} style={[s.vline, { left: x }]} />)}
