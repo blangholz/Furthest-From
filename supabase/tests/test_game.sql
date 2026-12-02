@@ -107,7 +107,7 @@ select throws_ok(format($$ select fff.submit_log(37.92599, -116.31842, 'extreme'
   (select id from fff.spots() where kind = 'state' and state = 'NV')), 'P0001', 'already_claimed', 'claim once per player');
 select is((select count(*)::int from fff.spots() where claimed), 1, 'spots() shows the tick');
 select t_admin();
-select is((select count(*)::int from fff.outbox where user_id = :ben and body like 'Ana reached Nevada''s furthest point%'), 1, 'friends hear about the claim');
+select is((select count(*)::int from fff.outbox where user_id = :ben and body like 'Ana just ticked Nevada''s furthest point%'), 1, 'friends hear about the claim');
 
 -- Missed pings break streaks; a queued offline upload repairs it
 update fff.ping_deliveries set opens_at = now() - interval '3 hours', closes_at = now() - interval '2 hours',
