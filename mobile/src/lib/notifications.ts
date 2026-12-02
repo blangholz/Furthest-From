@@ -38,7 +38,7 @@ export async function registerForPush(): Promise<string | null> {
 export async function scheduleLocalPing(seconds: number): Promise<void> {
   if (!(await notificationPermission(true))) return;
   await Notifications.scheduleNotificationAsync({
-    content: { title: '🍟 Test check-in!', body: 'How far from fries are you? You have an hour to check in.', data: { type: 'ping', test: true } },
+    content: { title: '🍟 Test: Time to Check-In!', body: 'How far are you from a McDonald\'s? You have an hour to check in.', data: { type: 'ping', test: true } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds },
   });
 }
