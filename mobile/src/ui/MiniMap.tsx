@@ -1,22 +1,26 @@
 // An abstract map right under the "You are currently" box, filling its own box edge to edge; the root test page's dot map redrawn in
-// the Field Notes style. No tiles or roads: thin ruled grid lines, an ink dot per McDonald's,
+// the Field Notes style. No map tiles: thin OSM street lines from vector tiles (lib/streets, a trial), thin ruled grid lines, an ink dot per McDonald's,
 // a crosshair for you and a dashed line to the nearest. It opens 5x the nearest distance across
 // (1 mi away: 5 mi across); pinch or tap + / − to zoom, FIT to reset.
 // Zoom is about you, the center. Drawn with plain Views (no SVG dependency), all on the phone.
 // With a compass heading the drawing turns about you so up is the way you face, in step with
 // the edge compass; the N rides the rim. Dots and grid are drawn past the frame's corners so a
 // turned map never shows empty corners.
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePinchGesture } from 'react-native-gesture-handler';
 import { type LatLon, type Store } from '@/lib/geo';
 import { binPoints, clampSpan, clipSegment, dashes, fitSpanMi, gridLines, nearProjection, type Pt } from '@/lib/minimap';
 import { storeIndex } from '@/lib/stores';
+import { fetchRoads, roadPaths, type Road } from '@/lib/streets';
+import Svg, { Path } from 'react-native-svg';
 import { useSmoothAngle } from './EdgeCompass';
 import { Small } from './kit';
 import { colors, fonts, space, stroke } from './theme';
 
 const DOT = 6;
+// Thin street lines from OpenStreetMap under everything else (a trial). Set false to hide.
+const SHOW_STREETS = true;
 // How a McDonald's is drawn (bug report #65, a trial): 'fries' = a small 🍟, 'dot' = the ink dot.
 // To switch back, set this to 'dot'. Zoomed-out views that get thinned stay as small dots either way.
 const STORE_MARK: 'fries' | 'dot' = 'fries';
@@ -82,6 +86,8 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
     : store;
   const clipped = clipSegment(shift(me, pad), shift(lineEnd, pad), proj.w + 2 * pad, proj.h + 2 * pad);
   const line = clipped ? ([shift(clipped[0], -pad), shift(clipped[1], -pad)] as [Pt, Pt]) : null;
+  const roads = useRoads(pos, spanMi, proj.w, (Math.hypot(proj.w, proj.h) / 2 / proj.w) * spanMi);
+  const paths = useMemo(() => (roads.length ? roadPaths(roads, proj.project, pad) : null), [roads, proj, pad]);
   const stepPx = (proj.gridMi * proj.w) / proj.spanMi;
   const grid = (mid: number, size: number) => gridLines(mid + pad, stepPx, size + 2 * pad).map((v) => v - pad);
 
@@ -108,6 +114,12 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
         <View style={[s.frame, { width: proj.w, height: proj.h }]} accessible
           accessibilityLabel={`Map of McDonald's near you, ${fmtMi(proj.spanMi)} miles across${heading != null ? ', turned to the way you face' : ''}`}>
           <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: live }, { rotate }] }]}>
+            {paths ? (
+              <Svg pointerEvents="none" width={proj.w + 2 * pad} height={proj.h + 2 * pad} style={{ position: 'absolute', left: -pad, top: -pad }}>
+                <Path d={paths.minor} stroke={colors.ink} strokeOpacity={0.3} strokeWidth={0.75} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <Path d={paths.major} stroke={colors.ink} strokeOpacity={0.5} strokeWidth={1.25} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            ) : null}
             {grid(me.x, proj.w).map((x) => <View key={`x${x}`} style={[s.vline, { left: x }]} />)}
             {grid(me.y, proj.h).map((y) => <View key={`y${y}`} style={[s.hline, { top: y }]} />)}
             {dots.pts.map((p, i) => (STORE_MARK === 'fries' && dots.size === DOT
@@ -136,6 +148,24 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
       </GestureDetector>
     </GestureHandlerRootView>
   );
+}
+
+/** Streets for the current zoom tier and grid cell; keeps the last set while the next loads. */
+function useRoads(pos: LatLon, spanMi: number, w: number, radiusMi: number): Road[] {
+  const [roads, setRoads] = useState<{ key: string | null; roads: Road[] }>({ key: null, roads: [] });
+  const req = SHOW_STREETS ? fetchRoads(pos, spanMi, w, radiusMi) : null;
+  const key = req?.key ?? null;
+  useEffect(() => {
+    if (!req) {
+      setRoads({ key: null, roads: [] });
+      return;
+    }
+    let live = true;
+    req.roads.then((r) => live && setRoads({ key: req.key, roads: r }));
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return roads.roads;
 }
 
 const fmtMi = (mi: number) => (mi >= 10 ? String(Math.round(mi)) : String(Number(mi.toFixed(1))));
