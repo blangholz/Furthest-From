@@ -56,22 +56,19 @@ h2.big{font-size:clamp(32px,8vw,44px);line-height:1;margin:0;letter-spacing:.04e
 .lb.you>.nm{text-shadow:.7px 0 0 var(--ink)}
 .lb .sp{flex:1}
 .lb .pt{font-size:20px;letter-spacing:1px;padding:5px 4px 0;font-variant-numeric:tabular-nums}
-.lit{position:absolute;inset:0 -8px;padding:0 8px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s ease-in-out;pointer-events:none}
+.lit{position:absolute;inset:0 -8px;padding:0 8px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .4s ease-in-out;pointer-events:none}
 .lit .nm{text-shadow:.7px 0 0 var(--bg)}
-.stage{height:290px;display:flex;flex-direction:column;justify-content:center}
-.ph{transition:opacity .35s cubic-bezier(.33,1,.68,1),transform .35s cubic-bezier(.33,1,.68,1)}
-.ph.off{transition:none;opacity:0}
-.banner{background:var(--ink);color:var(--bg);padding:12px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:21px}
-.btop{display:flex;justify-content:space-between;align-items:center;font-size:15px}
-.ct{font-size:24px}.clock{font-size:22px;font-variant-numeric:tabular-nums}
-.small{font-size:12px;line-height:16px}
-.btn{background:var(--ink);color:var(--bg);min-height:56px;display:flex;align-items:center;justify-content:center;font-size:22px;letter-spacing:2px;padding-top:4px;transition:opacity .15s,transform .15s}
-.btn.tap{opacity:.6;transform:scale(.97)}
-.pts{font-size:40px;font-variant-numeric:tabular-nums}
-.rrow{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 0;border-top:1px solid var(--ink)}
-.rrow:first-of-type{border-top:0}
-.rrow span:first-child{flex:1;font-size:15px}
-.rrow .cond{font-size:20px;padding-top:5px;font-variant-numeric:tabular-nums}
+.map{position:relative;height:290px;border:1px solid var(--ink);overflow:hidden}
+.map .vl{position:absolute;top:0;bottom:0;width:1px;background:var(--muted);opacity:.45}
+.map .hl{position:absolute;left:0;right:0;height:1px;background:var(--muted);opacity:.45}
+.map .fr{position:absolute;width:24px;font-size:20px;line-height:24px;text-align:center}
+.map .ds{position:absolute;height:1.5px;background:var(--ink)}
+.map .rg{position:absolute;width:80px;height:80px;border-radius:40px;border:1px solid var(--ink);box-sizing:border-box}
+.map .pin{position:absolute;width:30px;height:40px}
+.map .tag{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.map .tag span.t{font-size:17px;line-height:20px;padding:3px 6px 0;letter-spacing:1px;background:var(--bg);border:1px solid var(--ink);font-variant-numeric:tabular-nums;white-space:pre}
+.map .n{position:absolute;top:4px;left:6px;font-size:13px}
+.map .sc{position:absolute;bottom:3px;left:6px;font-size:10px;letter-spacing:.5px;color:var(--muted)}
 footer{margin-top:40px;border-top:1px solid var(--ink);padding-top:16px;font-size:13px;color:var(--muted)}
 footer a{color:var(--ink)}
 @media (max-width:420px){.rules div{grid-template-columns:1fr;gap:2px}}
@@ -112,16 +109,7 @@ footer a{color:var(--ink)}
 
 <section class="pitch" aria-label="Once a day at 1:20 PM">
   <h2 class="cond big">Once a day at 1:20 PM, report your location and earn points per mile for how far you are from a McDonald&#39;s.</h2>
-  <div class="stage demo" role="img" aria-label="A check-in: at 1:20 PM the phone buzzes, you check in from Black Rock Desert, NV, 47.3 miles from the nearest McDonald&#39;s, and score 47.3 points">
-    <div class="ph" id="ci">
-      <div data-ph="notify" class="banner"><div class="btop"><span class="cond">McFarthest</span><span class="cond">1:20 PM</span></div><span class="up">Check-in is open. You have an hour. How far out are you?</span></div>
-      <div data-ph="card" class="card" hidden><span class="cond ct">Check-in open · closes in</span><span class="cond clock">59:46</span><span class="up small">Your exact spot is used for the score and then thrown away.</span><div class="btn cond" id="cibtn">Check in</div></div>
-      <div data-ph="result" class="card" hidden><span class="cardlabel">Signed · 1:20 PM</span><span class="cond pts" id="cipts">+0.0 points</span>
-        <div class="rrow"><span class="up">Place</span><span class="cond">Black Rock Desert, NV</span></div>
-        <div class="rrow"><span class="up">Distance</span><span class="cond" id="cimi">0.0 mi</span></div>
-        <div class="rrow"><span class="up">Streak</span><span class="cond" id="cistreak">5</span></div></div>
-    </div>
-  </div>
+  <div class="map demo" id="pdmap" role="img" aria-label="A pin drops at 39.52320° N 119.83350° W in Idlewild Park, Reno, then the map pulls back to the five nearest McDonald&#39;s; the closest is 0.5 miles away"></div>
 </section>
 
 <h2 class="cond">How scoring works</h2>
@@ -153,7 +141,7 @@ footer a{color:var(--ink)}
 </footer>
 </main>
 <script>
-// The app's two sign-in demos (mobile/src/ui/LeaderboardDemo.tsx and CheckInDemo.tsx), same timings.
+// The app's two sign-in demos (mobile/src/ui/LeaderboardDemo.tsx and PinDropDemo.tsx), same timings.
 (function () {
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -207,29 +195,96 @@ footer a{color:var(--ink)}
     }, 1200);
   };
 
-  // Check-in: the 1:20 PM buzz, the card, the tap, the signed result counting up.
-  var ci = document.getElementById('ci'), btn = document.getElementById('cibtn');
-  var panes = {}; ci.querySelectorAll('[data-ph]').forEach(function (el) { panes[el.dataset.ph] = el; });
-  var setK = function (k) {
-    document.getElementById('cipts').textContent = '+' + (47.3 * k).toFixed(1) + ' points';
-    document.getElementById('cimi').textContent = (47.3 * k).toFixed(1) + ' mi';
-    document.getElementById('cistreak').textContent = k >= 1 ? '6' : '5';
+// The app's PinDropDemo (mobile/src/ui/PinDropDemo.tsx), same numbers: close in on Idlewild Park,
+// Reno, a pin drops and bounces, its coordinates type out, the map pulls back until the nearest
+// McDonald's fill in, then a dashed line runs to the nearest one and the label counts up its miles.
+const PD = {
+  REC: { lat: 39.5232, lon: -119.8335 }, NEAR: { lat: 39.52786, lon: -119.82703 }, NEAR_MI: 0.5,
+  COORDS: '39.52320° N  119.83350° W',
+  STORES: [[39.48139,-119.7908],[39.48466,-119.74763],[39.50577,-119.77488],[39.50607,-119.80025],[39.5145,-119.78865],[39.52786,-119.82703],[39.52894,-119.78167],[39.53063,-119.81428],[39.53169,-119.86525],[39.54228,-119.73583],[39.54579,-119.78112],[39.55611,-119.7547],[39.57769,-119.78105]],
+  DROP: 650, TYPE_AT: 800, TYPE_MS: 900, ZOOM_AT: 2200, ZOOM_MS: 2600, LINE_AT: 5000, LINE_MS: 1000, END: 8600, FADE: 300,
+};
+function pdFrame(ms, w, h) {
+  const c01 = (x) => Math.min(1, Math.max(0, x));
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const bounce = (t) => {
+    if (t < 1 / 2.75) return 7.5625 * t * t;
+    if (t < 2 / 2.75) { const u = t - 1.5 / 2.75; return 7.5625 * u * u + 0.75; }
+    if (t < 2.5 / 2.75) { const u = t - 2.25 / 2.75; return 7.5625 * u * u + 0.9375; }
+    const u = t - 2.625 / 2.75; return 7.5625 * u * u + 0.984375;
   };
-  var show = function (pane, from) {
-    Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== pane; });
-    ci.classList.add('off'); ci.style.transform = 'translateY(' + from + 'px)';
-    requestAnimationFrame(function () { requestAnimationFrame(function () { ci.classList.remove('off'); ci.style.transform = 'none'; }); });
+  const nice = (x) => { const p = Math.pow(10, Math.floor(Math.log10(x))); const m = x / p; return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p; };
+  const drop = c01(ms / PD.DROP);
+  const typed = Math.round(c01((ms - PD.TYPE_AT) / PD.TYPE_MS) * PD.COORDS.length);
+  const z = ease(c01((ms - PD.ZOOM_AT) / PD.ZOOM_MS));
+  const k = ease(c01((ms - PD.LINE_AT) / PD.LINE_MS));
+  const counting = ms >= PD.LINE_AT;
+  const span = 0.4 * Math.pow(5.3 / 0.4, z);
+  const px = w / span, cosl = Math.cos(PD.REC.lat * Math.PI / 180);
+  const proj = (lat, lon) => ({ x: w / 2 + (lon - PD.REC.lon) * 69 * cosl * px, y: h / 2 - (lat - PD.REC.lat) * 69 * px });
+  const gridMi = nice(span / 4), step = gridMi * px;
+  const me = proj(PD.REC.lat, PD.REC.lon);
+  const lines = (mid, size) => { const out = []; if (!(step > 2)) return out; for (let v = mid - Math.floor(mid / step) * step; v <= size; v += step) out.push(+v.toFixed(2)); return out; };
+  const stores = [];
+  if (z > 0.05) {
+    const seen = new Set(), cols = Math.ceil(w / 20);
+    PD.STORES.forEach(([la, lo]) => {
+      const p = proj(la, lo);
+      if (p.x < 0 || p.y < 0 || p.x > w || p.y > h) return;
+      const cx = Math.floor(p.x / 20), cy = Math.floor(p.y / 20), key = cy * cols + cx;
+      if (seen.has(key)) return; seen.add(key);
+      stores.push({ l: (cx + 0.5) * 20 - 12, t: (cy + 0.5) * 20 - 12 });
+    });
+  }
+  const near = proj(PD.NEAR.lat, PD.NEAR.lon);
+  const len = Math.hypot(near.x - me.x, near.y - me.y);
+  const stop = Math.max(0, len - 14);
+  const tip = len > 0 ? { x: me.x + (near.x - me.x) / len * stop * k, y: me.y + (near.y - me.y) / len * stop * k } : me;
+  const dashes = [];
+  if (counting) {
+    const dx = tip.x - me.x, dy = tip.y - me.y, L = Math.hypot(dx, dy), deg = Math.atan2(dy, dx) * 180 / Math.PI;
+    for (let t = 0; L >= 1 && t < L; t += 11) {
+      const l = Math.min(6, L - t), m = (t + l / 2) / L;
+      dashes.push({ l: +(me.x + dx * m - l / 2).toFixed(2), t: +(me.y + dy * m - 0.75).toFixed(2), len: +l.toFixed(2), deg: +deg.toFixed(2) });
+    }
+  }
+  const ring = c01((ms - PD.DROP) / 600);
+  return {
+    op: Math.min(1, ms / PD.FADE, (PD.END - ms) / PD.FADE),
+    vlines: lines(me.x, w), hlines: lines(me.y, h),
+    stores, storeOp: c01((z - 0.05) * 4), dashes,
+    ringOn: ring > 0 && ring < 1, ringL: me.x - 40, ringT: me.y - 40, ringOp: 1 - ring, ringS: 0.2 + 0.8 * ring,
+    pinX: me.x - 15, pinY: me.y - 40 - (1 - bounce(drop)) * (me.y + 40),
+    tagOn: typed > 0, tagT: me.y + 6,
+    shown: counting ? (PD.NEAR_MI * k).toFixed(1) + ' miles' : PD.COORDS.slice(0, typed),
+    rest: counting ? '' : PD.COORDS.slice(typed),
+    grid: 'Grid ' + gridMi + ' mi',
   };
-  var run = function () {
-    btn.classList.remove('tap'); setK(0); show('notify', -40);
-    setTimeout(function () { show('card', 12); }, 1800);
-    setTimeout(function () { btn.classList.add('tap'); }, 2900);
-    setTimeout(function () { show('result', 12); tween(1300, setK); }, 3400);
-    setTimeout(run, 7000);
+}
+  var map = document.getElementById('pdmap');
+  var PIN = '<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 40 C11 30 0 24 0 15 A15 15 0 0 1 30 15 C30 24 19 30 15 40 Z" fill="#1A1A14"/><circle cx="15" cy="15" r="5.7" fill="#EED202"/></svg>';
+  var esc = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  var paint = function (ms) {
+    var w = map.clientWidth, h = map.clientHeight, f = pdFrame(ms, w, h), o = [];
+    f.vlines.forEach(function (x) { o.push('<i class="vl" style="left:' + x + 'px"></i>'); });
+    f.hlines.forEach(function (y) { o.push('<i class="hl" style="top:' + y + 'px"></i>'); });
+    f.stores.forEach(function (p) { o.push('<span class="fr" aria-hidden="true" style="left:' + p.l + 'px;top:' + p.t + 'px;opacity:' + f.storeOp + '">\u{1F35F}</span>'); });
+    f.dashes.forEach(function (d) { o.push('<i class="ds" style="left:' + d.l + 'px;top:' + d.t + 'px;width:' + d.len + 'px;transform:rotate(' + d.deg + 'deg)"></i>'); });
+    if (f.ringOn) o.push('<i class="rg" style="left:' + f.ringL + 'px;top:' + f.ringT + 'px;opacity:' + f.ringOp + ';transform:scale(' + f.ringS + ')"></i>');
+    o.push('<div class="pin" style="left:' + f.pinX + 'px;top:' + f.pinY + 'px">' + PIN + '</div>');
+    if (f.tagOn) o.push('<div class="tag" style="top:' + f.tagT + 'px"><span class="t cond">' + esc(f.shown) + '<span style="opacity:0">' + esc(f.rest) + '</span></span></div>');
+    o.push('<span class="n cond">N</span><span class="sc cond">' + esc(f.grid) + '</span>');
+    map.innerHTML = o.join('');
+    map.style.opacity = f.op;
+  };
+  var pdLoop = function () {
+    var t0 = 0;
+    var frame = function (now) { if (!t0) t0 = now; paint((now - t0) % PD.END); requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
   };
 
-  if (reduce) { st.g = 1; st.sw = true; draw(); Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== 'result'; }); setK(1); }
-  else { draw(); lb(); run(); }
+  if (reduce) { st.g = 1; st.sw = true; draw(); paint(PD.END - 1); }
+  else { draw(); lb(); pdLoop(); }
 })();
 </script>
 </body>
