@@ -257,12 +257,11 @@ function Notifications({ next }: StepProps) {
     if (granted) await registerForPush().catch(() => {});
     next();
   };
-  const primer = usePrimer('notifications', requestNotifications, finish);
-  // Already allowed (or already denied, so iOS won't show its alert): skip the preview.
+  // No look-alike preview first: the button goes straight to the real iOS alert.
   const start = async () => {
     const cur = await Notifications_.getPermissionsAsync();
     if (cur.granted || !cur.canAskAgain) finish(cur.granted);
-    else primer.start();
+    else finish(await requestNotifications().catch(() => false));
   };
   return (
     <StepScreen primary={{ title: 'Turn on notifications', onPress: start }} skip={{ title: 'Not now', onPress: next }}>
@@ -271,7 +270,6 @@ function Notifications({ next }: StepProps) {
       <Body>The game runs on one check-in a day. At 1:20 PM, wherever you are, your phone buzzes and you have an hour to check in.</Body>
       {/* Fine print in the same small text as the location step's notes (bug report #56). */}
       <Small>To play, McFarthest has to be able to send you that alert. Miss it and you score nothing that day.{features.friends ? " You'll also hear when a friend checks in a big one." : ''}</Small>
-      {primer.element}
     </StepScreen>
   );
 }
