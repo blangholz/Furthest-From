@@ -14,6 +14,7 @@ mcdonalds:1690,42.31351,-82.93341,7777 Tecumseh Rd E.,Windsor,,CA,atp
 mcdonalds:1977,42.29838,-83.06598,883 Huron Church Line Rd.,Windsor,,CA,atp
 mcdonalds:4614,42.31445,-83.03512,93 Wyandotte Street East,Windsor,,CA,atp
 mcdonalds:17867,46.17103,-67.60109,392 Connell Street,Woodstock,,CA,atp
+mcdonalds:40882,50.94042,-114.14571,"11 Buffalo Run Close, Tsuut'ina",,AB,CA,atp
 mcdonalds:40016,51.27119,-113.99339,924 Yankee Valley Road SE,Airdrie,AB,CA,atp
 mcdonalds:40195,51.26236,-114.00625,(Wal-Mart) 2881 Main St. South,Airdrie,AB,CA,atp
 mcdonalds:40613,51.25727,-114.02422,"900, 401 Coopers BV SW",Airdrie,AB,CA,atp
@@ -29,6 +30,7 @@ mcdonalds:40888,51.18279,-114.09189,111 Carrington Plaza NW,CALGARY,AB,CA,atp
 mcdonalds:40894,51.14608,-113.9693,700 Cityscape Square NE,CALGARY,AB,CA,atp
 mcdonalds:41156,51.07843,-114.14389,3933 University Avenue NW,CALGARY,AB,CA,atp
 mcdonalds:41192,51.1224,-113.94485,910 Saddletowne Circle NE,CALGARY,AB,CA,atp
+mcdonalds:41403,50.91613,-114.13854,"98 Alpine Av SW, Unit 600",CALGARY,AB,CA,atp
 mcdonalds:41421,51.05132,-114.05071,11 Edmonton Trail NE,CALGARY,AB,CA,atp
 mcdonalds:41112,53.01751,-112.80938,Unit #101 - 3919 48 AVE,CAMROSE,AB,CA,atp
 mcdonalds:40880,49.20196,-113.29824,112 1st St E,CARDSTON,AB,CA,atp
@@ -199,6 +201,7 @@ mcdonalds:12269,52.37253,-114.91214,4836-45th Street,Rocky Mountain House,AB,CA,
 mcdonalds:41317,50.97863,-113.70225,240 Vale View Road,Rocky View County,AB,CA,atp
 mcdonalds:6066,53.54046,-113.92345,310 St. Mathews Ave.,SPRUCE GROVE,AB,CA,atp
 mcdonalds:40020,53.65812,-113.63083,702 St. Albert Trail,ST. ALBERT,AB,CA,atp
+mcdonalds:40817,51.79393,-114.66199,845-841 Main Ave,SUNDRE,AB,CA,atp
 mcdonalds:10696,53.53895,-113.3207,#1 Kaska Road,Sherwood Park,AB,CA,atp
 mcdonalds:20919,53.5417,-113.26478,#200-590 Baseline Road,Sherwood Park,AB,CA,atp
 mcdonalds:40042,53.56602,-113.32162,22 Strathmoor Dr,Sherwood Park,AB,CA,atp
@@ -364,7 +367,6 @@ mcdonalds:29182,50.70754,-119.24996,3010- 11th Avenue NE.,Salmon Arm,BC,CA,atp
 mcdonalds:15956,49.4738,-123.7531,"5615 Sunshine Coast Highway, P.O. Box 2270",Sechelt,BC,CA,atp
 mcdonalds:29074,48.64921,-123.40649,2220 Beacon Avenue,Sidney,BC,CA,atp
 mcdonalds:20684,54.78125,-127.16475,3720 Hwy 16,Smithers,BC,CA,atp
-mcdonalds:26019,48.37749,-123.72227,"RR1, Unit 107, 6661 Sooke Road",Sooke,BC,CA,atp
 mcdonalds:10429,49.70467,-123.14661,38451 Cleveland Avenue,Squamish,BC,CA,atp
 mcdonalds:11653,49.15932,-122.89003,8586 - 120th Street,Surrey,BC,CA,atp
 mcdonalds:1196,49.1887,-122.84484,10240 King George Hwy.,Surrey,BC,CA,atp
@@ -389,6 +391,7 @@ mcdonalds:40862,50.25249,-119.25106,700-1601 15th Street,VERNON,BC,CA,atp
 mcdonalds:41368,50.28146,-119.2486,500 - 5000 Silver Star Road,VERNON,BC,CA,atp
 mcdonalds:11848,49.28523,-123.12169,"(Mall) P.O. Box 11066 Suite #120, 1055 W. Georgia St.",Vancouver,BC,CA,atp
 mcdonalds:1191,49.26589,-123.02439,3695 Lougheed Hwy,Vancouver,BC,CA,atp
+mcdonalds:1198,49.21194,-123.10927,160 S.W. Marine Dr.,Vancouver,BC,CA,atp
 mcdonalds:12050,49.28769,-123.11476,"(Food Court) Unit 5, Waterfront Centre, 200 Burrard St.",Vancouver,BC,CA,atp
 mcdonalds:1787,49.23477,-123.15472,2095 West 41st Ave,Vancouver,BC,CA,atp
 mcdonalds:1903,49.24516,-123.06428,2021 Kingsway,Vancouver,BC,CA,atp
@@ -419,7 +422,6 @@ mcdonalds:1254,48.46105,-123.33358,1567 Cedar Hill Cross Road,Victoria,BC,CA,atp
 mcdonalds:1336,48.42772,-123.35677,980 Pandora Avenue,Victoria,BC,CA,atp
 mcdonalds:1777,48.45422,-123.3734,3465 Saanich Road,Victoria,BC,CA,atp
 mcdonalds:29122,48.49146,-123.38702,4410 West Saanich Road,Victoria,BC,CA,atp
-mcdonalds:29144,48.44358,-123.50533,(Wal-Mart) 860 Langford Parkway,Victoria,BC,CA,atp
 mcdonalds:29717,48.45965,-123.49648,2445 Millstream Road,Victoria,BC,CA,atp
 mcdonalds:40322,48.45487,-123.3739,(Wal-Mart) 3460 Saanich Road,Victoria,BC,CA,atp
 mcdonalds:40537,48.44259,-123.50406,854 Langford Parkway,Victoria,BC,CA,atp
@@ -534,6 +536,7 @@ mcdonalds:12136,47.51786,-52.95955,142 Conception Bay Highway,Conception Bay Sou
 mcdonalds:5707,48.94623,-57.91767,16 Confederation Drive,Corner Brook,NL,CA,atp
 mcdonalds:40203,48.96089,-54.596,(Wal-Mart) 55 Roe Avenue,Gander,NL,CA,atp
 mcdonalds:6479,48.95327,-54.60085,320 Airport Blvd.,Gander,NL,CA,atp
+mcdonalds:6322,48.94463,-55.65406,13 Cromer Ave,Grand Falls-Windsor,NL,CA,atp
 mcdonalds:26007,52.94439,-66.90287,90 Avalon Drive,Labrador City,NL,CA,atp
 mcdonalds:22544,49.21845,-55.05485,466 - 472 Main Street,Lewisporte,NL,CA,atp
 mcdonalds:12322,47.16598,-55.15553,81-85 McGettigan Blvd,Marystown,NL,CA,atp
@@ -548,6 +551,7 @@ mcdonalds:5676,47.59878,-52.7107,248 Torbay Road,St. John's,NL,CA,atp
 mcdonalds:16572,48.55169,-58.57332,221 Main Street,Stephenville,NL,CA,atp
 mcdonalds:5841,45.81317,-64.20376,207 South Albion Street,Amherst,NS,CA,atp
 mcdonalds:10595,45.61513,-62.00243,37 James Street,Antigonish,NS,CA,atp
+mcdonalds:21445,43.51953,-65.61639,#38 - Highway #330,BARRINGTON PASSAGE,NS,CA,atp
 mcdonalds:2386,44.73092,-63.65987,1493 Bedford Highway,Bedford,NS,CA,atp
 mcdonalds:40148,44.40109,-64.53333,(Wal-Mart) 60 New Pine Grove Road,Bridgewater,NS,CA,atp
 mcdonalds:6618,44.36885,-64.52659,288 Dufferin Street,Bridgewater,NS,CA,atp
@@ -667,7 +671,7 @@ mcdonalds:40047,43.39264,-79.82252,2991 Walkers Line,Burlington,ON,CA,atp
 mcdonalds:40065,43.36462,-79.82051,1505 Guelph Line,Burlington,ON,CA,atp
 mcdonalds:40122,43.32229,-79.83269,623 Plains Road East,Burlington,ON,CA,atp
 mcdonalds:40367,43.37224,-79.76158,686 Appleby Line,Burlington,ON,CA,atp
-mcdonalds:41563,43.73003,-79.84367,54 Patullo Drive,CALEDON,ON,CA,atp
+mcdonalds:41563,43.729,-79.84279,54 Patullo Drive,CALEDON,ON,CA,atp
 mcdonalds:40418,43.86136,-79.99581,18423 Hurontario Street,CALEDON VILLAGE,ON,CA,atp
 mcdonalds:40838,44.29297,-77.80766,452 Grand Road,CAMPBELLFORD,ON,CA,atp
 mcdonalds:40581,45.13204,-76.12142,20-10432 Highway #7,CARLETON PLACE,ON,CA,atp
@@ -706,6 +710,7 @@ mcdonalds:41213,43.6746,-80.42557,94 Wellington Road 7,ELORA,ON,CA,atp
 mcdonalds:40718,45.26774,-75.30201,761 Notre-Dame St,EMBRUN,ON,CA,atp
 mcdonalds:14146,43.63,-79.51809,1-1000 Islington Avenue South,ETOBICOKE,ON,CA,atp
 mcdonalds:40403,44.07427,-79.48094,190 Green Lane East,East Gwillimbury,ON,CA,atp
+mcdonalds:7979,43.58668,-80.56103,45 Industrial Drive,Elmira,ON,CA,atp
 mcdonalds:25021,46.24823,-81.76137,711 Centre St,Espanola,ON,CA,atp
 mcdonalds:40266,42.17829,-82.8458,390 Maidstone Ave. West,Essex,ON,CA,atp
 mcdonalds:19072,43.6934,-79.55719,"1735 Kipling Avenue, Westway Plaza",Etobicoke,ON,CA,atp
@@ -864,7 +869,7 @@ mcdonalds:7666,43.51622,-79.62575,1829 Lakeshore Blvd West,Mississauga,ON,CA,atp
 mcdonalds:10508,44.06569,-79.43001,1100 Davis Drive,NEWMARKET,ON,CA,atp
 mcdonalds:41647,43.09195,-79.07686,5759 Victoria Avenue,NIAGARA FALLS,ON,CA,atp
 mcdonalds:40254,43.77819,-79.34358,(Food Court) 1800 Sheppard Ave. East,NORTH YORK,ON,CA,atp
-mcdonalds:41726,43.72511,-79.45281,"(Food Court) 3401 Dufferin Street, FC05",NORTH YORK,ON,CA,atp
+mcdonalds:41726,43.72616,-79.45206,"(Food Court) 3401 Dufferin Street, FC05",NORTH YORK,ON,CA,atp
 mcdonalds:41253,44.38433,-77.97757,4293 Highway 7,NORWOOD,ON,CA,atp
 mcdonalds:5262,44.26056,-76.96236,475 Centre Street North,Napanee,ON,CA,atp
 mcdonalds:1562,45.34818,-75.73144,1675 Merivale Road,Nepean,ON,CA,atp
@@ -903,7 +908,7 @@ mcdonalds:40295,43.94425,-78.84822,(Wal-Mart) 1471 Harmony Road,OSHAWA,ON,CA,atp
 mcdonalds:41147,43.96299,-78.90334,2585 Thoroughbred Street,OSHAWA,ON,CA,atp
 mcdonalds:41500,45.3909,-75.75584,388 Richmond Road,OTTAWA,ON,CA,atp
 mcdonalds:41530,45.42753,-75.68981,377 Dalhousie St,OTTAWA,ON,CA,atp
-mcdonalds:41567,45.40889,-75.67734,"175 Main St., Unit 3",OTTAWA,ON,CA,atp
+mcdonalds:41567,45.40975,-75.67803,"175 Main St., Unit 3",OTTAWA,ON,CA,atp
 mcdonalds:5869,45.36724,-75.70197,888 Meadowlands Drive,OTTAWA,ON,CA,atp
 mcdonalds:26041,44.5738,-80.91054,(Wal-Mart) 1555 18th Avenue East,OWEN SOUND,ON,CA,atp
 mcdonalds:40741,44.57606,-80.9082,1660 20th Avenue East,OWEN SOUND,ON,CA,atp
@@ -924,6 +929,7 @@ mcdonalds:1860,43.93339,-78.87834,1349 Simcoe St N.,Oshawa,ON,CA,atp
 mcdonalds:3313,43.88669,-78.8468,501 Ritson Rd S.,Oshawa,ON,CA,atp
 mcdonalds:40247,43.88066,-78.88231,(Wal-Mart) 450 Stevenson Rd South,Oshawa,ON,CA,atp
 mcdonalds:7403,43.90684,-78.8143,1300 King Street East,Oshawa,ON,CA,atp
+mcdonalds:10609,45.38705,-75.67681,"2269 Riverside Drive, Billings Bridge Plaza",Ottawa,ON,CA,atp
 mcdonalds:13277,45.42088,-75.70091,77 Bank Street,Ottawa,ON,CA,atp
 mcdonalds:1646,45.37523,-75.75837,1880 Carling Ave.,Ottawa,ON,CA,atp
 mcdonalds:16716,45.35518,-75.65464,"(Wal-Mart) 2210 Bank Street, Wal-Mart",Ottawa,ON,CA,atp
@@ -1018,6 +1024,7 @@ mcdonalds:40366,45.27491,-75.872,(Wal-Mart) 5357 Fernbank Road,Stittsville,ON,CA
 mcdonalds:10494,43.21892,-79.72441,385 Highway 8,Stoney Creek,ON,CA,atp
 mcdonalds:29117,43.17407,-79.77692,21 Upper Centennial Pkwy S.,Stoney Creek,ON,CA,atp
 mcdonalds:40507,43.19226,-79.81626,1736 Stone Church Rd. East,Stoney Creek,ON,CA,atp
+mcdonalds:26050,43.96522,-79.27058,28 Sandiford Dr,Stouffville,ON,CA,atp
 mcdonalds:29038,43.35437,-80.99683,709 Erie Street,Stratford,ON,CA,atp
 mcdonalds:3226,43.37128,-80.94546,1040 Ontario St.,Stratford,ON,CA,atp
 mcdonalds:6811,42.94985,-81.61591,269 Caradoc Street S.,Strathroy,ON,CA,atp
@@ -1030,14 +1037,17 @@ mcdonalds:6271,46.51481,-80.98401,914 Newgate Ave,Sudbury,ON,CA,atp
 mcdonalds:41303,44.35646,-79.76818,4712 County Road 90,THORNTON,ON,CA,atp
 mcdonalds:41196,43.12323,-79.20253,10 Sullivan Ave.,THOROLD,ON,CA,atp
 mcdonalds:40901,42.26271,-82.44489,67 Mill Street W,TILBURY,ON,CA,atp
+mcdonalds:41248,42.88386,-80.75259,693 Broadway Street,TILLSONBURG,ON,CA,atp
 mcdonalds:40568,43.6452,-79.3807,"MCCAFE - CONCOURSE LEVEL (MCCAFE), Unit 224",TORONTO,ON,CA,atp
 mcdonalds:40569,43.64532,-79.3804,"MCDONALD’S - UNION STATION 65 Front Street West, Union Eatery, Cru 472",TORONTO,ON,CA,atp
 mcdonalds:41321,43.63763,-79.39969,19B Bathurst Street,TORONTO,ON,CA,atp
 mcdonalds:41431,43.65318,-79.3986,298 Spadina Ave.,TORONTO,ON,CA,atp
 mcdonalds:41566,43.67303,-79.41567,492 Dupont St,TORONTO,ON,CA,atp
+mcdonalds:41619,43.6712,-79.3873,826 Yonge Street,TORONTO,ON,CA,atp
 mcdonalds:41695,43.65022,-79.47914,2299 Bloor Street West,TORONTO,ON,CA,atp
 mcdonalds:16718,44.09417,-77.60457,(Wal-Mart) 470 2nd Dughill Road,TRENTON,ON,CA,atp
 mcdonalds:40226,43.81149,-79.45174,(Wal-Mart) 700 Centre Street,Thornhill,ON,CA,atp
+mcdonalds:40311,43.79623,-79.43007,300 Steeles Ave. West,Thornhill,ON,CA,atp
 mcdonalds:10669,48.43707,-89.21576,81 North Cumberland Street,Thunder Bay,ON,CA,atp
 mcdonalds:16128,48.41269,-89.23994,(Wal-Mart) 777 Memorial Avenue,Thunder Bay,ON,CA,atp
 mcdonalds:19198,48.41297,-89.24475,770 Memorial Avenue,Thunder Bay,ON,CA,atp
@@ -1094,6 +1104,7 @@ mcdonalds:11787,43.85664,-79.33233,3760 Hwy. #7,UNIONVILLE,ON,CA,atp
 mcdonalds:14869,43.86732,-79.29057,"(Wal-Mart) 5000 Highway #7, Wal-Mart - Markville S.C.",UNIONVILLE,ON,CA,atp
 mcdonalds:5898,43.86646,-79.28508,5225 Hwy. #7,UNIONVILLE,ON,CA,atp
 mcdonalds:18999,44.09212,-79.13276,296 Toronto St,Uxbridge,ON,CA,atp
+mcdonalds:41349,44.13686,-81.13176,2 Ontario Road,WALKERTON,ON,CA,atp
 mcdonalds:19004,44.4895,-80.0501,1269 - 1275 Mosley Street,WASAGA BEACH,ON,CA,atp
 mcdonalds:40297,43.31628,-79.90877,(Wal-Mart) 90 Dundas Street East,WATERDOWN,ON,CA,atp
 mcdonalds:18461,43.5038,-80.52674,55 Northfield Dr East,WATERLOO,ON,CA,atp
@@ -1130,6 +1141,7 @@ mcdonalds:26000,46.26219,-63.15284,(Wal-Mart) 80 Buchanan Drive,Charlottetown,PE
 mcdonalds:29055,46.17313,-62.65134,"505 Main Street, Highway # 4",Montague,PE,CA,atp
 mcdonalds:22833,46.22919,-63.10074,2 Stratford Road,Stratford,PE,CA,atp
 mcdonalds:29079,46.41492,-63.78006,"481 Granville Street, County Fair Mall",Summerside,PE,CA,atp
+mcdonalds:41747,45.76899,-71.92427,"567 Ave 1e, Val des Sources",ASBESTOS,QC,CA,atp
 mcdonalds:26047,45.64402,-72.57145,"1323, Rue D'Acton",Acton Vale,QC,CA,atp
 mcdonalds:6003,48.53803,-71.64729,"850, Av. du Pont Sud",Alma,QC,CA,atp
 mcdonalds:10005,48.57154,-78.11503,"12, 1re Avenue Est",Amos,QC,CA,atp
@@ -1139,6 +1151,7 @@ mcdonalds:4398,45.59666,-73.55992,"7101, Boul. Des Galeries D'Anjou",Anjou,QC,CA
 mcdonalds:40711,49.20229,-68.25453,545 boul. Laflèche,BAIE-COMEAU,QC,CA,atp
 mcdonalds:40130,45.65465,-73.80151,"57, Boul. Des Châteaux",BLAINVILLE,QC,CA,atp
 mcdonalds:41408,45.47082,-73.4697,"2151 Lapinière Blvd., Local F57",BROSSARD,QC,CA,atp
+mcdonalds:41577,45.63124,-74.39421,123 route du Canton,BROWNSBURG-CHATHAM,QC,CA,atp
 mcdonalds:15381,49.20095,-68.25928,"(Wal-Mart) 630, Boul. Laflèche, Wal-Mart - Centre Régional Manicouagan",Baie-Comeau,QC,CA,atp
 mcdonalds:21562,47.44433,-70.51491,"1010, Boul. Monseigneur-de Laval",Baie-Saint-Paul,QC,CA,atp
 mcdonalds:4196,45.43227,-73.84679,"44, Boul. Saint-Charles",Beaconsfield,QC,CA,atp
@@ -1223,6 +1236,7 @@ mcdonalds:6620,46.72185,-71.26718,"8000, Av. Des Églises",LEVIS,QC,CA,atp
 mcdonalds:40053,45.49516,-73.50087,"400, Boul. Sir Wilfred-Laurier",LONGUEUIL,QC,CA,atp
 mcdonalds:41257,45.52488,-73.52207,"(Food Court) 100 Place Charles Lemoyne, Suite 119",LONGUEUIL,QC,CA,atp
 mcdonalds:6073,48.33696,-70.88287,"1082, Rue Aimé-Gravel",La Baie,QC,CA,atp
+mcdonalds:22660,47.65681,-70.15267,"635, De Comporte",La Malbaie,QC,CA,atp
 mcdonalds:40078,45.40889,-73.47369,"1500, Chemin Saint-Jean",La Prairie,QC,CA,atp
 mcdonalds:23164,47.41702,-72.78473,"1300, Boul. Ducharme",La Tuque,QC,CA,atp
 mcdonalds:2379,45.43336,-73.62808,"8300, Boul. Newman",LaSalle,QC,CA,atp
@@ -1234,6 +1248,7 @@ mcdonalds:10652,45.65159,-74.33016,"237, Rue Bethany",Lachute,QC,CA,atp
 mcdonalds:18646,45.52216,-73.78874,"37, Boul. Samson",Laval,QC,CA,atp
 mcdonalds:2107,45.59141,-73.67017,"2895, Boul. De La Concorde Est",Laval,QC,CA,atp
 mcdonalds:2145,45.56552,-73.73335,"2005, Boul. Saint-Martin",Laval,QC,CA,atp
+mcdonalds:2685,45.54107,-73.74905,"896, Boul. Curé-Labelle",Laval,QC,CA,atp
 mcdonalds:29018,45.52607,-73.78453,"(Wal-Mart) 700, Autoroute Chomedey Ouest",Laval,QC,CA,atp
 mcdonalds:40329,45.53346,-73.78872,1170 Desserte (Autoroute 13),Laval,QC,CA,atp
 mcdonalds:40380,45.55956,-73.75253,(Wal-Mart) 2075 Boul Chomedey,Laval,QC,CA,atp
@@ -1249,6 +1264,7 @@ mcdonalds:40127,45.52335,-73.46647,"2689, Ch. De Chambly",Longueuil,QC,CA,atp
 mcdonalds:40207,45.51347,-73.4915,"1228, Boul. Curé-Poirier Ouest",Longueuil,QC,CA,atp
 mcdonalds:40773,45.56759,-73.44927,"2810, Boul. Jacques Cartier Est",Longueuil,QC,CA,atp
 mcdonalds:40521,46.261,-72.87773,1460 Boulevard Saint-Laurent Est,Louiseville,QC,CA,atp
+mcdonalds:41578,45.28055,-72.12685,1985 rue Sherbrooke,MAGOG,QC,CA,atp
 mcdonalds:40772,45.43968,-73.19684,320 CHEMIN DE CHAMBLY,MARIEVILLE,QC,CA,atp
 mcdonalds:10089,45.5333,-73.55101,"2600, Rue Ontario Est",MONTREAL,QC,CA,atp
 mcdonalds:10154,45.62803,-73.59496,"7685, Boul. Maurice-Duplessis",MONTREAL,QC,CA,atp
@@ -1385,7 +1401,6 @@ mcdonalds:29077,46.61709,-71.51619,"470, Route 273",Saint-Apollinaire,QC,CA,atp
 mcdonalds:40126,46.7526,-71.43028,"20, De Toulon",Saint-Augustin-De-Desmaures,QC,CA,atp
 mcdonalds:29181,45.52352,-73.30259,"2450, Boul. Du Millénaire",Saint-Basile-Le-Grand,QC,CA,atp
 mcdonalds:23800,45.52737,-73.34176,"1500, Boul. Montarville",Saint-Bruno,QC,CA,atp
-mcdonalds:40074,45.39328,-73.5875,"560, Voie De La Desserte, Route 132",Saint-Constant,QC,CA,atp
 mcdonalds:3106,45.56154,-73.89105,"90, Boul. Arthur-Sauvé",Saint-Eustache,QC,CA,atp
 mcdonalds:40173,45.57848,-73.9209,"(Wal-Mart) 764, Boul. Arthur-Sauvé",Saint-Eustache,QC,CA,atp
 mcdonalds:40565,45.5756,-73.8757,"200, 25E Avenue",Saint-Eustache,QC,CA,atp
@@ -1486,6 +1501,7 @@ mcdonalds:40006,53.20007,-105.72922,800 - 15th Street E,Prince Albert,SK,CA,atp
 mcdonalds:41184,53.19734,-105.75903,195 17 St W,Prince Albert,SK,CA,atp
 mcdonalds:40779,50.44715,-104.51257,2002 Aurora Blvd.,REGINA,SK,CA,atp
 mcdonalds:40902,50.45036,-104.64163,1810 Exhibition Parkway,REGINA,SK,CA,atp
+mcdonalds:41665,50.46322,-104.60596,975 Broad St,REGINA,SK,CA,atp
 mcdonalds:10822,50.49596,-104.66945,6210 Rochdale Blvd,Regina,SK,CA,atp
 mcdonalds:1331,50.40587,-104.61715,4651 Albert Street,Regina,SK,CA,atp
 mcdonalds:1332,50.45536,-104.6188,2620 Dewdney Avenue,Regina,SK,CA,atp
@@ -1520,9 +1536,10 @@ mcdonalds:26013,51.20503,-102.44589,(Wal-Mart) 240 Hamilton Road,Yorkton,SK,CA,a
 mcdonalds:3904,51.20985,-102.46903,94 Broadway Street West,Yorkton,SK,CA,atp
 mcdonalds:29149,60.73324,-135.0703,(Wal-Mart) 9021 Quartz Road,Whitehorse,YT,CA,atp
 mcdonalds:7760,60.72751,-135.06497,4227 - 4th Avenue,Whitehorse,YT,CA,atp
+mcdonalds_latin_america:104,20.536497,-100.820207,,,,MX,atp
+mcdonalds_latin_america:291,19.443208,-99.153211,,,,MX,atp
 mcdonalds_latin_america:750,20.546417,-100.839386,,,,MX,atp
 mcdonalds_latin_america:869,20.531993,-100.778868,,,,MX,atp
-mcdonalds_latin_america:SSC,25.687856,-100.491058,,,,MX,atp
 mcdonalds_latin_america:KAP,16.861413,-99.881263,,ACAPULCO,,MX,atp
 mcdonalds_latin_america:027,16.860604,-99.88153,,Acapulco,,MX,atp
 mcdonalds_latin_america:054,16.858446,-99.870042,,Acapulco,,MX,atp
@@ -1531,6 +1548,7 @@ mcdonalds_latin_america:612,16.795432,-99.809798,,Acapulco,,MX,atp
 mcdonalds_latin_america:650,16.85828,-99.91602,,Acapulco,,MX,atp
 mcdonalds_latin_america:7027,20.673283,-103.404936,,Acapulco,,MX,atp
 mcdonalds_latin_america:784,16.905108,-99.825355,,Acapulco,,MX,atp
+mcdonalds_latin_america:787,16.833508,-99.811891,,Acapulco,,MX,atp
 mcdonalds_latin_america:076,21.86298,-102.303841,,Aguascalientes,,MX,atp
 mcdonalds_latin_america:951,21.924115,-102.289916,,Aguascalientes,,MX,atp
 mcdonalds_latin_america:001,19.307025,-99.211043,,Alvaro Obregón,,MX,atp
@@ -1569,6 +1587,7 @@ mcdonalds_latin_america:501,19.399861,-99.15551,,CDMX,,MX,atp
 mcdonalds_latin_america:502,19.468401,-99.055883,,CDMX,,MX,atp
 mcdonalds_latin_america:584,19.435423,-99.171017,,CDMX,,MX,atp
 mcdonalds_latin_america:626,19.402882,-99.153915,,CDMX,,MX,atp
+mcdonalds_latin_america:663,19.396273,-99.180603,,CDMX,,MX,atp
 mcdonalds_latin_america:664,19.42872,-99.161676,,CDMX,,MX,atp
 mcdonalds_latin_america:666,19.434844,-99.082033,,CDMX,,MX,atp
 mcdonalds_latin_america:675,19.4389,-99.202286,,CDMX,,MX,atp
@@ -1637,6 +1656,8 @@ mcdonalds_latin_america:009,19.379442,-99.1768,,Ciudad de México,,MX,atp
 mcdonalds_latin_america:018,19.295563,-99.125072,,Ciudad de México,,MX,atp
 mcdonalds_latin_america:038,19.425333,-99.154812,,Ciudad de México,,MX,atp
 mcdonalds_latin_america:072,19.352391,-99.18641,,Ciudad de México,,MX,atp
+mcdonalds_latin_america:107,19.634503,-99.099439,,Ciudad de México,,MX,atp
+mcdonalds_latin_america:112,19.356653,-99.108496,,Ciudad de México,,MX,atp
 mcdonalds_latin_america:362,19.351891,-99.217625,,Ciudad de México,,MX,atp
 mcdonalds_latin_america:427,19.302388,-99.119538,,Ciudad de México,,MX,atp
 mcdonalds_latin_america:487,19.304598,-99.061199,,Ciudad de México,,MX,atp
@@ -1660,12 +1681,12 @@ mcdonalds_latin_america:569,18.890332,-99.227486,,Cuernavaca,,MX,atp
 mcdonalds_latin_america:774,18.936337,-99.193192,,Cuernavaca,,MX,atp
 mcdonalds_latin_america:338,19.460108,-99.170409,,Cuidad de México,,MX,atp
 mcdonalds_latin_america:092,24.795927,-107.411286,,Culiacan,,MX,atp
+mcdonalds_latin_america:700,24.813875,-107.401086,,Culiacan,,MX,atp
 mcdonalds_latin_america:938,24.825908,-107.428082,,Culiacan,,MX,atp
 mcdonalds_latin_america:757,24.035855,-104.651913,,DURANGO,,MX,atp
 mcdonalds_latin_america:499,24.032708,-104.640069,,Durango,,MX,atp
 mcdonalds_latin_america:737,24.023328,-104.669882,,Durango,,MX,atp
 mcdonalds_latin_america:011,19.400698,-99.269223,,ESTADO DE MÉXICO,,MX,atp
-mcdonalds_latin_america:742,19.397939,-99.282224,,ESTADO DE MÉXICO,,MX,atp
 mcdonalds_latin_america:053,19.529566,-99.028854,,Estado de Mexico,,MX,atp
 mcdonalds_latin_america:060,19.553107,-99.241704,,Estado de Mexico,,MX,atp
 mcdonalds_latin_america:533,19.626895,-99.291788,,Estado de Mexico,,MX,atp
@@ -1704,6 +1725,7 @@ mcdonalds_latin_america:006,20.650673,-103.398665,,Guadalajara Jalisco,,MX,atp
 mcdonalds_latin_america:012,20.675082,-103.367535,,Guadalajara Jalisco,,MX,atp
 mcdonalds_latin_america:016,20.67827,-103.403933,,Guadalajara Jalisco,,MX,atp
 mcdonalds_latin_america:061,20.649794,-103.364634,,Guadalajara Jalisco,,MX,atp
+mcdonalds_latin_america:101,20.675056,-103.347896,,Guadalajara Jalisco,,MX,atp
 mcdonalds_latin_america:133,20.719539,-103.318174,,Guadalajara Jalisco,,MX,atp
 mcdonalds_latin_america:630,20.712601,-103.378741,,Guadalajara Jalisco,,MX,atp
 mcdonalds_latin_america:699,20.674465,-103.34203,,Guadalajara Jalisco,,MX,atp
@@ -1728,6 +1750,7 @@ mcdonalds_latin_america:992,31.582266,-106.362318,,Juarez,,MX,atp
 mcdonalds_latin_america:345,20.684326,-101.354621,,LEON,,MX,atp
 mcdonalds_latin_america:528,24.142799,-110.313334,,LOS CABOS,,MX,atp
 mcdonalds_latin_america:846,20.353075,-102.050336,,La piedad,,MX,atp
+mcdonalds_latin_america:035,21.14311,-101.685243,,Leon,,MX,atp
 mcdonalds_latin_america:103,21.118125,-101.662371,,Leon,,MX,atp
 mcdonalds_latin_america:423,21.100836,-101.634689,,Leon,,MX,atp
 mcdonalds_latin_america:608,21.150616,-101.670813,,Leon,,MX,atp
@@ -1772,6 +1795,7 @@ mcdonalds_latin_america:564,25.656184,-100.183056,,Monterrey,,MX,atp
 mcdonalds_latin_america:602,25.627762,-100.294593,,Monterrey,,MX,atp
 mcdonalds_latin_america:670,25.645671,-100.360708,,Monterrey,,MX,atp
 mcdonalds_latin_america:688,25.731763,-100.395911,,Monterrey,,MX,atp
+mcdonalds_latin_america:706,25.638402,-100.316522,,Monterrey,,MX,atp
 mcdonalds_latin_america:722,25.649729,-100.338657,,Monterrey,,MX,atp
 mcdonalds_latin_america:792,25.585203,-100.257267,,Monterrey,,MX,atp
 mcdonalds_latin_america:824,25.661589,-100.252046,,Monterrey,,MX,atp
@@ -1787,6 +1811,8 @@ mcdonalds_latin_america:979,20.648128,-100.344267,,México,,MX,atp
 mcdonalds_latin_america:986,20.639628,-100.414806,,México,,MX,atp
 mcdonalds_latin_america:200,27.458136,-99.512487,,Nuevo Laredo,,MX,atp
 mcdonalds_latin_america:607,27.480627,-99.517813,,Nuevo Laredo,,MX,atp
+mcdonalds_latin_america:831,25.679143,-100.239815,,Nuevo Leon,,MX,atp
+mcdonalds_latin_america:522,25.689935,-100.453818,,Nuevo León,,MX,atp
 mcdonalds_latin_america:827,25.726003,-100.215604,,Nuevo León,,MX,atp
 mcdonalds_latin_america:875,25.720253,-100.219001,,Nuevo León,,MX,atp
 mcdonalds_latin_america:080,17.038283,-96.711126,,OAXACA,,MX,atp
@@ -1811,7 +1837,6 @@ mcdonalds_latin_america:753,19.077242,-98.295656,,PUEBLA,,MX,atp
 mcdonalds_latin_america:833,19.339409,-98.201253,,PUEBLA,,MX,atp
 mcdonalds_latin_america:867,19.019681,-98.198298,,PUEBLA,,MX,atp
 mcdonalds_latin_america:886,19.07164,-98.225383,,PUEBLA,,MX,atp
-mcdonalds_latin_america:905,19.069445,-98.172526,,PUEBLA,,MX,atp
 mcdonalds_latin_america:024,20.672068,-105.25107,,PUERTO VALLARTA,,MX,atp
 mcdonalds_latin_america:046,20.614249,-105.23268,,PUERTO VALLARTA,,MX,atp
 mcdonalds_latin_america:451,20.694155,-105.293986,,PUERTO VALLARTA,,MX,atp
@@ -1826,6 +1851,7 @@ mcdonalds_latin_america:958,20.671694,-87.114651,,Playa del Carmen,,MX,atp
 mcdonalds_latin_america:893,19.00666,-98.26769,,Puebla,,MX,atp
 mcdonalds_latin_america:988,19.062615,-98.160334,,Puebla,,MX,atp
 mcdonalds_latin_america:077,20.616088,-100.392624,,Queretaro,,MX,atp
+mcdonalds_latin_america:777,20.648255,-100.432097,,Queretaro,,MX,atp
 mcdonalds_latin_america:910,20.584752,-100.38119,,Queretaro,,MX,atp
 mcdonalds_latin_america:939,20.674088,-100.43653,,Queretaro,,MX,atp
 mcdonalds_latin_america:243,26.057162,-98.292838,,Reynosa,,MX,atp
@@ -1836,6 +1862,7 @@ mcdonalds_latin_america:667,23.043782,-109.70466,,SAN JOSE DEL CABO,,MX,atp
 mcdonalds_latin_america:335,22.137529,-101.002609,,SAN LUIS POTOSI,,MX,atp
 mcdonalds_latin_america:086,25.442311,-100.978738,,Saltillo,,MX,atp
 mcdonalds_latin_america:358,25.42375,-100.98006,,Saltillo,,MX,atp
+mcdonalds_latin_america:798,25.458611,-100.979058,,Saltillo,,MX,atp
 mcdonalds_latin_america:665,16.735464,-92.652397,,San Cristobal de las Casas,,MX,atp
 mcdonalds_latin_america:967,19.632787,-99.124907,,San Francisco Coacalco,,MX,atp
 mcdonalds_latin_america:527,19.28589,-99.57315,,San Jeronimo Chicahualco,,MX,atp

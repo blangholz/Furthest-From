@@ -6,19 +6,19 @@ Spots sit about 30 m inside the parcel. Check for private inholdings on site.
 
 ## Open access
 
-Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.3 mi. 19 states: MT 15, NV 14, ID 10, WY 10, OR 7, UT 7, SD 6, NM 6, ND 5, CA 4, TX 3, CO 3, MN 2, AZ 2, NE 2, FL 1, LA 1, ME 1, WA 1.
+Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 55.8 mi. 19 states: MT 15, NV 14, WY 10, ID 9, OR 7, UT 7, SD 6, NM 6, ND 5, CA 4, TX 3, CO 3, MN 2, AZ 2, NE 2, WA 2, FL 1, LA 1, ME 1.
 
 | State | Spot | Miles | Land |
 |---|---|---|---|
 | Alaska | 65.6106, -167.84852 | 581.9 | Anchorage Field Office (BLM, OA) |
 | Nevada | 37.92599, -116.31842 | 119.8 | Tonopah Field Office (BLM, OA) |
 | Oregon | 41.99526, -119.58691 | 112.0 | Applegate Field Office (BLM, OA) |
-| South Dakota | 45.47296, -101.93225 | 106.4 | Grand River National Grassland (USFS, OA) |
+| South Dakota | 45.47297, -101.93225 | 106.4 | Grand River National Grassland (USFS, OA) |
 | Idaho | 44.91145, -115.04171 | 102.1 | Payette National Forest (USFS, OA) |
 | Texas | 28.97349, -103.1525 | 100.2 | Big Bend National Park (NPS, OA) |
 | California | 41.71502, -120.00019 | 96.2 | Applegate Field Office (BLM, OA) |
-| Montana | 45.84182, -104.04642 | 93.0 | Miles City Field Office (BLM, OA) |
-| North Dakota | 45.94604, -104.01259 | 87.8 | Nd State Lands - Surface Ownership (SLB, OA) |
+| Montana | 45.84182, -104.04643 | 93.0 | Miles City Field Office (BLM, OA) |
+| North Dakota | 45.94604, -104.0126 | 87.8 | Nd State Lands - Surface Ownership (SLB, OA) |
 | Utah | 38.00611, -110.89696 | 82.5 | Richfield Field Office (BLM, OA) |
 | Minnesota | 48.19153, -91.01574 | 81.0 | Superior National Forest (USFS, OA) |
 | Wyoming | 42.36414, -110.47973 | 78.1 | Pinedale Field Office (BLM, OA) |
@@ -26,10 +26,10 @@ Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.3 mi. 19 
 | Colorado | 37.06822, -102.91105 | 72.9 | Comanche National Grassland (USFS, OA) |
 | New Mexico | 31.33416, -108.33216 | 72.4 | Las Cruces District Office (BLM, OA) |
 | Florida | 24.6287, -82.8733 | 70.4 | Dry Tortugas National Park (NPS, OA) |
-| Oklahoma | 36.962, -102.98643 | 67.5 | Black Mesa State Park & Nature Preserve (SPR, OA) |
-| Louisiana | 28.95282, -89.38036 | 67.1 | Division Of State Lands (OTHS, OA) |
+| Oklahoma | 36.962, -102.98644 | 67.5 | Black Mesa State Park & Nature Preserve (SPR, OA) |
+| Louisiana | 28.95282, -89.38035 | 67.1 | Division Of State Lands (OTHS, OA) |
 | Nebraska | 42.3998, -101.6757 | 65.8 | Cottonwood/Steverson Wildlife Management Area (SFW, OA) |
-| Maine | 46.46671, -69.30754 | 63.4 | Allagash Wilderness Waterway State Park (SPR, OA) |
+| Maine | 46.46671, -69.30753 | 63.4 | Allagash Wilderness Waterway State Park (SPR, OA) |
 | Washington | 48.5772, -120.88996 | 60.5 | North Cascades National Park (NPS, OA) |
 | Kansas | 39.66836, -99.13375 | 54.2 | Kirwin Reservoir (USBR, OA) |
 | North Carolina | 35.14943, -75.86545 | 52.9 | Cape Hatteras National Seashore (NPS, OA) |
@@ -39,14 +39,14 @@ Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.3 mi. 19 
 | Wisconsin | 47.07577, -90.39558 | 41.1 | Apostle Islands National Lakeshore (NPS, OA) |
 | West Virginia | 38.3581, -80.06305 | 40.1 | Monongahela National Forest (USFS, OA) |
 | Virginia | 38.35281, -79.73312 | 39.4 | George Washington National Forest (USFS, OA) |
-| Iowa | 40.59892, -93.50903 | 32.9 | Moore-Gosch Memorial Park (CNTY, OA) |
+| Iowa | 40.59892, -93.50902 | 32.9 | Moore-Gosch Memorial Park (CNTY, OA) |
 | Arkansas | 34.7698, -93.58687 | 30.9 | Ouachita National Forest (USFS, OA) |
 | Massachusetts | 41.24179, -69.99571 | 30.8 | Nantucket Island Land Bank (UNK, OA) |
 | Georgia | 30.69898, -82.55536 | 30.2 | Stephen C. Foster State Park (SDNR, OA) |
 | Mississippi | 31.27538, -90.97858 | 29.6 | Homochitto National Forest (USFS, OA) |
-| Missouri | 40.00044, -92.01817 | 29.5 | White Oak Bend Access (UNK, OA) |
+| Missouri | 40.00044, -92.01816 | 29.5 | White Oak Bend Access (UNK, OA) |
 | Alabama | 32.04906, -87.25791 | 29.4 | Millers Ferry Lock Recreation Area (USACE, OA) |
-| New Hampshire | 44.88603, -71.3219 | 29.4 | Tillotson Reservation, Neil & Louise (UNK, OA) |
+| New Hampshire | 44.88603, -71.32189 | 29.4 | Tillotson Reservation, Neil & Louise (UNK, OA) |
 | Pennsylvania | 41.34555, -77.99968 | 29.4 | Sproul State Forest (SDNR, OA) |
 | South Carolina | 33.88344, -82.35455 | 23.4 | J. Strom Thurmond Recreation Area (USACE, OA) |
 | Illinois | 39.29445, -90.68073 | 22.7 | Church of the Nazarene Camp (NGO, OA) |
@@ -54,29 +54,29 @@ Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.3 mi. 19 
 | Tennessee | 36.22132, -84.64444 | 21.7 | Frozen Head (OTHS, OA) |
 | Kentucky | 37.3928, -88.46468 | 21.4 | Ohio River Islands Wildlife Management Area (SFW, OA) |
 | Indiana | 38.14695, -86.49365 | 20.5 | Hoosier National Forest (USFS, OA) |
-| New Jersey | 39.1811, -75.13778 | 16.5 | Egg Island Wildlife Management Area (SFW, OA) |
+| New Jersey | 39.1811, -75.13777 | 16.5 | Egg Island Wildlife Management Area (SFW, OA) |
 | Ohio | 39.13746, -83.28745 | 15.7 | Pike State Forest (SDNR, OA) |
 | Maryland | 38.3555, -76.12192 | 14.7 | Chesapeake Forest Lands (SDNR, OA) |
 | Connecticut | 41.841, -73.38923 | 12.3 | Appalachian National Scenic Trail (NPS, OA) |
-| Delaware | 38.55119, -75.45465 | 8.6 | Larrimore/Hitchens Tract (OTHS, OA) |
+| Delaware | 38.5512, -75.45465 | 8.6 | Larrimore/Hitchens Tract (OTHS, OA) |
 | Rhode Island | 41.95683, -71.73081 | 8.1 | Edward D. Vock Conservation Area (NGO, OA) |
 | District of Columbia | 38.84253, -76.99652 | 1.9 | Congress Heights (CITY, OA) |
 
 ## Open or restricted access
 
-Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.4 mi. 19 states: NV 16, MT 15, ID 9, UT 7, WY 7, SD 6, OR 6, NM 6, TX 5, ND 5, CA 4, AZ 3, CO 3, MN 2, NE 2, LA 1, FL 1, ME 1, WA 1.
+Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 59.4 mi. 19 states: NV 16, MT 15, ID 9, UT 7, WY 7, SD 6, OR 6, NM 6, TX 5, ND 5, CA 4, AZ 3, MN 2, CO 2, NE 2, WA 2, LA 1, FL 1, ME 1.
 
 | State | Spot | Miles | Land |
 |---|---|---|---|
 | Alaska | 65.6106, -167.84852 | 581.9 | Anchorage Field Office (BLM, OA) |
 | Nevada | 37.92599, -116.31842 | 119.8 | Tonopah Field Office (BLM, OA) |
 | Oregon | 41.99526, -119.5869 | 112.0 | Applegate Field Office (BLM, OA) |
-| South Dakota | 45.47296, -101.93225 | 106.4 | Grand River National Grassland (USFS, OA) |
+| South Dakota | 45.47297, -101.93225 | 106.4 | Grand River National Grassland (USFS, OA) |
 | Idaho | 44.91145, -115.04171 | 102.1 | Payette National Forest (USFS, OA) |
 | Texas | 28.97349, -103.1525 | 100.2 | Big Bend National Park (NPS, OA) |
 | California | 41.71502, -120.00019 | 96.2 | Applegate Field Office (BLM, OA) |
-| Montana | 45.84182, -104.04642 | 93.0 | Miles City Field Office (BLM, OA) |
-| North Dakota | 45.94604, -104.01259 | 87.8 | Nd State Lands - Surface Ownership (SLB, OA) |
+| Montana | 45.84182, -104.04643 | 93.0 | Miles City Field Office (BLM, OA) |
+| North Dakota | 45.94604, -104.0126 | 87.8 | Nd State Lands - Surface Ownership (SLB, OA) |
 | Utah | 38.00611, -110.89696 | 82.5 | Richfield Field Office (BLM, OA) |
 | Minnesota | 48.19153, -91.01574 | 81.0 | Superior National Forest (USFS, OA) |
 | Louisiana | 28.98149, -89.14011 | 79.0 | Pass A Loutre Wildlife Management Area (SFW, RA) |
@@ -87,7 +87,7 @@ Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.4 mi. 19 
 | Florida | 24.6287, -82.8733 | 70.4 | Dry Tortugas National Park (NPS, OA) |
 | Oklahoma | 36.99837, -102.96573 | 69.4 | CLO Lands (SLB, RA) |
 | Nebraska | 42.3998, -101.6757 | 65.8 | Cottonwood/Steverson Wildlife Management Area (SFW, OA) |
-| Maine | 46.46671, -69.30754 | 63.4 | Allagash Wilderness Waterway State Park (SPR, OA) |
+| Maine | 46.46671, -69.30753 | 63.4 | Allagash Wilderness Waterway State Park (SPR, OA) |
 | Washington | 48.5772, -120.88996 | 60.5 | North Cascades National Park (NPS, OA) |
 | Kansas | 39.66836, -99.13375 | 54.2 | Kirwin Reservoir (USBR, OA) |
 | North Carolina | 35.14943, -75.86545 | 52.9 | Cape Hatteras National Seashore (NPS, OA) |
@@ -97,9 +97,9 @@ Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.4 mi. 19 
 | Wisconsin | 47.07577, -90.39558 | 41.1 | Apostle Islands National Lakeshore (NPS, OA) |
 | West Virginia | 38.3581, -80.06305 | 40.1 | Monongahela National Forest (USFS, OA) |
 | Virginia | 38.35281, -79.73312 | 39.4 | George Washington National Forest (USFS, OA) |
-| New Hampshire | 44.86156, -71.04755 | 33.1 | Umbagog National Wildlife Refuge (FWS, RA) |
-| Iowa | 40.59892, -93.50903 | 32.9 | Moore-Gosch Memorial Park (CNTY, OA) |
-| Missouri | 40.02148, -91.98394 | 31.8 | Sever (Henry) Lake Conservation Area (UNK, RA) |
+| New Hampshire | 44.86156, -71.04754 | 33.1 | Umbagog National Wildlife Refuge (FWS, RA) |
+| Iowa | 40.59892, -93.50902 | 32.9 | Moore-Gosch Memorial Park (CNTY, OA) |
+| Missouri | 40.02148, -91.98393 | 31.8 | Sever (Henry) Lake Conservation Area (UNK, RA) |
 | Arkansas | 34.21156, -91.11748 | 31.0 | Dale Bumpers White River National Wildlife Refuge (FWS, RA) |
 | Massachusetts | 41.24179, -69.99571 | 30.8 | Nantucket Island Land Bank (UNK, OA) |
 | Georgia | 30.66812, -82.48796 | 30.7 | Okefenokee National Wildlife Refuge (FWS, RA) |
@@ -113,10 +113,10 @@ Top 100 (50 mi gap): #1 119.8 mi in NV (37.92599, -116.31842), #100 56.4 mi. 19 
 | Kentucky | 37.3928, -88.46468 | 21.4 | Ohio River Islands Wildlife Management Area (SFW, OA) |
 | Indiana | 38.14695, -86.49365 | 20.5 | Hoosier National Forest (USFS, OA) |
 | Maryland | 38.23517, -76.06096 | 19.6 | Blackwater National Wildlife Refuge (FWS, RA) |
-| New Jersey | 39.1811, -75.13778 | 16.5 | Egg Island Wildlife Management Area (SFW, OA) |
+| New Jersey | 39.1811, -75.13777 | 16.5 | Egg Island Wildlife Management Area (SFW, OA) |
 | Ohio | 41.74152, -83.10562 | 16.2 | West Sister Island National Wildlife Refuge (FWS, RA) |
 | Connecticut | 41.841, -73.38923 | 12.3 | Appalachian National Scenic Trail (NPS, OA) |
 | Delaware | 39.29448, -75.43881 | 9.1 | Bombay Hook National Wildlife Refuge (FWS, RA) |
 | Rhode Island | 41.35511, -71.64693 | 9.1 | Ninigret National Wildlife Refuge (FWS, RA) |
-| District of Columbia | 38.93368, -77.11789 | 2.3 | Chesapeake and Ohio Canal National Historical Park (NPS, RA) |
+| District of Columbia | 38.93364, -77.11785 | 2.3 | Chesapeake and Ohio Canal National Historical Park (NPS, RA) |
 

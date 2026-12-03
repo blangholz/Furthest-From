@@ -1,13 +1,13 @@
 {
  "meta": {
-  "generated_at": "2026-11-12T07:33:51Z",
+  "generated_at": "2026-12-03T11:31:36Z",
   "stores": {
    "US": 14190,
-   "CA": 1521,
-   "MX": 385
+   "CA": 1537,
+   "MX": 396
   },
   "store_source": {
-   "fetched_at": "2026-11-12T07:32:40Z",
+   "fetched_at": "2026-12-03T11:31:23Z",
    "spiders": {
     "mcdonalds_us": {
      "url": "https://alltheplaces-data.openaddresses.io/runs/2026-10-10-13-32-41/output/mcdonalds.geojson",
@@ -17,17 +17,17 @@
      }
     },
     "mcdonalds": {
-     "url": "https://alltheplaces-data.openaddresses.io/runs/2026-10-31-13-32-34/output/mcdonalds.geojson",
-     "features": 4556,
+     "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/mcdonalds.geojson",
+     "features": 11132,
      "kept": {
-      "CA": 1521
+      "CA": 1537
      }
     },
     "mcdonalds_latin_america": {
-     "url": "https://alltheplaces-data.openaddresses.io/runs/2026-10-31-13-32-34/output/mcdonalds_latin_america.geojson",
-     "features": 4546,
+     "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/mcdonalds_latin_america.geojson",
+     "features": 4570,
      "kept": {
-      "MX": 385
+      "MX": 396
      }
     }
    },
@@ -37,8 +37,8 @@
    ],
    "counts": {
     "US": 14190,
-    "CA": 1521,
-    "MX": 385
+    "CA": 1537,
+    "MX": 396
    },
    "us_from_older_list": 704,
    "us_source": "atp"

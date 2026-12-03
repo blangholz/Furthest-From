@@ -234,7 +234,7 @@
     "land": "Congress Heights (CITY, OA)"
    },
    "DE": {
-    "lat": 38.55119,
+    "lat": 38.5512,
     "lon": -75.45465,
     "miles": 8.6,
     "nearest": [
@@ -351,7 +351,7 @@
    },
    "IA": {
     "lat": 40.59892,
-    "lon": -93.50903,
+    "lon": -93.50902,
     "miles": 32.9,
     "nearest": [
      {
@@ -525,11 +525,11 @@
    },
    "LA": {
     "lat": 28.95282,
-    "lon": -89.38036,
+    "lon": -89.38035,
     "miles": 67.1,
     "nearest": [
      {
-      "miles": 67.14,
+      "miles": 67.15,
       "city": "Cut Off",
       "state": "LA",
       "country": "US",
@@ -612,7 +612,7 @@
    },
    "ME": {
     "lat": 46.46671,
-    "lon": -69.30754,
+    "lon": -69.30753,
     "miles": 63.4,
     "nearest": [
      {
@@ -699,7 +699,7 @@
    },
    "MO": {
     "lat": 40.00044,
-    "lon": -92.01817,
+    "lon": -92.01816,
     "miles": 29.5,
     "nearest": [
      {
@@ -757,11 +757,11 @@
    },
    "MT": {
     "lat": 45.84182,
-    "lon": -104.04642,
+    "lon": -104.04643,
     "miles": 93.0,
     "nearest": [
      {
-      "miles": 93.04,
+      "miles": 93.05,
       "city": "Spearfish",
       "state": "SD",
       "country": "US",
@@ -815,7 +815,7 @@
    },
    "ND": {
     "lat": 45.94604,
-    "lon": -104.01259,
+    "lon": -104.0126,
     "miles": 87.8,
     "nearest": [
      {
@@ -873,7 +873,7 @@
    },
    "NH": {
     "lat": 44.88603,
-    "lon": -71.3219,
+    "lon": -71.32189,
     "miles": 29.4,
     "nearest": [
      {
@@ -902,7 +902,7 @@
    },
    "NJ": {
     "lat": 39.1811,
-    "lon": -75.13778,
+    "lon": -75.13777,
     "miles": 16.5,
     "nearest": [
      {
@@ -1047,7 +1047,7 @@
    },
    "OK": {
     "lat": 36.962,
-    "lon": -102.98643,
+    "lon": -102.98644,
     "miles": 67.5,
     "nearest": [
      {
@@ -1191,7 +1191,7 @@
     "land": "J. Strom Thurmond Recreation Area (USACE, OA)"
    },
    "SD": {
-    "lat": 45.47296,
+    "lat": 45.47297,
     "lon": -101.93225,
     "miles": 106.4,
     "nearest": [
@@ -1545,7 +1545,7 @@
     "land": "Applegate Field Office (BLM, OA)"
    },
    {
-    "lat": 45.47296,
+    "lat": 45.47297,
     "lon": -101.93225,
     "miles": 106.4,
     "nearest": [
@@ -1734,11 +1734,11 @@
    },
    {
     "lat": 45.84182,
-    "lon": -104.04642,
+    "lon": -104.04643,
     "miles": 93.0,
     "nearest": [
      {
-      "miles": 93.04,
+      "miles": 93.05,
       "city": "Spearfish",
       "state": "SD",
       "country": "US",
@@ -1951,7 +1951,7 @@
     "land": "Lakeview District Lakeview Field Office (BLM, OA)"
    },
    {
-    "lat": 45.5979,
+    "lat": 45.59791,
     "lon": -100.41343,
     "miles": 84.7,
     "nearest": [
@@ -1983,7 +1983,7 @@
    },
    {
     "lat": 30.5827,
-    "lon": -101.53187,
+    "lon": -101.53188,
     "miles": 84.4,
     "nearest": [
      {
@@ -2014,7 +2014,7 @@
    },
    {
     "lat": 48.99893,
-    "lon": -107.99463,
+    "lon": -107.99462,
     "miles": 83.3,
     "nearest": [
      {
@@ -2025,7 +2025,7 @@
       "source": "atp"
      },
      {
-      "miles": 83.42,
+      "miles": 83.41,
       "city": "Glasgow",
       "state": "MT",
       "country": "US",
@@ -2263,7 +2263,7 @@
    },
    {
     "lat": 37.14717,
-    "lon": -116.8068,
+    "lon": -116.80679,
     "miles": 79.0,
     "nearest": [
      {
@@ -2606,7 +2606,7 @@
    },
    {
     "lat": 46.59769,
-    "lon": -104.29202,
+    "lon": -104.29203,
     "miles": 74.3,
     "nearest": [
      {
@@ -2636,7 +2636,7 @@
     "land": "Miles City Field Office (BLM, OA)"
    },
    {
-    "lat": 44.62178,
+    "lat": 44.62177,
     "lon": -119.4041,
     "miles": 74.2,
     "nearest": [
@@ -2794,7 +2794,7 @@
    },
    {
     "lat": 48.79823,
-    "lon": -99.99091,
+    "lon": -99.99092,
     "miles": 70.4,
     "nearest": [
      {
@@ -3104,11 +3104,11 @@
    },
    {
     "lat": 28.95282,
-    "lon": -89.38036,
+    "lon": -89.38035,
     "miles": 67.1,
     "nearest": [
      {
-      "miles": 67.14,
+      "miles": 67.15,
       "city": "Cut Off",
       "state": "LA",
       "country": "US",
@@ -3291,7 +3291,7 @@
    },
    {
     "lat": 47.25063,
-    "lon": -106.44674,
+    "lon": -106.44675,
     "miles": 65.9,
     "nearest": [
      {
@@ -3478,7 +3478,7 @@
    },
    {
     "lat": 46.66558,
-    "lon": -110.65989,
+    "lon": -110.6599,
     "miles": 64.2,
     "nearest": [
      {
@@ -3509,7 +3509,7 @@
    },
    {
     "lat": 46.20571,
-    "lon": -101.88447,
+    "lon": -101.88448,
     "miles": 64.2,
     "nearest": [
      {
@@ -3602,7 +3602,7 @@
    },
    {
     "lat": 46.46671,
-    "lon": -69.30754,
+    "lon": -69.30753,
     "miles": 63.4,
     "nearest": [
      {
@@ -4037,6 +4037,37 @@
     "land": "Nebraska National Forest (USFS, OA)"
    },
    {
+    "lat": 48.07012,
+    "lon": -124.69599,
+    "miles": 59.9,
+    "nearest": [
+     {
+      "miles": 59.9,
+      "city": "Port Angeles",
+      "state": "WA",
+      "country": "US",
+      "source": "atp"
+     },
+     {
+      "miles": 60.36,
+      "city": "Victoria",
+      "state": "BC",
+      "country": "CA",
+      "source": "atp"
+     },
+     {
+      "miles": 60.72,
+      "city": "Victoria",
+      "state": "BC",
+      "country": "CA",
+      "source": "atp"
+     }
+    ],
+    "state": "WA",
+    "rank": 83,
+    "land": "Olympic National Park (NPS, OA)"
+   },
+   {
     "lat": 36.32441,
     "lon": -117.04644,
     "miles": 59.6,
@@ -4064,7 +4095,7 @@
      }
     ],
     "state": "CA",
-    "rank": 83,
+    "rank": 84,
     "land": "Death Valley National Park (NPS, OA)"
    },
    {
@@ -4095,7 +4126,7 @@
      }
     ],
     "state": "UT",
-    "rank": 84,
+    "rank": 85,
     "land": "Kanab Field Office (BLM, OA)"
    },
    {
@@ -4126,7 +4157,7 @@
      }
     ],
     "state": "ID",
-    "rank": 85,
+    "rank": 86,
     "land": "Salmon National Forest (USFS, OA)"
    },
    {
@@ -4157,7 +4188,7 @@
      }
     ],
     "state": "UT",
-    "rank": 86,
+    "rank": 87,
     "land": "Price Field Office (BLM, OA)"
    },
    {
@@ -4188,7 +4219,7 @@
      }
     ],
     "state": "WY",
-    "rank": 87,
+    "rank": 88,
     "land": "Rawlins Field Office (BLM, OA)"
    },
    {
@@ -4219,7 +4250,7 @@
      }
     ],
     "state": "WY",
-    "rank": 88,
+    "rank": 89,
     "land": "Buffalo Field Office (BLM, OA)"
    },
    {
@@ -4250,12 +4281,12 @@
      }
     ],
     "state": "ND",
-    "rank": 89,
+    "rank": 90,
     "land": "Sakakawea Recreation Area (USACE, OA)"
    },
    {
     "lat": 48.952,
-    "lon": -95.81241,
+    "lon": -95.81242,
     "miles": 57.1,
     "nearest": [
      {
@@ -4281,7 +4312,7 @@
      }
     ],
     "state": "MN",
-    "rank": 90,
+    "rank": 91,
     "land": "Lost River State Forest (SDNR, OA)"
    },
    {
@@ -4312,7 +4343,7 @@
      }
     ],
     "state": "MT",
-    "rank": 91,
+    "rank": 92,
     "land": "Montana State Trust Lands (UNK, OA)"
    },
    {
@@ -4343,7 +4374,7 @@
      }
     ],
     "state": "CA",
-    "rank": 92,
+    "rank": 93,
     "land": "Needles Field Office (BLM, OA)"
    },
    {
@@ -4374,7 +4405,7 @@
      }
     ],
     "state": "NM",
-    "rank": 93,
+    "rank": 94,
     "land": "Gila National Forest (USFS, OA)"
    },
    {
@@ -4405,7 +4436,7 @@
      }
     ],
     "state": "WY",
-    "rank": 94,
+    "rank": 95,
     "land": "Bridger National Forest (USFS, OA)"
    },
    {
@@ -4436,7 +4467,7 @@
      }
     ],
     "state": "WY",
-    "rank": 95,
+    "rank": 96,
     "land": "Lander Field Office (BLM, OA)"
    },
    {
@@ -4467,7 +4498,7 @@
      }
     ],
     "state": "CO",
-    "rank": 96,
+    "rank": 97,
     "land": "White River Field Office (BLM, OA)"
    },
    {
@@ -4498,7 +4529,7 @@
      }
     ],
     "state": "OR",
-    "rank": 97,
+    "rank": 98,
     "land": "Vale Malheur Field Office (BLM, OA)"
    },
    {
@@ -4529,7 +4560,7 @@
      }
     ],
     "state": "WY",
-    "rank": 98,
+    "rank": 99,
     "land": "Rawlins Field Office (BLM, OA)"
    },
    {
@@ -4560,39 +4591,8 @@
      }
     ],
     "state": "WY",
-    "rank": 99,
-    "land": "Yellowstone National Park (NPS, OA)"
-   },
-   {
-    "lat": 42.75747,
-    "lon": -111.31865,
-    "miles": 56.3,
-    "nearest": [
-     {
-      "miles": 56.26,
-      "city": "Jackson",
-      "state": "WY",
-      "country": "US",
-      "source": "atp"
-     },
-     {
-      "miles": 57.2,
-      "city": "Pocatello",
-      "state": "ID",
-      "country": "US",
-      "source": "atp"
-     },
-     {
-      "miles": 58.3,
-      "city": "Pocatello",
-      "state": "ID",
-      "country": "US",
-      "source": "atp"
-     }
-    ],
-    "state": "ID",
     "rank": 100,
-    "land": "Caribou National Forest (USFS, OA)"
+    "land": "Yellowstone National Park (NPS, OA)"
    }
   ]
  },
@@ -4802,8 +4802,8 @@
     "land": "Appalachian National Scenic Trail (NPS, OA)"
    },
    "DC": {
-    "lat": 38.93368,
-    "lon": -77.11789,
+    "lat": 38.93364,
+    "lon": -77.11785,
     "miles": 2.3,
     "nearest": [
      {
@@ -4821,7 +4821,7 @@
       "source": "atp"
      },
      {
-      "miles": 2.62,
+      "miles": 2.61,
       "city": "Arlington",
       "state": "VA",
       "country": "US",
@@ -4948,7 +4948,7 @@
    },
    "IA": {
     "lat": 40.59892,
-    "lon": -93.50903,
+    "lon": -93.50902,
     "miles": 32.9,
     "nearest": [
      {
@@ -5209,7 +5209,7 @@
    },
    "ME": {
     "lat": 46.46671,
-    "lon": -69.30754,
+    "lon": -69.30753,
     "miles": 63.4,
     "nearest": [
      {
@@ -5296,7 +5296,7 @@
    },
    "MO": {
     "lat": 40.02148,
-    "lon": -91.98394,
+    "lon": -91.98393,
     "miles": 31.8,
     "nearest": [
      {
@@ -5354,11 +5354,11 @@
    },
    "MT": {
     "lat": 45.84182,
-    "lon": -104.04642,
+    "lon": -104.04643,
     "miles": 93.0,
     "nearest": [
      {
-      "miles": 93.04,
+      "miles": 93.05,
       "city": "Spearfish",
       "state": "SD",
       "country": "US",
@@ -5412,7 +5412,7 @@
    },
    "ND": {
     "lat": 45.94604,
-    "lon": -104.01259,
+    "lon": -104.0126,
     "miles": 87.8,
     "nearest": [
      {
@@ -5470,7 +5470,7 @@
    },
    "NH": {
     "lat": 44.86156,
-    "lon": -71.04755,
+    "lon": -71.04754,
     "miles": 33.1,
     "nearest": [
      {
@@ -5499,7 +5499,7 @@
    },
    "NJ": {
     "lat": 39.1811,
-    "lon": -75.13778,
+    "lon": -75.13777,
     "miles": 16.5,
     "nearest": [
      {
@@ -5788,7 +5788,7 @@
     "land": "Cape Romain National Wildlife Refuge (FWS, RA)"
    },
    "SD": {
-    "lat": 45.47296,
+    "lat": 45.47297,
     "lon": -101.93225,
     "miles": 106.4,
     "nearest": [
@@ -6142,7 +6142,7 @@
     "land": "Sheldon National Wildlife Refuge (FWS, RA)"
    },
    {
-    "lat": 45.47296,
+    "lat": 45.47297,
     "lon": -101.93225,
     "miles": 106.4,
     "nearest": [
@@ -6331,11 +6331,11 @@
    },
    {
     "lat": 45.84182,
-    "lon": -104.04642,
+    "lon": -104.04643,
     "miles": 93.0,
     "nearest": [
      {
-      "miles": 93.04,
+      "miles": 93.05,
       "city": "Spearfish",
       "state": "SD",
       "country": "US",
@@ -6548,7 +6548,7 @@
     "land": "Lakeview District Lakeview Field Office (BLM, OA)"
    },
    {
-    "lat": 45.5979,
+    "lat": 45.59791,
     "lon": -100.41343,
     "miles": 84.7,
     "nearest": [
@@ -6580,7 +6580,7 @@
    },
    {
     "lat": 30.5827,
-    "lon": -101.53187,
+    "lon": -101.53188,
     "miles": 84.4,
     "nearest": [
      {
@@ -6642,7 +6642,7 @@
    },
    {
     "lat": 48.99893,
-    "lon": -107.99463,
+    "lon": -107.99462,
     "miles": 83.3,
     "nearest": [
      {
@@ -6653,7 +6653,7 @@
       "source": "atp"
      },
      {
-      "miles": 83.42,
+      "miles": 83.41,
       "city": "Glasgow",
       "state": "MT",
       "country": "US",
@@ -6892,7 +6892,7 @@
    },
    {
     "lat": 37.14717,
-    "lon": -116.8068,
+    "lon": -116.80679,
     "miles": 79.0,
     "nearest": [
      {
@@ -7266,7 +7266,7 @@
    },
    {
     "lat": 46.59769,
-    "lon": -104.29202,
+    "lon": -104.29203,
     "miles": 74.3,
     "nearest": [
      {
@@ -7296,7 +7296,7 @@
     "land": "Miles City Field Office (BLM, OA)"
    },
    {
-    "lat": 44.62178,
+    "lat": 44.62177,
     "lon": -119.4041,
     "miles": 74.2,
     "nearest": [
@@ -7485,7 +7485,7 @@
    },
    {
     "lat": 48.79823,
-    "lon": -99.99091,
+    "lon": -99.99092,
     "miles": 70.4,
     "nearest": [
      {
@@ -7981,7 +7981,7 @@
    },
    {
     "lat": 47.25063,
-    "lon": -106.44674,
+    "lon": -106.44675,
     "miles": 65.9,
     "nearest": [
      {
@@ -8230,7 +8230,7 @@
    },
    {
     "lat": 46.66558,
-    "lon": -110.65989,
+    "lon": -110.6599,
     "miles": 64.2,
     "nearest": [
      {
@@ -8261,7 +8261,7 @@
    },
    {
     "lat": 46.20571,
-    "lon": -101.88447,
+    "lon": -101.88448,
     "miles": 64.2,
     "nearest": [
      {
@@ -8323,7 +8323,7 @@
    },
    {
     "lat": 46.46671,
-    "lon": -69.30754,
+    "lon": -69.30753,
     "miles": 63.4,
     "nearest": [
      {
@@ -8758,6 +8758,37 @@
     "land": "Nebraska National Forest (USFS, OA)"
    },
    {
+    "lat": 48.07012,
+    "lon": -124.69599,
+    "miles": 59.9,
+    "nearest": [
+     {
+      "miles": 59.9,
+      "city": "Port Angeles",
+      "state": "WA",
+      "country": "US",
+      "source": "atp"
+     },
+     {
+      "miles": 60.36,
+      "city": "Victoria",
+      "state": "BC",
+      "country": "CA",
+      "source": "atp"
+     },
+     {
+      "miles": 60.72,
+      "city": "Victoria",
+      "state": "BC",
+      "country": "CA",
+      "source": "atp"
+     }
+    ],
+    "state": "WA",
+    "rank": 87,
+    "land": "Olympic National Park (NPS, OA)"
+   },
+   {
     "lat": 36.32441,
     "lon": -117.04644,
     "miles": 59.6,
@@ -8785,7 +8816,7 @@
      }
     ],
     "state": "CA",
-    "rank": 87,
+    "rank": 88,
     "land": "Death Valley National Park (NPS, OA)"
    },
    {
@@ -8816,7 +8847,7 @@
      }
     ],
     "state": "UT",
-    "rank": 88,
+    "rank": 89,
     "land": "Kanab Field Office (BLM, OA)"
    },
    {
@@ -8847,7 +8878,7 @@
      }
     ],
     "state": "ID",
-    "rank": 89,
+    "rank": 90,
     "land": "Salmon National Forest (USFS, OA)"
    },
    {
@@ -8878,7 +8909,7 @@
      }
     ],
     "state": "UT",
-    "rank": 90,
+    "rank": 91,
     "land": "Price Field Office (BLM, OA)"
    },
    {
@@ -8909,7 +8940,7 @@
      }
     ],
     "state": "WY",
-    "rank": 91,
+    "rank": 92,
     "land": "Rawlins Field Office (BLM, OA)"
    },
    {
@@ -8940,7 +8971,7 @@
      }
     ],
     "state": "WY",
-    "rank": 92,
+    "rank": 93,
     "land": "Buffalo Field Office (BLM, OA)"
    },
    {
@@ -8971,12 +9002,12 @@
      }
     ],
     "state": "ND",
-    "rank": 93,
+    "rank": 94,
     "land": "Sakakawea Recreation Area (USACE, OA)"
    },
    {
     "lat": 48.952,
-    "lon": -95.81241,
+    "lon": -95.81242,
     "miles": 57.1,
     "nearest": [
      {
@@ -9002,7 +9033,7 @@
      }
     ],
     "state": "MN",
-    "rank": 94,
+    "rank": 95,
     "land": "Lost River State Forest (SDNR, OA)"
    },
    {
@@ -9033,7 +9064,7 @@
      }
     ],
     "state": "MT",
-    "rank": 95,
+    "rank": 96,
     "land": "Montana State Trust Lands (UNK, OA)"
    },
    {
@@ -9064,7 +9095,7 @@
      }
     ],
     "state": "CA",
-    "rank": 96,
+    "rank": 97,
     "land": "Needles Field Office (BLM, OA)"
    },
    {
@@ -9095,7 +9126,7 @@
      }
     ],
     "state": "NM",
-    "rank": 97,
+    "rank": 98,
     "land": "Gila National Forest (USFS, OA)"
    },
    {
@@ -9126,7 +9157,7 @@
      }
     ],
     "state": "WY",
-    "rank": 98,
+    "rank": 99,
     "land": "Lander Field Office (BLM, OA)"
    },
    {
@@ -9157,63 +9188,32 @@
      }
     ],
     "state": "NV",
-    "rank": 99,
-    "land": "Black Rock Field Office (BLM, OA)"
-   },
-   {
-    "lat": 40.1791,
-    "lon": -108.53801,
-    "miles": 56.4,
-    "nearest": [
-     {
-      "miles": 56.39,
-      "city": "Parachute",
-      "state": "CO",
-      "country": "US",
-      "source": "atp"
-     },
-     {
-      "miles": 56.53,
-      "city": "Craig",
-      "state": "CO",
-      "country": "US",
-      "source": "old-2022"
-     },
-     {
-      "miles": 56.54,
-      "city": "Vernal",
-      "state": "UT",
-      "country": "US",
-      "source": "atp"
-     }
-    ],
-    "state": "CO",
     "rank": 100,
-    "land": "White River Field Office (BLM, OA)"
+    "land": "Black Rock Field Office (BLM, OA)"
    }
   ]
  },
  "dropped_parcels": {
   "OA": [
-   "Submerged Land In Biscayne Bay Adjacent To Baywood Park",
-   "Ken Thompson Park Submerged Lands",
-   "Shamrock Park Submerged",
+   "State-owned Submerged Lands",
    "State-owned Submerged Lands",
    "NC Submerged Lands",
    "State-owned Submerged Lands",
-   "State-owned Submerged Lands"
+   "Submerged Land In Biscayne Bay Adjacent To Baywood Park",
+   "Shamrock Park Submerged",
+   "Ken Thompson Park Submerged Lands"
   ],
   "RA": [
-   "Alaska Maritime National Wildlife Refuge",
-   "Alaska Maritime National Wildlife Refuge",
-   "Alaska Maritime National Wildlife Refuge",
-   "Pacific Remote Islands Marine National Monument",
    "Papahanaumokuakea Marine National Monument",
-   "Alaska Maritime National Wildlife Refuge",
-   "Alaska Maritime National Wildlife Refuge",
+   "Papahanaumokuakea Marine National Monument",
    "Pacific Remote Islands Marine National Monument",
-   "Papahanaumokuakea Marine National Monument"
+   "Pacific Remote Islands Marine National Monument",
+   "Alaska Maritime National Wildlife Refuge",
+   "Alaska Maritime National Wildlife Refuge",
+   "Alaska Maritime National Wildlife Refuge",
+   "Alaska Maritime National Wildlife Refuge",
+   "Alaska Maritime National Wildlife Refuge"
   ]
  },
- "generated_at": "2026-11-12T07:46:48Z"
+ "generated_at": "2026-12-03T11:37:39Z"
 }
