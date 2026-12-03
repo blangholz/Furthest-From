@@ -1,5 +1,5 @@
 begin;
-select plan(58);
+select plan(61);
 
 -- ids
 \set ana '''00000000-0000-0000-0000-00000000000a'''
@@ -36,6 +36,10 @@ select is((select r ->> 'streak' from r1), '1', 'streak starts at 1');
 select is((select status from fff.ping_deliveries where user_id = :ana), 'logged', 'delivery marked logged');
 select is((select count(*)::int from fff.outbox where user_id = :ben and body like 'Ana is % miles from the nearest McDonald''s.'), 1, 'Ben is told Ana''s distance');
 select is((select count(*)::int from fff.outbox where user_id = :cy and data ->> 'type' = 'log'), 0, 'stranger is not told');
+-- Average miles per check-in: my_status counts scoring check-ins only.
+select t_as(:ana);
+select is((fff.my_status() ->> 'season_check_ins')::int, 1, 'one scoring check-in this season');
+select is((fff.my_status() ->> 'all_time_check_ins')::int, 1, 'one scoring check-in in all');
 
 select t_as(:ana);
 select throws_ok($$ select fff.submit_log(39.4935, -117.0669, 'ping') $$, 'P0001', 'no_open_ping', 'one log per ping');
@@ -54,6 +58,7 @@ select is((select count(*)::int from fff.outbox where user_id = :ana and data ->
 -- RLS: Ben cannot read Ana's logs or anyone's home pin
 select t_as(:ben);
 select is((select count(*)::int from fff.logs), 1, 'Ben sees only his own log rows');
+select is((fff.my_status() ->> 'all_time_check_ins')::int, 0, 'a home check-in is not counted');
 select throws_ok($$ select home_point from fff.profiles $$, '42501', null, 'home_point is not readable directly');
 select throws_ok($$ select * from fff.outbox $$, '42501', null, 'outbox is not readable');
 select throws_ok($$ insert into fff.logs (user_id, kind, zone, distance_mi, season_id, logged_at) values (auth.uid(), 'ping', 'scoring', 999, 1, now()) $$, '42501', null, 'players cannot write logs directly');

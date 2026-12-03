@@ -1,4 +1,4 @@
-import { addCredits, classify, creditsFor, nextCheckInOpensAt, roughlyLower48, seasonName, streakFrom, todaysPingWindow, pointsFor } from '../rules';
+import { addCredits, averageMiles, classify, creditsFor, nextCheckInOpensAt, roughlyLower48, seasonName, streakFrom, todaysPingWindow, pointsFor } from '../rules';
 import { countdown } from '../../ui/format';
 
 const RENO = { lat: 39.5296, lon: -119.8138 };
@@ -83,4 +83,9 @@ it('countdown reads like a clock', () => {
   expect(countdown(new Date(now + (48 * 60 + 36) * 1000), now)).toBe('48:36');
   expect(countdown(new Date(now + (3 * 3600 + 42 * 60 + 10) * 1000), now)).toBe('03:42:10');
   expect(countdown(new Date(now - 5000), now)).toBe('00:00');
+});
+
+test('averageMiles: points over scoring check-ins', () => {
+  expect(averageMiles(189.6, 3)).toBeCloseTo(63.2);
+  expect(averageMiles(0, 0)).toBeNull();
 });

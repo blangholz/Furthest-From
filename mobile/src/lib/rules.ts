@@ -34,6 +34,9 @@ export function classify(p: LatLon, home: LatLon | null, inLower48: boolean): Zo
 
 export const pointsFor = (zone: Zone, mi: number) => (zone === 'scoring' ? Math.round(mi * 100) / 100 : 0);
 
+/** Average miles from McDonald's per scoring check-in: points / check-ins (null with none yet). */
+export const averageMiles = (points: number, checkIns: number): number | null => (checkIns > 0 ? points / checkIns : null);
+
 /** Credits a qualifying ping adds toward the next Extra Fries, given the streak including it. */
 export const creditsFor = (streakIncludingThis: number) => (streakIncludingThis >= RULES.doubleCreditStreak ? 2 : 1);
 

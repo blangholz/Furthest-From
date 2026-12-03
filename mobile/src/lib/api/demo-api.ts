@@ -147,6 +147,8 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
       season: { name: season, endsAt: '' },
       seasonPoints: sum(mine.filter((l) => seasonName(new Date(l.loggedAt)) === season)),
       allTimePoints: sum(mine),
+      seasonCheckIns: mine.filter((l) => l.zone === 'scoring' && seasonName(new Date(l.loggedAt)) === season).length,
+      allTimeCheckIns: mine.filter((l) => l.zone === 'scoring').length,
       onBoard: onBoard(s, ME, now),
     };
   },

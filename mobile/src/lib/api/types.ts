@@ -26,6 +26,10 @@ export type Status = {
   season: { name: string; endsAt: string };
   seasonPoints: number;
   allTimePoints: number;
+  /** Scoring check-ins this season and in all, for average miles (points / check-ins).
+   *  Null on a server without the average-miles update (20261203000001). */
+  seasonCheckIns: number | null;
+  allTimeCheckIns: number | null;
   /** Set when this is the last saved status because the server couldn't be reached. */
   cachedAt?: string;
   /** Others see you on the leaderboard: you checked in within the last week (boardInactiveDays). */

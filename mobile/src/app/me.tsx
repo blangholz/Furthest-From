@@ -12,7 +12,7 @@ import * as Updates from 'expo-updates';
 import { requestReport, useShakeToReport } from '@/lib/bug-report';
 import { buildLabel } from '@/lib/build-info';
 import { pendingCount } from '@/lib/offline-queue';
-import { RULES } from '@/lib/rules';
+import { averageMiles, RULES } from '@/lib/rules';
 import { refreshStatus, useStatus } from '@/lib/status';
 import { InviteCard } from '@/ui/InviteCard';
 import { BackTitle, Body, Button, Card, H2, Loading, Row, Rows, Screen, Segmented, Small } from '@/ui/kit';
@@ -62,6 +62,12 @@ export default function Me() {
         <Rows>
           <Row left="Season points" sub={status.season.name} right={formatMiles(status.seasonPoints)} />
           <Row left="All-time points" right={formatMiles(status.allTimePoints)} />
+          {status.seasonCheckIns != null ? (
+            <Row left="Season average" sub={averageSub(status.seasonCheckIns)} right={formatMiles(averageMiles(status.seasonPoints, status.seasonCheckIns))} />
+          ) : null}
+          {status.allTimeCheckIns != null ? (
+            <Row left="All-time average" sub={averageSub(status.allTimeCheckIns)} right={formatMiles(averageMiles(status.allTimePoints, status.allTimeCheckIns))} />
+          ) : null}
           <Row left="Streak" right={`${status.streak} · best ${status.bestStreak}`} />
         </Rows>
       </Card>
@@ -225,3 +231,8 @@ const s = StyleSheet.create({
   devLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.ink },
   devText: { ...font.label, color: colors.ink },
 });
+
+/** "Miles per check-in · 14 check-ins": what the average is over. */
+function averageSub(checkIns: number): string {
+  return `Miles per check-in · ${checkIns} check-in${checkIns === 1 ? '' : 's'}`;
+}
