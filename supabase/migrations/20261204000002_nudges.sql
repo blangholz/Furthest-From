@@ -30,6 +30,7 @@ create table if not exists fff_private.nudges_sent (
   sent_at timestamptz not null default now(),
   primary key (user_id, kind, key)
 );
+alter table fff_private.nudges_sent enable row level security;  -- no policies: only the jobs read it
 revoke all on fff_private.nudges_sent from public, anon, authenticated;
 
 -- The global season board as the app shows it: players still on the board (checked in within
