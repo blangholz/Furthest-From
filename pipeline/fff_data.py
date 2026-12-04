@@ -52,10 +52,16 @@ def load_stores(path):
     return out
 
 
+NOT_A_STATE_SPOT = {'DC'}
+
+
 def load_spots(states_path, top100_path):
     spots = []
     if states_path and os.path.exists(states_path):
         for r in read_csv(states_path):
+            # 50 states (Benjamin, Dec 4): DC's spot is 1.9 mi from a McDonald's, not a tick.
+            if r['state'] in NOT_A_STATE_SPOT:
+                continue
             spots.append({'kind': 'state', 'state': r['state'], 'rank': None, 'lat': float(r['lat']),
                           'lon': float(r['lon']), 'miles': float(r['miles']), 'land': r.get('land') or None,
                           'nearest': r.get('nearest') or r.get('nearest_1') or None})
