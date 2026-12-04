@@ -10,6 +10,7 @@ import { api, errorText } from '@/lib/api';
 import { Body, Button, Screen, Title } from '@/ui/kit';
 import { clearStatus, refreshStatus, useStatus } from '@/lib/status';
 import { registerForPush } from '@/lib/notifications';
+import { checkTravelNudge } from '@/lib/travel-nudge';
 import { colors, fonts } from '@/ui/theme';
 import { BugReporter } from '@/ui/BugReporter';
 import { LocationGate } from '@/ui/LocationGate';
@@ -45,7 +46,8 @@ function Root() {
       await refreshStatus();
       if (await pendingCount()) startRetrying();
       // Keep the tick spots saved on the phone, so a spot can be ticked with no service.
-      soon(api.spots());
+      // In a new area near an unticked Top 100 spot, say so (worked out on the phone).
+      api.spots().then((spots) => (demoMode ? undefined : checkTravelNudge(spots))).catch(() => {});
     };
     sync().then(() => registerForPush().catch(() => {}));
     const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
