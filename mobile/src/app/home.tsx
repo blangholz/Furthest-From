@@ -10,6 +10,7 @@ import { router } from 'expo-router';
 import { Alert, Animated, LayoutAnimation, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { api, errorText, type LogResult } from '@/lib/api';
 import { demoMode } from '@/lib/config';
+import { checkCheckInNudge } from '@/lib/travel-nudge';
 import { bearingDeg, escapeBearing, formatMiles, haversineMi } from '@/lib/geo';
 import { nextCheckInOpensAt, todaysPingWindow } from '@/lib/rules';
 import { currentFix, useHeading, useLiveLocation } from '@/lib/location';
@@ -71,6 +72,8 @@ export default function Home() {
     try {
       const fix = await currentFix();
       const out = await submitOrQueue({ lat: fix.lat, lon: fix.lon, kind });
+      // Near an unticked tick spot? Say so in a moment (worked out on the phone).
+      if (!demoMode) checkCheckInNudge(fix).catch(() => {});
       if (out.queued) {
         setSaved(out.item);
         return;
