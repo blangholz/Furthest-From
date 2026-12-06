@@ -28,6 +28,11 @@ create table if not exists fff_private.day_best_sent (
 );
 alter table fff_private.day_best_sent enable row level security;  -- no policies: only the job reads it
 revoke all on fff_private.day_best_sent from public, anon, authenticated;
+-- Days that ended before this went live count as done, so turning it on sends nothing for them.
+insert into fff_private.day_best_sent (local_date)
+select generate_series((now() at time zone 'America/Los_Angeles')::date - 3,
+                       (now() at time zone 'America/Los_Angeles')::date, '1 day')::date
+on conflict do nothing;
 
 -- The day's leaderboard check-ins for one local date.
 create or replace function fff_private.day_best_candidates(p_date date)

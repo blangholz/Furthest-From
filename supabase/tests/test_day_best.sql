@@ -10,6 +10,7 @@ select fff.t_admin();
 delete from fff.outbox;
 delete from fff.logs;
 delete from fff.ping_deliveries;
+delete from fff_private.day_best_sent;
 update fff.game_settings set global_min_friends = 0, board_since = null, board_inactive_days = null,
   nudge_day_start = '00:00', nudge_day_end = '23:59:59', day_best_congrats = true;
 update fff.profiles set time_zone = 'UTC', onboarded_at = coalesce(onboarded_at, now());
