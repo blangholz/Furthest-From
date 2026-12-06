@@ -1,6 +1,6 @@
 -- Passed on the leaderboard: everyone a check-in moves you past hears about it.
 begin;
-select plan(9);
+select plan(10);
 
 \set ana '''00000000-0000-0000-0000-00000000000a'''
 \set ben '''00000000-0000-0000-0000-00000000000b'''
@@ -22,15 +22,23 @@ insert into fff.logs (user_id, kind, zone, distance_mi, season_id, logged_at)
   values (:ben, 'ping', 'scoring', 50, (select id from season), now());
 select is(pg_temp.pushes(:ana), 1::bigint, 'Ben goes from 60 to 110 and passes Ana (100)');
 select is((select body from fff.outbox where user_id = :ana and data ->> 'type' = 'passed'),
-  'Ben just passed you on the leaderboard.', 'the push names who passed you');
+  'Ben just passed you on the leaderboard by checking in 50 miles from a McDonald''s.', 'the push names who passed you and how far out they checked in');
 select is(pg_temp.pushes(:ben), 0::bigint, 'the passer hears nothing');
 
 -- An offline check-in uploaded two days later passes both of them.
 insert into fff.logs (user_id, kind, zone, distance_mi, season_id, logged_at)
   values (:cy, 'ping', 'scoring', 300, (select id from season), now() - interval '2 days');
 select is(pg_temp.pushes(:ana) + pg_temp.pushes(:ben), 3::bigint, 'Cy passes Ana and Ben at once');
-select is((select count(*) from fff.outbox where user_id = :ben and body = 'Cy passed you on the leaderboard.'),
+select is((select count(*) from fff.outbox where user_id = :ben and body = 'Cy passed you on the leaderboard by checking in 300 miles from a McDonald''s.'),
   1::bigint, 'a late upload says passed, not just passed');
+
+-- Distances round to whole miles, with a comma past a thousand.
+insert into fff.logs (user_id, kind, zone, distance_mi, season_id, logged_at)
+  values (:ana, 'ping', 'scoring', 1234.6, (select id from season), now());
+select is((select body from fff.outbox where user_id = :cy and data ->> 'type' = 'passed'),
+  'Ana just passed you on the leaderboard by checking in 1,235 miles from a McDonald''s.', 'rounded, with a comma');
+delete from fff.logs where user_id = :ana and distance_mi = 1234.6;
+delete from fff.outbox where user_id = :cy;
 
 -- A home check-in scores nothing and passes nobody.
 insert into fff.logs (user_id, kind, zone, distance_mi, season_id, logged_at)
