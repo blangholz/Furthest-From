@@ -64,7 +64,11 @@ export type FeedItem = {
   loggedAt: string;
 };
 
-export type LeaderRow = { rank: number; userId: string; displayName: string; points: number; logs: number; isMe: boolean };
+export type LeaderRow = {
+  rank: number; userId: string; displayName: string; points: number; logs: number; isMe: boolean;
+  /** Their latest check-in today (their local date), shown under the name. Null if none yet. */
+  today?: { at: string; points: number; zone: 'home' | 'scoring' | 'passport' } | null;
+};
 
 export type Spot = {
   id: number;

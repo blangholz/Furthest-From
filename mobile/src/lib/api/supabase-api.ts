@@ -140,6 +140,7 @@ export function supabaseApi(db: NonNullable<typeof supabase>): Api {
       const rows = await rpc<any[]>('leaderboard', { p_scope: scope, p_period: period, p_limit: 100 });
       return rows.map((r) => ({
         rank: num(r.rank), userId: r.user_id, displayName: r.display_name, points: num(r.points), logs: num(r.logs), isMe: r.is_me,
+        today: r.today_at ? { at: r.today_at, points: num(r.today_points), zone: r.today_zone } : null,
       } satisfies LeaderRow));
     },
     onBoardChange(cb) {

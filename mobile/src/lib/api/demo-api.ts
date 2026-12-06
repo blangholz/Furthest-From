@@ -306,7 +306,11 @@ export const demoApi: Api & { openDemoPing(): Promise<void>; reset(): Promise<vo
     if (scope === 'global' && s.friends.filter((f) => f.status === 'accepted').length < RULES.globalMinFriends) ids.shift();
     const rows = ids.map((id) => {
       const ls = s.logs.filter((l) => l.userId === id && l.zone === 'scoring' && (period === 'all' || seasonName(new Date(l.loggedAt)) === season));
-      return { userId: id, displayName: nameOf(s, id), points: ls.reduce((a, l) => a + l.distanceMi, 0), logs: ls.length, isMe: id === ME };
+      const day = new Date().toDateString();
+      const t = s.logs.filter((l) => l.userId === id && new Date(l.loggedAt).toDateString() === day)
+        .sort((a, b) => b.loggedAt.localeCompare(a.loggedAt))[0];
+      const today = t ? { at: t.loggedAt, points: t.zone === 'scoring' ? t.distanceMi : 0, zone: t.zone } : null;
+      return { userId: id, displayName: nameOf(s, id), points: ls.reduce((a, l) => a + l.distanceMi, 0), logs: ls.length, isMe: id === ME, today };
     }).filter((r) => (scope !== 'global' || r.logs > 0 || r.isMe) // like the server: global lists players who have scored
       && (r.isMe || onBoard(s, r.userId, new Date()))); // and drops anyone quiet for a week
     rows.sort((a, b) => b.points - a.points);

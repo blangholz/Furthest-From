@@ -15,6 +15,15 @@ import { Body, Card, H2, IconButton, InfoGlyph, Loading, Row, Rows, Segmented } 
 import { RulesSheet } from '@/ui/RulesSheet';
 import { space } from '@/ui/theme';
 
+// Today's latest check-in under the name (bug report #95): "Just now · +3.2", "3 hours ago · Home".
+export function todayLine(t: LeaderRow['today'], now = Date.now()): string | undefined {
+  if (!t) return undefined;
+  const min = Math.max(0, Math.floor((now - new Date(t.at).getTime()) / 60_000));
+  const when = min < 2 ? 'Just now' : min < 60 ? `${min} min ago` : `${Math.floor(min / 60)} hour${min < 120 ? '' : 's'} ago`;
+  const what = t.zone === 'home' ? 'Home' : t.zone === 'passport' ? 'Passport' : `+${formatMiles(t.points)}`;
+  return `${when} · ${what}`;
+}
+
 export function Leaderboard({ refreshKey = 0 }: { refreshKey?: number }) {
   const { status } = useStatus();
   // With friends off there is only the global board.
@@ -88,6 +97,7 @@ export function Leaderboard({ refreshKey = 0 }: { refreshKey?: number }) {
               {rows.map((r) => (
                 <Row key={r.userId} highlight={r.isMe}
                   left={<Body>{r.rank}. {r.displayName}</Body>}
+                  sub={todayLine(r.today)}
                   right={`${formatMiles(r.points)} pts`} />
               ))}
             </Rows>
