@@ -6,11 +6,13 @@
 // phone and everything slides round the edge.
 // Hidden without a compass heading (simulator, web): a north-up guess would just be wrong.
 // The track follows the display's rounded corners (radius estimated, see lib/edge.ts) and
-// runs up beside the status bar. Positions are precomputed as interpolate tables so all movement runs on the native driver.
+// runs up beside the status bar. Positions are precomputed as interpolate tables so all movement runs on the native driver,
+// fed every frame by the fused gyro + compass heading (lib/location onHeading).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { displayCornerRadius, edgeTables } from '@/lib/edge';
+import { onHeading, turnTo } from '@/lib/location';
 import { colors, space, stroke } from './theme';
 
 export const RADIUS_MI = 5;
@@ -21,28 +23,22 @@ const ARROW_H = 10;
 const INSET = space.lg / 2; // middle of the screen gutter
 const SPAN = 720; // table covers -SPAN..SPAN so unwrapped angles never fall off the end
 
-/** Unwrapped, smoothed angle (degrees, clockwise from screen-up) following `deg` the short way round. */
-export function useSmoothAngle(deg: number | null) {
+/**
+ * Screen angle (degrees, clockwise from screen-up) of a bearing on the map, given the way you
+ * face: offset - heading. Follows the fused heading every frame straight into the Animated
+ * value, with no React render and no tweening (the gyro already makes it smooth). 0 when off.
+ */
+export function useHeadingAngle(offset: number, on: boolean) {
   const v = useRef(new Animated.Value(0)).current;
-  const shown = useRef<number | null>(null);
+  const at = useRef(offset);
+  at.current = offset;
   useEffect(() => {
-    if (deg == null) return;
-    if (shown.current == null) {
-      shown.current = deg;
-      v.setValue(deg);
-      return;
-    }
-    let cur = shown.current;
-    if (Math.abs(cur) > 360) {
-      cur = ((cur % 360) + 360) % 360; // same spot on screen, keeps us inside the table
-      v.setValue(cur);
-    }
-    const next = cur + ((((deg - cur) % 360) + 540) % 360) - 180;
-    shown.current = next;
-    // Linear: updates arrive faster than the glide ends, and ease-out restarts each one at full
-    // speed, which reads as a stutter. The heading is already low-passed in useHeading.
-    Animated.timing(v, { toValue: next, duration: 200, easing: Easing.linear, useNativeDriver: true }).start();
-  }, [deg, v]);
+    // A zero-length native animation hands the value to the native driver, so every
+    // setValue below goes straight to the UI thread instead of through a React commit.
+    Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true }).start();
+    if (!on) return;
+    return onHeading((h) => v.setValue(turnTo(0, at.current - h)));
+  }, [on, v]);
   return v;
 }
 
@@ -60,16 +56,16 @@ function place(geo: Geo, v: Animated.Value, size: number) {
 /** Nearest is solid; fades linearly to 0.2 at the edge of the radius. */
 const fade = (mi: number) => Math.max(0.2, 1 - 0.8 * Math.min(1, mi / RADIUS_MI));
 
-function StoreDot({ geo, store, heading }: { geo: Geo; store: EdgeStore; heading: number }) {
-  const v = useSmoothAngle(store.bearing - heading);
+function StoreDot({ geo, store }: { geo: Geo; store: EdgeStore }) {
+  const v = useHeadingAngle(store.bearing, true);
   return (
     <Animated.View style={[s.dot, { opacity: fade(store.mi) }, place(geo, v, DOT)]} />
   );
 }
 
 /** Small triangle on the margin, rotated to point outward along the escape direction. */
-function EscapeArrow({ geo, bearing, heading }: { geo: Geo; bearing: number; heading: number }) {
-  const v = useSmoothAngle(bearing - heading);
+function EscapeArrow({ geo, bearing }: { geo: Geo; bearing: number }) {
+  const v = useHeadingAngle(bearing, true);
   const rotate = v.interpolate({ inputRange: [-SPAN, SPAN], outputRange: [`${-SPAN}deg`, `${SPAN}deg`] });
   const p = place(geo, v, ARROW_W);
   return (
@@ -89,7 +85,7 @@ export function EdgeCompass({ stores, escape, heading, track = 'screen' }: {
 }) {
   const insets = useSafeAreaInsets();
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  const north = useSmoothAngle(heading != null ? -heading : null);
+  const north = useHeadingAngle(0, heading != null);
 
   // 'screen' hugs the physical display, rounded corners included, INSET in from the glass.
   // 'border' runs down the middle of the box's stroke, sharp corners (Decision #27).
@@ -107,8 +103,8 @@ export function EdgeCompass({ stores, escape, heading, track = 'screen' }: {
       onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {geo && heading != null ? (
         <>
-          {stores.map((st) => <StoreDot key={st.key} geo={geo} store={st} heading={heading} />)}
-          {escape != null ? <EscapeArrow geo={geo} bearing={escape} heading={heading} /> : null}
+          {stores.map((st) => <StoreDot key={st.key} geo={geo} store={st} />)}
+          {escape != null ? <EscapeArrow geo={geo} bearing={escape} /> : null}
           <Animated.Text style={[s.n, track === 'border' && s.nOnLine, place(geo, north, N_BOX)]}>N</Animated.Text>
         </>
       ) : null}

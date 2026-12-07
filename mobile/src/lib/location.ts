@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import { DeviceMotion } from 'expo-sensors';
 import type { LatLon } from './geo';
 
 // "While Using the App" only. No background location, ever.
@@ -85,30 +86,64 @@ export function useLiveLocation(enabled: boolean) {
   return { pos, error };
 }
 
-/**
- * Compass heading (degrees clockwise from true north, magnetic if true is unavailable)
- * while the app is in the foreground. Only starts once location is already granted
- * (pass enabled once a position has arrived), so it never triggers its own prompt.
- * Updates under 2 degrees are dropped to keep re-renders down.
- */
-// The compass reading wobbles a few degrees as the phone tilts (iOS tilt-compensates with the
-// accelerometer). Low-pass it over time so the map turns steadily instead of twitching.
-const HEADING_TAU_MS = 300; // time constant of the filter
-const HEADING_STEP = 1.5; // degrees; smaller moves don't re-render
+// Fused heading. The compass alone wobbles a few degrees as the phone tilts, and filtering it
+// smooth makes it lag. So the gyroscope drives the turn frame by frame (smooth and instant) and
+// the compass only pulls it slowly back to true north, which cancels the gyro's drift.
+// Without a gyro sample lately (no DeviceMotion), the compass is low-passed on its own instead.
+const PULL_TAU_MS = 1000; // compass correction with the gyro running
+const SOLO_TAU_MS = 250; // compass-only smoothing
+const FAR_DEG = 30; // further off than this (just started, interference passed): catch up 4x faster
+const STATE_STEP = 2; // degrees; the React state only follows coarse moves
 
 /** Shortest distance between two compass angles, 0..180. */
 export function angleGap(a: number, b: number) {
   return Math.abs(((b - a + 540) % 360) - 180);
 }
 
-/** One step of a time-based low-pass on a compass angle, going the short way round 0/360. */
-export function smoothHeading(prev: number | null, deg: number, dtMs: number) {
-  if (prev == null || dtMs > 2000) return deg; // first reading, or back after a pause
-  const k = 1 - Math.exp(-Math.max(0, dtMs) / HEADING_TAU_MS);
-  const d = ((deg - prev + 540) % 360) - 180;
-  return (prev + k * d + 360) % 360;
+/** Signed shortest turn from a to b, -180..180. */
+export const turnTo = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180;
+
+/** One compass reading's pull on the estimate (degrees, unwrapped). */
+export function pullToCompass(est: number | null, compass: number, dtMs: number, tauMs: number) {
+  if (est == null || dtMs > 2000) return compass; // first reading, or back after a pause
+  const err = turnTo(est, compass);
+  const tau = Math.abs(err) > FAR_DEG ? tauMs / 4 : tauMs;
+  return est + (1 - Math.exp(-Math.max(0, dtMs) / tau)) * err;
 }
 
+/**
+ * Clockwise turn rate about the vertical in deg/s, from DeviceMotion's rotationRate (deg/s;
+ * alpha=z, beta=y, gamma=x) and gravity (any units, device frame, pointing at the ground).
+ * Works however the phone is tilted. Null when gravity isn't known.
+ */
+export function headingRate(rate: { alpha: number; beta: number; gamma: number }, g: { x: number; y: number; z: number }) {
+  const n = Math.hypot(g.x, g.y, g.z);
+  if (!(n > 0.5)) return null;
+  return (rate.gamma * g.x + rate.beta * g.y + rate.alpha * g.z) / n;
+}
+
+// One shared estimate, unwrapped (it can run past 360). Listeners get every update and move
+// Animated values directly, so the 60 Hz turn never re-renders React.
+let fused: number | null = null;
+const listeners = new Set<(deg: number) => void>();
+const emit = () => {
+  const deg = fused;
+  if (deg != null) listeners.forEach((cb) => cb(deg));
+};
+
+/** Follow the fused heading (unwrapped degrees). Returns the unsubscribe. */
+export function onHeading(cb: (deg: number) => void) {
+  listeners.add(cb);
+  if (fused != null) cb(fused);
+  return () => void listeners.delete(cb);
+}
+
+/**
+ * Compass heading (0-360, clockwise from true north) for heading-up drawing, null without a
+ * compass. Runs the sensors while the app is in the foreground. Only starts once location is
+ * already granted (pass enabled once a position has arrived), so it never triggers its own
+ * prompt. The returned number only moves in STATE_STEP steps: animate from onHeading instead.
+ */
 export function useHeading(enabled: boolean) {
   const [heading, setHeading] = useState<number | null>(null);
   const [active, setActive] = useState(AppState.currentState === 'active');
@@ -121,25 +156,53 @@ export function useHeading(enabled: boolean) {
   useEffect(() => {
     if (!enabled || !active) return;
     let sub: Location.LocationSubscription | null = null;
+    let motion: { remove: () => void } | null = null;
     let cancelled = false;
-    let smooth: number | null = null;
-    let lastAt = 0;
+    let compassAt = 0;
+    let gyroAt = 0;
+    let lastTs: number | null = null;
+    const off = onHeading((deg) => {
+      const next = ((deg % 360) + 360) % 360;
+      setHeading((prev) => (prev != null && angleGap(prev, next) < STATE_STEP ? prev : next));
+    });
     (async () => {
       if (!(await Location.getForegroundPermissionsAsync()).granted) return;
+      try {
+        DeviceMotion.setUpdateInterval(16);
+        motion = DeviceMotion.addListener((m) => {
+          const r = m.rotationRate;
+          if (!r || !m.acceleration || !m.accelerationIncludingGravity) return;
+          const ts = r.timestamp;
+          const dt = lastTs == null ? 0 : ts - lastTs;
+          lastTs = ts;
+          if (fused == null || !(dt > 0 && dt < 0.2)) return;
+          const g = m.accelerationIncludingGravity;
+          const a = m.acceleration;
+          const w = headingRate(r, { x: g.x - a.x, y: g.y - a.y, z: g.z - a.z });
+          if (w == null) return;
+          gyroAt = Date.now();
+          fused += w * dt;
+          emit();
+        });
+      } catch {
+        // no motion sensors: compass only
+      }
+      if (cancelled) return motion?.remove();
       sub = await Location.watchHeadingAsync((h) => {
         const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
         if (deg == null || deg < 0) return;
         const now = Date.now();
-        smooth = smoothHeading(smooth, deg, now - lastAt);
-        lastAt = now;
-        const next = smooth;
-        setHeading((prev) => (prev != null && angleGap(prev, next) < HEADING_STEP ? prev : next));
+        fused = pullToCompass(fused, deg, now - compassAt, now - gyroAt < 500 ? PULL_TAU_MS : SOLO_TAU_MS);
+        compassAt = now;
+        emit();
       });
       if (cancelled) sub.remove();
-    })().catch(() => {}); // no compass (simulator, web): the radar just stays north-up
+    })().catch(() => {}); // no compass (simulator, web): the map just stays north-up
     return () => {
       cancelled = true;
+      off();
       sub?.remove();
+      motion?.remove();
     };
   }, [enabled, active]);
 

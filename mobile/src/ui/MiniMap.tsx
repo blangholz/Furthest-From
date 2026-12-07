@@ -15,7 +15,7 @@ import { storeIndex } from '@/lib/stores';
 import { fetchRoads, roadPaths, type Road } from '@/lib/streets';
 import { RULES } from '@/lib/rules';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { useSmoothAngle } from './EdgeCompass';
+import { useHeadingAngle } from './EdgeCompass';
 import { Small } from './kit';
 import { colors, fonts, space, stroke } from './theme';
 
@@ -96,7 +96,7 @@ function NearMap({ w, aspect, pos, nearest, heading, home }: { w: number; aspect
   const grid = (mid: number, size: number) => gridLines(mid + pad, stepPx, size + 2 * pad).map((v) => v - pad);
 
   // Heading-up: turn the drawing about you (the center) by -heading; labels counter-turn.
-  const turn = useSmoothAngle(heading == null ? null : -heading);
+  const turn = useHeadingAngle(0, heading != null);
   const rotate = turn.interpolate({ inputRange: [-720, 720], outputRange: ['-720deg', '720deg'] });
   const upright = turn.interpolate({ inputRange: [-720, 720], outputRange: ['720deg', '-720deg'] });
   const nR = proj.h / 2 - 12; // N sits just inside the rim, due north of you
