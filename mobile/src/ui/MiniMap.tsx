@@ -90,7 +90,7 @@ function NearMap({ w, aspect, pos, nearest, heading, home }: { w: number; aspect
   const roads = useRoads(pos, spanMi, proj.w, (Math.hypot(proj.w, proj.h) / 2 / proj.w) * spanMi);
   const paths = useMemo(() => (roads.length ? roadPaths(roads, proj.project, pad) : null), [roads, proj, pad]);
   const stepPx = (proj.gridMi * proj.w) / proj.spanMi;
-  // Home zone: a very light circle, RULES.homeRadiusMi around your home pin.
+  // Home zone: a very light circle, RULES.homeRadiusMi around your home pin, with a 🏠 at its center.
   const homePt = home ? proj.project(home) : null;
   const homeR = (RULES.homeRadiusMi * proj.w) / proj.spanMi;
   const grid = (mid: number, size: number) => gridLines(mid + pad, stepPx, size + 2 * pad).map((v) => v - pad);
@@ -135,6 +135,9 @@ function NearMap({ w, aspect, pos, nearest, heading, home }: { w: number; aspect
             {dots.pts.map((p, i) => (STORE_MARK === 'fries' && dots.size === DOT
               ? <Animated.Text key={i} style={[s.fries, { left: p.x - FRIES_BOX / 2, top: p.y - FRIES_BOX / 2, transform: [{ rotate: upright }] }]}>🍟</Animated.Text>
               : <Dot key={i} p={p} size={dots.size} />))}
+            {homePt && inPad(homePt) ? (
+              <Animated.Text style={[s.fries, { left: homePt.x - FRIES_BOX / 2, top: homePt.y - FRIES_BOX / 2, transform: [{ rotate: upright }] }]}>🏠</Animated.Text>
+            ) : null}
             {line ? dashes(line[0], line[1]).map((d, i) => (
               <View key={`d${i}`} style={[s.dash, { left: d.x - d.len / 2, top: d.y - 0.5, width: d.len, transform: [{ rotate: `${d.deg}deg` }] }]} />
             )) : null}
