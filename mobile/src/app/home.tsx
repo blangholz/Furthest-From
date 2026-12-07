@@ -12,7 +12,8 @@ import { api, errorText, type LogResult } from '@/lib/api';
 import { demoMode } from '@/lib/config';
 import { checkCheckInNudge } from '@/lib/travel-nudge';
 import { bearingDeg, escapeBearing, formatMiles, haversineMi } from '@/lib/geo';
-import { nextCheckInOpensAt, todaysPingWindow } from '@/lib/rules';
+import { nextCheckInOpensAt, RULES, todaysPingWindow } from '@/lib/rules';
+import { useHomePin } from '@/lib/home-pin';
 import { currentFix, useHeading, useLiveLocation } from '@/lib/location';
 import { submitOrQueue, usePending, type Pending } from '@/lib/offline-queue';
 import { useStatus, refreshStatus, statusSnapshot } from '@/lib/status';
@@ -54,6 +55,9 @@ export default function Home() {
   useTick(1000);
 
   const nearest = useMemo(() => (pos ? storeIndex().nearest(pos) : null), [pos]);
+  // Your home pin: drawn as a light circle on the map; inside it the button says "Home check-in".
+  const home = useHomePin();
+  const atHome = !!(pos && home && haversineMi(pos, home) <= RULES.homeRadiusMi);
   // Margin dots: every McDonald's within RADIUS_MI (capped at 60 for dense downtowns), plus the nearest even if it's farther. Farthest first so the nearest draws on top.
   const edgeStores = useMemo<EdgeStore[]>(() => {
     if (!SHOW_EDGE_COMPASS || !pos) return [];
@@ -184,7 +188,7 @@ export default function Home() {
         {error ? <Small>{error}</Small> : null}
         <Label>Miles from the nearest McDonald's</Label>
       </View>
-      <MiniMap pos={pos} nearest={nearest} heading={heading} height={Math.round((width - 2 * space.lg) * 0.796)} />
+      <MiniMap pos={pos} nearest={nearest} heading={heading} home={home} height={Math.round((width - 2 * space.lg) * 0.796)} />
 
       {!result && !saved && open && firstDue ? (
         showFirst ? (
@@ -202,7 +206,7 @@ export default function Home() {
           {/* No border or sub line; the closing clock rides in the button. */}
           <Card style={s.openCard}>
             <Text style={s.nextTitle}>Check-in now</Text>
-            <Button title={`Check in ${countdown(open.closesAt)}`} busy={busy === 'ping'} onPress={() => log('ping')} />
+            <Button title={`${atHome ? 'Home check-in' : 'Check in'} ${countdown(open.closesAt)}`} busy={busy === 'ping'} onPress={() => log('ping')} />
           </Card>
         </Animated.View>
       ) : null}

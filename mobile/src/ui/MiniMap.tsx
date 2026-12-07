@@ -13,7 +13,8 @@ import { type LatLon, type Store } from '@/lib/geo';
 import { binPoints, clampSpan, clipSegment, dashes, fitSpanMi, gridLines, nearProjection, type Pt } from '@/lib/minimap';
 import { storeIndex } from '@/lib/stores';
 import { fetchRoads, roadPaths, type Road } from '@/lib/streets';
-import Svg, { Path } from 'react-native-svg';
+import { RULES } from '@/lib/rules';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useSmoothAngle } from './EdgeCompass';
 import { Small } from './kit';
 import { colors, fonts, space, stroke } from './theme';
@@ -37,15 +38,15 @@ const ASPECT = 0.5625; // height / width when no height is given
 /** `height` (outline included) sets the box height; otherwise it's ASPECT of the width.
  *  `children` is an overlay in the top-left corner (Home puts the live distance there). It
  *  ignores touches, so pinch and the zoom buttons still work under it. */
-export function MiniMap({ pos, nearest, heading = null, height, children }: {
-  pos: LatLon | null; nearest: { store: Store; mi: number } | null; heading?: number | null; height?: number; children?: ReactNode;
+export function MiniMap({ pos, nearest, heading = null, home = null, height, children }: {
+  pos: LatLon | null; nearest: { store: Store; mi: number } | null; heading?: number | null; home?: LatLon | null; height?: number; children?: ReactNode;
 }) {
   const [w, setW] = useState(0);
   const aspect = height && w > 0 ? (height - 2 * stroke) / w : ASPECT;
   // A Card-style outline with no label or padding: the map is the whole box.
   return (
     <View style={[s.box, height ? { height } : null]} onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width) - 2 * stroke)}>
-      {w > 0 && pos && nearest ? <NearMap w={w} aspect={aspect} pos={pos} nearest={nearest} heading={heading} /> : (
+      {w > 0 && pos && nearest ? <NearMap w={w} aspect={aspect} pos={pos} nearest={nearest} heading={heading} home={home} /> : (
         <View style={s.waiting}><Small>Finding you…</Small></View>
       )}
       {children ? <View style={s.overlay} pointerEvents="none">{children}</View> : null}
@@ -53,7 +54,7 @@ export function MiniMap({ pos, nearest, heading = null, height, children }: {
   );
 }
 
-function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: number; pos: LatLon; nearest: { store: Store; mi: number }; heading: number | null }) {
+function NearMap({ w, aspect, pos, nearest, heading, home }: { w: number; aspect: number; pos: LatLon; nearest: { store: Store; mi: number }; heading: number | null; home: LatLon | null }) {
   // Default zoom: 5x the distance to the nearest store, across.
   const fit = fitSpanMi(nearest.mi);
   // Zoom is kept relative to the fit, so it follows you as the nearest store changes.
@@ -89,6 +90,9 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
   const roads = useRoads(pos, spanMi, proj.w, (Math.hypot(proj.w, proj.h) / 2 / proj.w) * spanMi);
   const paths = useMemo(() => (roads.length ? roadPaths(roads, proj.project, pad) : null), [roads, proj, pad]);
   const stepPx = (proj.gridMi * proj.w) / proj.spanMi;
+  // Home zone: a very light circle, RULES.homeRadiusMi around your home pin.
+  const homePt = home ? proj.project(home) : null;
+  const homeR = (RULES.homeRadiusMi * proj.w) / proj.spanMi;
   const grid = (mid: number, size: number) => gridLines(mid + pad, stepPx, size + 2 * pad).map((v) => v - pad);
 
   // Heading-up: turn the drawing about you (the center) by -heading; labels counter-turn.
@@ -114,6 +118,12 @@ function NearMap({ w, aspect, pos, nearest, heading }: { w: number; aspect: numb
         <View style={[s.frame, { width: proj.w, height: proj.h }]} accessible
           accessibilityLabel={`Map of McDonald's near you, ${fmtMi(proj.spanMi)} miles across${heading != null ? ', turned to the way you face' : ''}`}>
           <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale: live }, { rotate }] }]}>
+            {homePt ? (
+              <Svg pointerEvents="none" width={proj.w + 2 * pad} height={proj.h + 2 * pad} style={{ position: 'absolute', left: -pad, top: -pad }}>
+                <Circle cx={homePt.x + pad} cy={homePt.y + pad} r={homeR} fill={colors.ink} fillOpacity={0.05}
+                  stroke={colors.ink} strokeOpacity={0.2} strokeWidth={1} />
+              </Svg>
+            ) : null}
             {paths ? (
               <Svg pointerEvents="none" width={proj.w + 2 * pad} height={proj.h + 2 * pad} style={{ position: 'absolute', left: -pad, top: -pad }}>
                 <Path d={paths.minor} stroke={colors.ink} strokeOpacity={0.15} strokeWidth={0.75} fill="none" strokeLinecap="round" strokeLinejoin="round" />
