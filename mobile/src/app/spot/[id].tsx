@@ -1,15 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
-import MapView, { Circle, Marker } from 'react-native-maps';
+import MapView, { Circle, Marker, Polyline } from 'react-native-maps';
 import { api, errorText, type Spot } from '@/lib/api';
 import { features } from '@/lib/config';
 import { openDirections } from '@/lib/directions';
-import { formatFeet, formatMiles, haversineMi, miToFt } from '@/lib/geo';
+import { formatFeet, formatMiles, haversineMi, miToFt, type LatLon } from '@/lib/geo';
 import { currentFix, useLiveLocation } from '@/lib/location';
 import { submitOrQueue, usePending } from '@/lib/offline-queue';
 import { RULES } from '@/lib/rules';
 import { refreshStatus } from '@/lib/status';
+import { storeIndex } from '@/lib/stores';
 import { BackTitle, Body, Button, Card, H2, Label, Loading, Pill, Screen, Small, Title } from '@/ui/kit';
 import { formatLatLon } from '@/ui/format';
 import { colors, radius } from '@/ui/theme';
@@ -28,6 +29,8 @@ export default function SpotScreen() {
   }, [id]);
 
   if (!spot) return <Screen><Loading /></Screen>;
+  // The nearest McDonald's, shown on the map with a dashed line to the spot (bug report #94).
+  const nearest = storeIndex().nearest(spot);
   const ft = pos ? miToFt(haversineMi(pos, spot)) : null;
   const inRange = ft != null && ft <= RULES.claimRadiusFt;
   const name = spot.kind === 'top100' ? `Top 100 #${spot.rank}` : spot.stateName;
@@ -66,7 +69,15 @@ export default function SpotScreen() {
       </Card>
       <View style={s.map}>
         <MapView style={{ flex: 1 }} showsUserLocation mapType="hybrid"
-          initialRegion={{ latitude: spot.lat, longitude: spot.lon, latitudeDelta: 0.05, longitudeDelta: 0.05 }}>
+          initialRegion={regionFor(spot, nearest?.store ?? null)}>
+          {nearest ? (
+            <>
+              <Polyline coordinates={[{ latitude: spot.lat, longitude: spot.lon }, { latitude: nearest.store.lat, longitude: nearest.store.lon }]}
+                strokeColor={colors.bg} strokeWidth={2} lineDashPattern={[8, 6]} />
+              <Marker coordinate={{ latitude: nearest.store.lat, longitude: nearest.store.lon }} pinColor={colors.ink}
+                title="Nearest McDonald's" description={nearest.store.place ?? `${formatMiles(nearest.mi)} mi`} />
+            </>
+          ) : null}
           <Marker coordinate={{ latitude: spot.lat, longitude: spot.lon }} pinColor={colors.bg} />
           <Circle center={{ latitude: spot.lat, longitude: spot.lon }} radius={RULES.claimRadiusFt * 0.3048}
             strokeColor={colors.bg} fillColor="rgba(238,210,2,0.25)" />
@@ -78,6 +89,17 @@ export default function SpotScreen() {
       <Small>Remote spots can be far from roads, water and cell service. You can tick a spot with no service: it's saved on your phone and goes in when you're back. Check access, weather and land rules before you go, and carry what you need.</Small>
     </Screen>
   );
+}
+
+/** Opens on both the spot and its nearest McDonald's, with some margin; just the spot if there's no store. */
+function regionFor(spot: LatLon, store: LatLon | null) {
+  if (!store) return { latitude: spot.lat, longitude: spot.lon, latitudeDelta: 0.05, longitudeDelta: 0.05 };
+  return {
+    latitude: (spot.lat + store.lat) / 2,
+    longitude: (spot.lon + store.lon) / 2,
+    latitudeDelta: Math.max(Math.abs(spot.lat - store.lat) * 1.5, 0.05),
+    longitudeDelta: Math.max(Math.abs(spot.lon - store.lon) * 1.5, 0.05),
+  };
 }
 
 const s = StyleSheet.create({ map: { height: 300, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.ink } });
