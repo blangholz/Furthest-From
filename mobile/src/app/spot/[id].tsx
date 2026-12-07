@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import MapView, { Circle, Marker, Polyline } from 'react-native-maps';
 import { api, errorText, type Spot } from '@/lib/api';
 import { features } from '@/lib/config';
@@ -74,11 +74,15 @@ export default function SpotScreen() {
             <>
               <Polyline coordinates={[{ latitude: spot.lat, longitude: spot.lon }, { latitude: nearest.store.lat, longitude: nearest.store.lon }]}
                 strokeColor={colors.bg} strokeWidth={2} lineDashPattern={[8, 6]} />
-              <Marker coordinate={{ latitude: nearest.store.lat, longitude: nearest.store.lon }} pinColor={colors.ink}
-                title="Nearest McDonald's" description={nearest.store.place ?? `${formatMiles(nearest.mi)} mi`} />
+              <Marker coordinate={{ latitude: nearest.store.lat, longitude: nearest.store.lon }} anchor={{ x: 0.5, y: 0.5 }}
+                title="Nearest McDonald's" description={nearest.store.place ?? `${formatMiles(nearest.mi)} mi`}>
+                <View style={[s.badge, s.storeBadge]}><Text style={s.badgeText}>🍟</Text></View>
+              </Marker>
             </>
           ) : null}
-          <Marker coordinate={{ latitude: spot.lat, longitude: spot.lon }} pinColor={colors.bg} />
+          <Marker coordinate={{ latitude: spot.lat, longitude: spot.lon }} anchor={{ x: 0.5, y: 0.5 }} title={name}>
+            <View style={[s.badge, s.spotBadge]}><Text style={s.badgeText}>🚩</Text></View>
+          </Marker>
           <Circle center={{ latitude: spot.lat, longitude: spot.lon }} radius={RULES.claimRadiusFt * 0.3048}
             strokeColor={colors.bg} fillColor="rgba(238,210,2,0.25)" />
         </MapView>
@@ -102,4 +106,12 @@ function regionFor(spot: LatLon, store: LatLon | null) {
   };
 }
 
-const s = StyleSheet.create({ map: { height: 300, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.ink } });
+// Map markers: 🚩 in a yellow box for the spot, 🍟 in an ink box for the nearest McDonald's.
+// Square and flat, per the print look (Decision #27).
+const s = StyleSheet.create({
+  map: { height: 300, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.ink },
+  badge: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  spotBadge: { backgroundColor: colors.bg, borderColor: colors.ink },
+  storeBadge: { backgroundColor: colors.ink, borderColor: colors.bg },
+  badgeText: { fontSize: 16 },
+});
