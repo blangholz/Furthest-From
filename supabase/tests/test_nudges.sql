@@ -1,6 +1,6 @@
--- Re-engagement nudges: streak, drop-off warning, Sunday recap, season countdown.
+-- Re-engagement nudges: streak, drop-off warning, Sunday recap, season countdown (4, 2, 1 weeks).
 begin;
-select plan(20);
+select plan(28);
 
 \set ana '''00000000-0000-0000-0000-00000000000a'''
 \set ben '''00000000-0000-0000-0000-00000000000b'''
@@ -69,18 +69,35 @@ select is(pg_temp.body(:cy, 'recap'), 'You''re #1 this season with 300 pts. Ana 
   'first place hears who is behind');
 select is(fff_private.send_recaps((select t from noon) + interval '10 minutes'), 0, 'one recap a week');
 
--- Season countdown, once, in the last week. Ben went quiet 10 days ago, so he's off the board.
+-- Season countdown the mornings 4 weeks, 2 weeks and 1 week out. Ben went quiet 10 days ago, so he's off the board.
 update fff.logs set logged_at = now() - interval '10 days' where user_id = :ben;
-create temporary table ends as select ends_at from fff.seasons where id = (select id from season);
-select is(fff_private.season_countdown((select ends_at from ends) - interval '9 days'), 0, 'not before the last week');
-select is(fff_private.season_countdown((select ends_at from ends) - interval '3 days' + interval '4 hours'), 3,
-  'everyone who scored this season hears it');
+create temporary table ends as select ends_at, name from fff.seasons where id = (select id from season);
+-- Noon UTC on the Pacific day that is N days before the end (players are on UTC, countdown from 10 AM).
+create function pg_temp.out(days int) returns timestamptz language sql as $$
+  select ((((select ends_at from ends) at time zone 'America/Los_Angeles') - make_interval(days => days))::date
+          + time '12:00') at time zone 'UTC' $$;
+select is(fff_private.season_countdown(pg_temp.out(9)), 0, 'nothing on other days');
+select is(fff_private.season_countdown(pg_temp.out(28) - interval '3 hours'), 0, 'not before 10 AM local');
+select is(fff_private.season_countdown(pg_temp.out(28)), 3, '4 weeks out, everyone who scored this season hears it');
 select is((select title || ' / ' || body from fff.outbox where user_id = :ana and data ->> 'type' = 'season_end'),
-  '🏁 3 days left in ' || (select name from fff.seasons where id = (select id from season))
+  '🏁 4 weeks left in ' || (select name from ends)
     || ' / You''re #2. Every check-in still counts. Cy is 200 pts ahead of you.',
-  'days left, rank and who to catch');
+  'weeks left, rank and who to catch');
 select is(pg_temp.body(:ben, 'season_end'), 'Check in to get back on the leaderboard before the season ends.',
   'off the board: a nudge to come back');
+select is(fff_private.season_countdown(pg_temp.out(28) + interval '2 hours'), 0, 'once per countdown day');
+-- Ana closes to 10.4 pts behind Cy: the push says what one check-in takes.
+insert into fff.logs (user_id, kind, zone, distance_mi, season_id, logged_at)
+  values (:ana, 'ping', 'scoring', 189.63, (select id from season), now());
+select is(fff_private.season_countdown(pg_temp.out(14)), 3, '2 weeks out');
+select is(pg_temp.body(:ana, 'season_end'),
+  'You''re #2. Cy is 10.4 pts ahead of you. Check in more than 10.4 miles from a McDonald''s to pass them and move up to #1.',
+  'close behind: the check-in that passes them');
+select is(pg_temp.body(:cy, 'season_end'), 'You''re #1. Hold on to it. Ana is 11 pts behind you.', 'first place hears who is close');
+select is(fff_private.season_countdown(pg_temp.out(7)), 3, '1 week out');
+select is((select title from fff.outbox where user_id = :ana and data ->> 'type' = 'season_end' order by id desc limit 1),
+  '🏁 1 week left in ' || (select name from ends), 'one week, singular');
+select is(pg_temp.n(:ana, 'season_end'), 3::bigint, 'three countdowns in all');
 
 select fff_private.run_minutely();
 select * from finish();
