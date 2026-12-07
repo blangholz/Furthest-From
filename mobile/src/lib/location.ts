@@ -91,6 +91,24 @@ export function useLiveLocation(enabled: boolean) {
  * (pass enabled once a position has arrived), so it never triggers its own prompt.
  * Updates under 2 degrees are dropped to keep re-renders down.
  */
+// The compass reading wobbles a few degrees as the phone tilts (iOS tilt-compensates with the
+// accelerometer). Low-pass it over time so the map turns steadily instead of twitching.
+const HEADING_TAU_MS = 300; // time constant of the filter
+const HEADING_STEP = 1.5; // degrees; smaller moves don't re-render
+
+/** Shortest distance between two compass angles, 0..180. */
+export function angleGap(a: number, b: number) {
+  return Math.abs(((b - a + 540) % 360) - 180);
+}
+
+/** One step of a time-based low-pass on a compass angle, going the short way round 0/360. */
+export function smoothHeading(prev: number | null, deg: number, dtMs: number) {
+  if (prev == null || dtMs > 2000) return deg; // first reading, or back after a pause
+  const k = 1 - Math.exp(-Math.max(0, dtMs) / HEADING_TAU_MS);
+  const d = ((deg - prev + 540) % 360) - 180;
+  return (prev + k * d + 360) % 360;
+}
+
 export function useHeading(enabled: boolean) {
   const [heading, setHeading] = useState<number | null>(null);
   const [active, setActive] = useState(AppState.currentState === 'active');
@@ -104,16 +122,18 @@ export function useHeading(enabled: boolean) {
     if (!enabled || !active) return;
     let sub: Location.LocationSubscription | null = null;
     let cancelled = false;
+    let smooth: number | null = null;
+    let lastAt = 0;
     (async () => {
       if (!(await Location.getForegroundPermissionsAsync()).granted) return;
       sub = await Location.watchHeadingAsync((h) => {
         const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
         if (deg == null || deg < 0) return;
-        setHeading((prev) => {
-          if (prev == null) return deg;
-          const d = Math.abs(((deg - prev + 540) % 360) - 180);
-          return d < 2 ? prev : deg;
-        });
+        const now = Date.now();
+        smooth = smoothHeading(smooth, deg, now - lastAt);
+        lastAt = now;
+        const next = smooth;
+        setHeading((prev) => (prev != null && angleGap(prev, next) < HEADING_STEP ? prev : next));
       });
       if (cancelled) sub.remove();
     })().catch(() => {}); // no compass (simulator, web): the radar just stays north-up

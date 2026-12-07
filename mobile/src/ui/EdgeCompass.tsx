@@ -39,7 +39,9 @@ export function useSmoothAngle(deg: number | null) {
     }
     const next = cur + ((((deg - cur) % 360) + 540) % 360) - 180;
     shown.current = next;
-    Animated.timing(v, { toValue: next, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    // Linear: updates arrive faster than the glide ends, and ease-out restarts each one at full
+    // speed, which reads as a stutter. The heading is already low-passed in useHeading.
+    Animated.timing(v, { toValue: next, duration: 200, easing: Easing.linear, useNativeDriver: true }).start();
   }, [deg, v]);
   return v;
 }
