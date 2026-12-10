@@ -220,9 +220,9 @@ export default function Home() {
       {/* Extra Fries in hand, and progress toward the next one (every RULES.friesPerCredits check-ins). */}
       {!result && !saved && status ? (
         <Card style={s.friesCard}>
-          <View style={s.friesCell}><Row left="Streak" right={`${status.friesCredits}/${status.friesPer}`} /></View>
+          <View style={s.friesCell}><Row left="Streak" right={String(status.streak)} /></View>
           <View style={s.friesDivider} />
-          <View style={s.friesCell}><Row left="Extra Fries" right={String(fries)} /></View>
+          <View style={s.friesCell}><Row left="Extra Fries" right={`${fries} · ${status.friesCredits}/${status.friesPer}`} /></View>
         </Card>
       ) : null}
 
