@@ -81,6 +81,7 @@ aliases:
 | 54 | Location primer, iOS 26 look | The location step shows a full-size look-alike of the iOS 26 alert (fake street map, real button labels, 👉 at Allow While Using App) before the real prompt; notifications got the same treatment in #55 (refines #29) |
 | 55 | Notifications primer, iOS 26 look | The notifications step shows a full-size look-alike of the iOS 26 notifications alert, 👉 at Allow, before the real prompt (refines #29, matches #54) |
 | 56 | Primers in McFarthest style | Both permission primers drop the iOS look for our own (yellow, ink outline, DIN caps, "Heads up · Not the real one"); the pointed-at button sits exactly where iOS draws it (supersedes the look in #54/#55) |
+| 57 | Missed check-in resets Extra Fries progress | A missed daily check-in resets the n/5 toward the next Extra Fries to 0, like the streak; earned Extra Fries are kept; a late offline upload that fills the window gives the progress back (refines #45) |
 
 ---
 
@@ -538,6 +539,16 @@ Topic: Primers in McFarthest style
 Question: A tester couldn't tell the iOS look-alike primers (#54, #55) from the real alerts. How should they look?
 Decision: (2026-12-01) In McFarthest's own style: yellow card, 2pt ink outline, sharp corners, DIN caps, a "Heads up · Not the real one" tag, a title saying iOS asks next, and one line naming the button to tap. The location card keeps a made-up map, redrawn in ink with the crosshair marker. Buttons keep the iOS labels and order; the one to tap is solid ink with a 👉. The card is placed so that button's centre lands where iOS 26 draws the real one (269pt below screen centre for Allow While Using App, 56pt for Allow, measured on a 402 x 874pt iPhone), at the same width, so the thumb is already there when the real alert appears. Supersedes the iOS look in #54 and #55; their flow (allow opens the real prompt, Don't Allow closes) stays.
 Rationale: The primer exists to get the thumb onto the right button, not to imitate iOS. Looking like iOS confused a tester and is what App Review objects to.
+Status: `decided`
+Phase decided: Build
+
+---
+
+**Decision #57**
+Topic: Missed check-in resets Extra Fries progress
+Question: After a missed day, Home still showed Streak 3/5. Should a miss reset the progress toward the next Extra Fries?
+Decision: (2026-12-10) Yes. A missed daily 1:20 PM check-in resets progress toward the next Extra Fries (the n/5 on Home, labeled Streak per #45) to 0, at the same moment it breaks the day streak. Extra Fries already earned are kept. Home check-ins still only pause it. Missing a test ping or the first check-in's own window (#50) costs nothing. A late offline upload that fills the missed window gives the progress back, unless a newer daily check-in was also missed. Players whose last miss came after their last check-in that earned progress were reset to 0 when this shipped.
+Rationale: Ben expected the n/5 to behave like a streak; letting it survive a miss made the Home strip look broken.
 Status: `decided`
 Phase decided: Build
 

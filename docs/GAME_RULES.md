@@ -20,6 +20,8 @@ the daily window is still a `ping` and a submitted check-in is still a `log`.
   Keeps the streak and earns Extra Fries, no leaderboard points.
 - **Streak**: consecutive days with a daily check-in. Missing a day resets it.
 - **Extra Fries**: one per 5 non-home daily check-ins (twice as fast at a 12-day streak).
+  Missing a daily check-in resets the progress toward the next one (the n/5) to 0; Extra Fries
+  already earned are kept (Decision #57). A late offline upload that fills the missed window gives it back.
   Lets you check in once outside the daily window. Lasts 14 days, warning 48 hours before.
 - **Leaderboard**: one global board, by season or all time. Lists everyone who has
   scored in the period. No friends in the first release (`features.friends` is off);

@@ -125,14 +125,14 @@ No admin role in MVP beyond maintaining the McDonald's dataset.
 | Scored | Lower 48, outside home zone | Distance | Continues | Yes |
 | Passport stamp | Outside lower 48 | 0 (distance shown on stamp) | Continues | Yes |
 | Home check-in | Inside home zone | 0 | Pauses | No |
-| Missed | No log in window | 0 | Breaks | No |
+| Missed | No log in window | 0 | Breaks | Resets to 0 (#57) |
 
 - Each score locks at log time; dataset changes never rescore it.
 - Exact GPS is discarded after scoring. Stored: distance, result type, timestamp, region (state or country) only.
 
 ### 6.4 Streaks and Extra Fries
 - Streak = consecutive qualifying pings (Scored or Passport). Home check-ins pause it.
-- Every 5 qualifying pings earns 1 Extra Fries (#45; was 7). At a streak of 12 or more, each qualifying ping counts double toward the next.
+- Every 5 qualifying pings earns 1 Extra Fries (#45; was 7). At a streak of 12 or more, each qualifying ping counts double toward the next. A missed ping resets progress toward the next one to 0; Extra Fries already earned are kept (#57).
 - Extra Fries let the player log at any moment they choose, scored like a normal ping.
 - Each Extra Fries expires 2 weeks after it is earned; the app warns before expiry.
 

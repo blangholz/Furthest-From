@@ -1,5 +1,5 @@
 begin;
-select plan(61);
+select plan(64);
 
 -- ids
 \set ana '''00000000-0000-0000-0000-00000000000a'''
@@ -138,12 +138,16 @@ select is((select count(*)::int from fff.outbox where user_id = :ben and body li
 update fff.ping_deliveries set opens_at = now() - interval '3 hours', closes_at = now() - interval '2 hours',
   status = 'open', log_id = null where user_id = :ana;
 delete from fff.logs where user_id = :ana and kind = 'ping';
-update fff.profiles set streak_count = 5 where id = :ana;
+update fff.profiles set streak_count = 5, fries_credits = 3 where id = :ana;
 select is(fff_private.close_ping_windows(), 1, 'closed Ana''s open window');
 select is((select streak_count from fff.profiles where id = :ana), 0, 'missed ping breaks the streak');
+select is((select fries_credits from fff.profiles where id = :ana), 0, 'missed ping resets Extra Fries progress (#57)');
+select is((select fries_credits_at_miss from fff.ping_deliveries where user_id = :ana and status = 'missed' and not is_test), 3,
+  'the missed window keeps the progress it took');
 select t_as(:ana);
 select lives_ok($$ select fff.submit_log(39.4935, -117.0669, 'ping', now() - interval '150 minutes') $$, 'late upload of a log made in the window is accepted');
 select t_admin();
+select is((select fries_credits from fff.profiles where id = :ana), 4, 'repairing the miss gives the progress back, plus this check-in');
 
 select * from finish();
 rollback;
