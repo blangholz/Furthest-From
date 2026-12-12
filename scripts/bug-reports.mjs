@@ -1,0 +1,205 @@
+#!/usr/bin/env node
+// Pulls shake-to-report bug reports (Decision #42) from Supabase for Claude to work on.
+//
+//   node scripts/bug-reports.mjs              claim new reports, download screenshots to .bug-reports/
+//   node scripts/bug-reports.mjs --hook       SessionStart hook: silent unless reports wait with no desk open
+//   node scripts/bug-reports.mjs --watch      become the bug desk: poll every 45 s, claim and print new reports
+//   node scripts/bug-reports.mjs --watch --take   same, taking the desk over from another window
+//   node scripts/bug-reports.mjs --desk       show which watcher (if any) is the bug desk
+//   node scripts/bug-reports.mjs --peek       list new reports without claiming them
+//   node scripts/bug-reports.mjs --mark seen 3 4   set status (seen | fixed | wontfix | new)
+//
+// Several Claude Code windows can run at once. Reading a report claims it: one UPDATE flips
+// status new -> seen and returns only the rows this call changed, so Postgres hands each report
+// to exactly one session. `--mark new <ids>` releases a report for another session to pick up.
+//
+// Bug desk: only the Claude window Ben picks (by typing /bug-desk) handles reports. Its --watch
+// writes .bug-reports/desk.json with the window's CLAUDE_PID; --watch elsewhere exits while that
+// window is open, and the desk window can re-arm its 30-minute Monitor freely. --hook never
+// claims and never makes a window the desk: it is silent, or (no desk open, reports waiting)
+// asks the session for one line telling Ben to open a desk. `--watch --take` moves the desk;
+// the old watcher notices within one poll and stops.
+//
+// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local (gitignored).
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe } from './bug-report-format.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = join(root, '.bug-reports');
+const args = process.argv.slice(2);
+const mode = args[0] ?? '';
+const deskFile = join(outDir, 'desk.json');
+const POLL_MS = 45_000;
+const GRACE_MS = 5 * 60_000; // fallback when CLAUDE_PID is missing: lease outlives its watcher this long
+// The Claude Code window this process runs under (hooks and Monitor commands inherit it).
+const window = Number(process.env.CLAUDE_PID) || null;
+
+function readDesk() {
+  try { return JSON.parse(readFileSync(deskFile, 'utf8')); } catch { return null; }
+}
+function alive(pid) {
+  if (!pid) return false;
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+// The live desk, if any. A desk belongs to a Claude window and lasts as long as that window
+// is open, so it survives Monitor timeouts and re-arms and frees itself when the window closes.
+function liveDesk() {
+  const d = readDesk();
+  if (!d) return null;
+  const running = alive(d.pid);
+  const live = d.window ? alive(d.window) : running || Date.now() - d.beat < GRACE_MS;
+  return live ? { ...d, running, mine: !!window && d.window === window } : null;
+}
+function writeDesk(started) {
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(deskFile, JSON.stringify({ window, pid: process.pid, started, beat: Date.now() }));
+}
+function deskText(d) {
+  const mins = Math.round((Date.now() - d.started) / 60_000);
+  return `Claude window pid ${d.window ?? '?'}, desk for ${mins} min, watcher ${d.running ? `running (pid ${d.pid})` : 'stopped'}`;
+}
+
+function loadEnv() {
+  const env = { ...process.env };
+  const file = join(root, '.env.local');
+  if (existsSync(file)) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m) env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+    }
+  }
+  return env;
+}
+
+const env = loadEnv();
+const url = env.SUPABASE_URL;
+const key = env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !key) {
+  if (mode === '--hook') process.exit(0); // stay quiet at session start
+  console.error('Missing SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY in .env.local');
+  process.exit(1);
+}
+const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Accept-Profile': 'fff', 'Content-Profile': 'fff' };
+
+async function rest(path, init = {}) {
+  const res = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...headers, ...init.headers } });
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  return res.status === 204 ? null : res.json();
+}
+
+async function newReports(claim) {
+  const rows = claim
+    ? await rest('bug_reports?status=eq.new&select=*', {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'seen', seen_at: new Date().toISOString() }),
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      })
+    : await rest('bug_reports?status=eq.new&order=created_at.asc&select=*');
+  rows.sort((a, b) => a.id - b.id);
+  if (rows.length) {
+    const ids = [...new Set(rows.map((r) => r.user_id))].join(',');
+    const people = await rest(`profiles?id=in.(${ids})&select=id,display_name,username`);
+    const byId = Object.fromEntries(people.map((p) => [p.id, p]));
+    for (const r of rows) r.who = byId[r.user_id]?.display_name || byId[r.user_id]?.username || r.user_id.slice(0, 8);
+  }
+  return rows;
+}
+
+async function download(r) {
+  if (!r.screenshot_path) return null;
+  const ext = r.screenshot_path.split('.').pop();
+  const file = join(outDir, `${r.id}.${ext}`);
+  if (existsSync(file)) return file;
+  const res = await fetch(`${url}/storage/v1/object/fff-bug-reports/${r.screenshot_path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  if (!res.ok) return null;
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  return file;
+}
+
+// Session-start hook. Opt-in desk: a window only works on bug reports if Ben made it the desk
+// with /bug-desk. Every other window stays silent (or gets one line to pass on), so a hook
+// never pulls a working window off its task.
+async function hook() {
+  const d = liveDesk();
+  if (d && !d.mine) return; // another window is the desk: say nothing
+  if (d?.mine) {
+    console.log('McFarthest: this window is the bug desk (resumed). Re-arm the watcher if it is not running: ' +
+      'Monitor `node scripts/bug-reports.mjs --watch`, 30 min timeout, re-arm on expiry. Then handle any reports it prints.');
+    return;
+  }
+  const waiting = (await newReports(false)).length;
+  if (!waiting) return;
+  console.log(`McFarthest: ${waiting} phone bug report${waiting === 1 ? ' is' : 's are'} waiting and no window is the bug desk. ` +
+    'Do not claim, read or work on them, and do not start a watcher: carry on with Ben\'s task. ' +
+    `Only add this one line at the end of your first reply: "${waiting} phone bug report${waiting === 1 ? ' is' : 's are'} waiting. Open a new Claude window and type /bug-desk to handle ${waiting === 1 ? 'it' : 'them'} there."`);
+}
+
+async function list(claim) {
+  const rows = await newReports(claim);
+  if (!rows.length) {
+    console.log('No new bug reports.');
+    return;
+  }
+  const lines = [];
+  for (const r of rows) lines.push(describe(r, await download(r)));
+  console.log(lines.join('\n\n'));
+}
+
+async function watch(take) {
+  const d = liveDesk();
+  if (d && !d.mine && (d.window || d.running) && !take) {
+    console.log(`Not watching: another Claude window is the bug desk (${deskText(d)}). Leave bug reports to it, or run --watch --take to move the desk here.`);
+    return;
+  }
+  const started = d?.mine ? d.started : Date.now(); // a re-arm keeps the desk's age
+  // Overwriting the lease also stops any older watcher (same window or the previous desk).
+  writeDesk(started);
+  process.on('SIGINT', () => process.exit(0));
+  process.on('SIGTERM', () => process.exit(0));
+  console.log(`This window is now the McFarthest bug desk (pid ${process.pid}). Watching for reports every ${POLL_MS / 1000} s.`);
+  for (;;) {
+    const cur = readDesk();
+    if (cur && cur.pid !== process.pid) {
+      console.log(cur.window && cur.window === window
+        ? 'A newer watcher in this window took over; this one is stopping.'
+        : `Bug desk moved to another Claude window (pid ${cur.window ?? cur.pid}); this watcher is stopping. Stop re-arming it here.`);
+      return;
+    }
+    writeDesk(started);
+    try {
+      // Claimed rows are no longer new, so each report prints once, in one session only.
+      for (const r of await newReports(true)) {
+        console.log(`New bug report (claimed for this session) ${describe(r, await download(r)).replace(/\n\s*/g, ' | ')}`);
+      }
+    } catch (e) {
+      console.log(`bug-report watcher error (will retry): ${String(e.message).slice(0, 200)}`);
+    }
+    await new Promise((res) => setTimeout(res, POLL_MS));
+  }
+}
+
+async function mark(status, ids) {
+  if (!['seen', 'fixed', 'wontfix', 'new'].includes(status) || !ids.length) {
+    console.error('Usage: --mark seen|fixed|wontfix|new <id> [id...]');
+    process.exit(1);
+  }
+  const body = { status, ...(status === 'seen' ? { seen_at: new Date().toISOString() } : {}) };
+  const rows = await rest(`bug_reports?id=in.(${ids.join(',')})`, {
+    method: 'PATCH', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+  });
+  console.log(`Marked ${rows.map((r) => `#${r.id}`).join(', ') || 'nothing'} as ${status}.`);
+}
+
+try {
+  if (mode === '--watch') await watch(args.includes('--take'));
+  else if (mode === '--desk') { const d = liveDesk(); console.log(d ? `Bug desk: ${deskText(d)}.` : 'No window is the bug desk.'); }
+  else if (mode === '--mark') await mark(args[1], args.slice(2));
+  else if (mode === '--hook') await hook();
+  else await list(mode !== '--peek');
+} catch (e) {
+  if (mode === '--hook') console.log(`McFarthest bug reports: could not check (${String(e.message).slice(0, 200)}).`);
+  else { console.error(e.message); process.exit(1); }
+}

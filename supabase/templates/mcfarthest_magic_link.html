@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light only" />
+    <title>Sign in to McFarthest</title>
+    <!-- The app's look (Decision #27): flat #EED202 page, #1A1A14 ink, 1px outlined boxes,
+         sharp corners, all caps except the "c" in McFarthest. DIN ships on Apple devices;
+         other clients fall back to a narrow sans. -->
+  </head>
+  <body style="margin:0;padding:0;background:#EED202;color:#1A1A14;">
+    <span style="display:none !important;opacity:0;color:transparent;height:0;width:0;overflow:hidden;visibility:hidden;">Your McFarthest code is {{ .Token }}. Single use, expires in an hour.</span>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EED202" style="background:#EED202;">
+      <tr>
+        <td align="center" style="padding:32px 16px 40px 16px;">
+          <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;width:100%;">
+            <!-- Wordmark: burger silhouette + McFARTHEST -->
+            <tr>
+              <td align="center" style="padding:0 0 24px 0;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td valign="middle" style="padding:0 10px 0 0;">
+                      <div style="width:36px;height:7px;font-size:0;line-height:0;"></div>
+                      <div style="width:28px;height:11px;margin:0 auto;background:#1A1A14;border-radius:14px 14px 0 0;font-size:0;line-height:0;"></div>
+                      <div style="width:32px;height:5px;margin:2px auto 0 auto;background:#1A1A14;border-radius:3px;font-size:0;line-height:0;"></div>
+                      <div style="width:28px;height:5px;margin:2px auto 0 auto;background:#1A1A14;border-radius:0 0 3px 3px;font-size:0;line-height:0;"></div>
+                    </td>
+                    <td valign="middle" style="font-family:'DIN Condensed','Arial Narrow','Roboto Condensed',Helvetica,Arial,sans-serif;font-weight:700;font-size:40px;line-height:44px;letter-spacing:1px;color:#1A1A14;">McFARTHEST</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <!-- The code, in an outlined box named by a small label -->
+            <tr>
+              <td style="border:1px solid #1A1A14;padding:14px 16px 18px 16px;">
+                <div style="font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:1.5px;color:#1A1A14;">YOUR SIGN-IN CODE</div>
+                <div style="font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:56px;line-height:64px;letter-spacing:8px;color:#1A1A14;text-align:center;padding:12px 0 6px 0;">{{ .Token }}</div>
+                <div style="border-top:1px solid #1A1A14;font-size:0;line-height:0;">&nbsp;</div>
+                <div style="font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:15px;line-height:21px;letter-spacing:0.4px;color:#1A1A14;padding:12px 0 0 0;">TYPE IT INTO THE APP, OR TAP THE BUTTON ON YOUR PHONE.</div>
+              </td>
+            </tr>
+            <!-- Primary button: the one solid ink shape -->
+            <tr>
+              <td style="padding:16px 0 0 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" bgcolor="#1A1A14" style="background:#1A1A14;">
+                      <a href="{{ .ConfirmationURL }}" style="display:block;padding:17px 16px;font-family:'DIN Condensed','Arial Narrow','Roboto Condensed',Helvetica,Arial,sans-serif;font-weight:700;font-size:22px;line-height:24px;letter-spacing:2px;color:#EED202;text-decoration:none;text-align:center;">OPEN McFARTHEST</a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <!-- Register-style rows: label left, value right, split by thin rules -->
+            <tr>
+              <td style="padding:24px 0 0 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #1A1A14;">
+                  <tr>
+                    <td style="padding:10px 0;border-bottom:1px solid #1A1A14;font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:1.5px;color:#4A4410;">SENT TO</td>
+                    <td align="right" style="padding:10px 0;border-bottom:1px solid #1A1A14;font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:0.5px;color:#1A1A14;">{{ .Email }}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 0;border-bottom:1px solid #1A1A14;font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:1.5px;color:#4A4410;">GOOD FOR</td>
+                    <td align="right" style="padding:10px 0;border-bottom:1px solid #1A1A14;font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:1.5px;color:#1A1A14;">ONE USE · ONE HOUR</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 0 0 0;font-family:'DIN Alternate',Helvetica,Arial,sans-serif;font-weight:700;font-size:12px;line-height:16px;letter-spacing:0.5px;color:#4A4410;">IF YOU DIDN'T ASK TO SIGN IN TO McFARTHEST, YOU CAN IGNORE THIS EMAIL.</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
