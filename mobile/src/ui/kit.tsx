@@ -101,14 +101,17 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled }: {
   );
 }
 
-/** Label on the left, value on the right. `highlight` draws a 2pt box around it (your own leaderboard row). */
-export function Row({ left, right, sub, onPress, highlight }: {
-  left: ReactNode; right?: ReactNode; sub?: ReactNode; onPress?: () => void; highlight?: boolean;
+/** Label on the left, value on the right. `highlight` draws a 2pt box around it (your own leaderboard row).
+ *  `oneLine` keeps a string label on one line, shrinking it a little if it has to. */
+export function Row({ left, right, sub, onPress, highlight, oneLine }: {
+  left: ReactNode; right?: ReactNode; sub?: ReactNode; onPress?: () => void; highlight?: boolean; oneLine?: boolean;
 }) {
   const inner = (
     <View style={[s.row, highlight && s.rowHighlight]}>
       <View style={{ flex: 1 }}>
-        {typeof left === 'string' ? <Text style={s.body}>{brand(left)}</Text> : left}
+        {typeof left === 'string' ? (
+          <Text style={s.body} {...(oneLine ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } : null)}>{brand(left)}</Text>
+        ) : left}
         {sub ? <Text style={[s.small, { marginTop: 2 }]}>{brand(sub)}</Text> : null}
       </View>
       {right != null ? (typeof right === 'string' || typeof right === 'number' ? <Text style={s.rowRight}>{brand(right)}</Text> : right) : null}
